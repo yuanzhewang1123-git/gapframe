@@ -29,7 +29,7 @@ function decode(file, ...options) {
 async function inspect(page, folder, cut) {
   const [sample, replay, gap, lang, view, palette, theme] = cut;
   const query = new URLSearchParams({ sample, replay, lang, view, palette, theme });
-  const app = pathToFileURL(resolve(__dirname, '../index.html'));
+  const app = pathToFileURL(resolve(__dirname, '../studio.html'));
   await page.goto(app.href + '?' + query);
   await page.locator('#replay').waitFor({ timeout: 12000 });
   const stem = join(folder, [sample, replay, lang, view, palette].join('-'));

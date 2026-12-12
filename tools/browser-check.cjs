@@ -8,7 +8,7 @@ const { resolve } = require('node:path');
 const assert = require('node:assert/strict');
 
 async function check(browser) {
-  const app = pathToFileURL(resolve(__dirname, '../index.html')).href;
+  const app = pathToFileURL(resolve(__dirname, '../studio.html')).href;
   const page = await browser.newPage({ viewport: { width: 1400, height: 910 } });
   page.setDefaultTimeout(6500);
   const errors = [],
@@ -449,7 +449,7 @@ async function check(browser) {
   );
 }
 (async () => {
-  const { elapsed } = await softwarePoster(resolve(__dirname, '../index.html'));
+  const { elapsed } = await softwarePoster(resolve(__dirname, '../studio.html'));
   console.log('Software Canvas poster visible in ' + elapsed + ' ms.');
   assert.ok(elapsed < 4000, 'Software Canvas first frame blocked the UI for ' + elapsed + ' ms');
   const browser = await chromium.launch({ channel: 'chrome', headless: true, args: ['--mute-audio'] });

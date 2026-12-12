@@ -1,0 +1,1111 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <title>Gapframe Director · 从解说到动画</title>
+    <meta name="description" content="Turn race commentary and lap timing into animated race highlights. 从解说和计时表生成赛车动画，导出视频、字幕和分镜。" />
+    <meta property="og:title" content="Gapframe Director · From commentary to racing animation" />
+    <meta property="og:description" content="Three lines of commentary. Three animated shots. See the overtake and the 38 ms finish, then make your own." />
+    <meta property="og:image" content="https://yuanzhewang1123-git.github.io/gapframe/media/stills/Overtake.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='8' fill='%230e1012'/%3E%3Cpath transform='translate(3 6)' fill='%23ff693d' d='M8 2H15L7 27H0ZM18.2 2H25L19.5 19H12.7Z M28.1 2H34L31 11H25.1Z'/%3E%3C/svg%3E" />
+    <script>
+      const params = new URLSearchParams(location.search);
+      const classicOptions = ['style', 'view', 'theme', 'film', 'palette', 'sound', 'sample', 'replay'];
+      if (classicOptions.some((option) => params.has(option))) {
+        location.replace('studio.html' + location.search + location.hash);
+      }
+    </script>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        color-scheme: dark;
+        --bg: #0e1012;
+        --surface: #17191d;
+        --sub: #a9adb6;
+        --line: #2c3034;
+        --cream: #f4f3ed;
+        --accent: #ff693d;
+        --mono: ui-monospace, 'SFMono-Regular', Consolas, monospace;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--cream);
+        font-family: Inter, 'Helvetica Neue', Arial, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+        -webkit-font-smoothing: antialiased;
+        line-height: 1.55;
+      }
+      a,
+      button {
+        font: inherit;
+        color: inherit;
+        cursor: pointer;
+        text-decoration: none;
+      }
+      a:focus-visible,
+      button:focus-visible,
+      input:focus-visible {
+        outline: 2px solid #ffb695;
+        outline-offset: 4px;
+      }
+      button {
+        border: 0;
+        background: transparent;
+        padding: 0;
+      }
+      svg {
+        display: block;
+      }
+      button,
+      a {
+        touch-action: manipulation;
+      }
+      button:hover,
+      a:hover {
+        color: white;
+      }
+      .wrap {
+        width: min(1424px, 91.2%);
+        margin: auto;
+      }
+      nav,
+      .row,
+      .brand,
+      .buttons,
+      .switch,
+      .head,
+      .tools {
+        display: flex;
+        align-items: center;
+      }
+      nav {
+        height: 75px;
+        justify-content: space-between;
+        border-bottom: 1px solid var(--line);
+      }
+      .brand {
+        font-size: 24px;
+        letter-spacing: -1.15px;
+        font-weight: 700;
+        gap: 8px;
+      }
+      .brand i {
+        font-style: normal;
+        font-weight: 430;
+        font-size: 18px;
+        border-left: 1px solid #414549;
+        letter-spacing: -0.46px;
+        padding-left: 12px;
+        color: var(--sub);
+        line-height: 1.03;
+        margin-left: 3px;
+      }
+      .brand svg {
+        width: 32px;
+      }
+      .buttons {
+        gap: 22px;
+      }
+      #lang {
+        font: 600 12px var(--mono);
+        color: #ccc;
+        border: 1px solid #393c40;
+        padding: 5px 11px;
+        border-radius: 6px;
+      }
+      .mainBtn,
+      .editlink {
+        display: inline-flex;
+        align-items: center;
+        gap: 13px;
+        background: var(--accent);
+        border-radius: 6px;
+        color: #140d0b;
+        font-weight: 670;
+        letter-spacing: -0.14px;
+        font-size: 14px;
+        line-height: 1;
+        padding: 14px 20px;
+        min-height: 42px;
+      }
+      .mainBtn:hover,
+      .editlink:hover {
+        background: #ff8258;
+        color: #060708;
+      }
+      .mainBtn svg,
+      .editlink svg {
+        height: 16px;
+        width: 16px;
+      }
+      .head {
+        justify-content: space-between;
+        align-items: end;
+        padding: 39px 0 27px;
+        gap: 16px;
+      }
+      .head h1 {
+        font-size: clamp(32px, 3.2vw, 55px);
+        letter-spacing: -1.9px;
+        line-height: 1.22;
+        margin: 0 0 13px;
+        font-weight: 690;
+      }
+      .head h1 b {
+        color: var(--accent);
+        font-weight: inherit;
+      }
+      .head p {
+        margin: 0;
+        color: #b8bcc2;
+        font-size: 15px;
+        max-width: 720px;
+      }
+      .switch {
+        gap: 2px;
+        padding: 4px;
+        border-radius: 9px;
+        border: 1px solid var(--line);
+        background: #181a1d;
+      }
+      .switch button {
+        font-size: 13px;
+        color: #b8bcc2;
+        font-weight: 540;
+        padding: 9px 18px;
+        border-radius: 6px;
+        white-space: nowrap;
+      }
+      .switch [aria-pressed='true'] {
+        background: #33363b;
+        color: white;
+        box-shadow: 0 2px 5px #07080855;
+      }
+      .show {
+        display: grid;
+        grid-template-columns: minmax(0, 2.2fr) minmax(310px, 1fr);
+        border: 1px solid var(--line);
+        background: var(--surface);
+        border-radius: 13px;
+        overflow: hidden;
+      }
+      .screen {
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        background: #070809;
+        justify-content: center;
+      }
+      #window {
+        position: relative;
+        aspect-ratio: 16/9;
+        display: grid;
+        place-items: center;
+        overflow: hidden;
+      }
+      video {
+        width: 100%;
+        display: block;
+        max-height: 100%;
+        aspect-ratio: 16/9;
+        object-fit: contain;
+        cursor: pointer;
+      }
+      .tools {
+        height: 56px;
+        padding: 0 20px;
+        gap: 16px;
+        border-top: 1px solid #ffffff13;
+        background: #131518;
+        flex: none;
+      }
+      .tools button {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        font-size: 12px;
+        white-space: nowrap;
+      }
+      .tools svg {
+        width: 19px;
+        height: 19px;
+      }
+      .tools i,
+      #clock {
+        font: 12px var(--mono);
+        white-space: nowrap;
+        color: #e5e6e6;
+      }
+      #seek {
+        width: auto;
+        flex: 1;
+        min-width: 20px;
+        accent-color: var(--accent);
+        height: 3px;
+        margin: 0;
+        cursor: pointer;
+      }
+      #speaker {
+        color: #ffece4;
+      }
+      #side {
+        border-left: 1px solid var(--line);
+        display: flex;
+        flex-direction: column;
+        padding: clamp(18px, 1.69vw, 31px);
+        min-width: 0;
+        justify-content: space-between;
+      }
+      .meta {
+        justify-content: space-between;
+        gap: 10px;
+        color: #babfc6;
+        font-size: 13px;
+        font-weight: 550;
+      }
+      .meta span:first-child {
+        color: #e2e3e6;
+      }
+      .meta span:last-child {
+        font: 600 12px var(--mono);
+        letter-spacing: 0.6px;
+        color: #a6acb5;
+      }
+      #cueList {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        justify-content: center;
+        gap: 5px;
+        margin: 17px 0;
+      }
+      .cue {
+        position: relative;
+        text-align: left;
+        display: grid;
+        grid-template-columns: 53px minmax(0, 1fr);
+        border-left: 3px solid transparent;
+        border-radius: 0 7px 7px 0;
+        align-items: baseline;
+        gap: 4px;
+        padding: clamp(10px, 1vw, 17px);
+        color: #c0c3c8;
+        transition: background 0.15s;
+      }
+      .cue span {
+        font: 600 12px var(--mono);
+        color: #a0a5ad;
+      }
+      .cue strong {
+        display: block;
+        font-size: 16px;
+        font-weight: 580;
+        line-height: 1.6;
+        letter-spacing: -0.17px;
+      }
+      .cue small {
+        font-size: 12px;
+        color: #a2a9b2;
+        display: block;
+        padding-top: 4px;
+      }
+      .cue:hover {
+        background: #222529;
+      }
+      .cue[aria-current='true'] {
+        border-color: var(--accent);
+        background: linear-gradient(98deg, #ff673b1e, #ff68390d);
+        color: #fff;
+      }
+      .cue[aria-current='true'] span,
+      .cue[aria-current='true'] small {
+        color: #ff956d;
+      }
+      #side[data-count='4'] .cue {
+        padding: 9px 12px;
+      }
+      #side[data-count='4'] .cue strong {
+        font-size: 15px;
+      }
+      #note {
+        font-size: 12px;
+        color: var(--sub);
+        margin: 2px 0 16px;
+        line-height: 1.6;
+      }
+      .editlink {
+        justify-content: center;
+        width: 100%;
+        padding: 14px 12px;
+      }
+      #window:fullscreen {
+        aspect-ratio: auto;
+        background: black;
+        width: 100vw;
+        height: 100vh;
+      }
+      #window:fullscreen video {
+        max-height: 100vh;
+        object-fit: contain;
+      }
+      .delivery {
+        justify-content: space-between;
+        gap: 18px;
+        margin-top: 17px;
+        color: #b1b5bc;
+        font-size: 13px;
+      }
+      .delivery a {
+        padding: 5px 0;
+        border-bottom: 1px solid #4b4e54;
+        white-space: nowrap;
+      }
+      .delivery .row {
+        gap: 18px;
+      }
+      #fine {
+        color: #999fa8;
+        font-size: 12px;
+      }
+      .library {
+        margin: 54px 0 0;
+        border-top: 1px solid var(--line);
+        padding-top: 25px;
+      }
+      .library h2 {
+        font-size: 21px;
+        margin: 0 0 18px;
+        letter-spacing: -0.6px;
+      }
+      #clips {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 18px 14px;
+      }
+      .tile {
+        text-align: left;
+        min-width: 0;
+      }
+      .tile img {
+        display: block;
+        width: 100%;
+        aspect-ratio: 16/9;
+        object-fit: cover;
+        border-radius: 8px;
+        background: #171819;
+      }
+      .tile a {
+        font-size: 12px;
+        line-height: 1.4;
+        color: #c1c6ce;
+      }
+      .tile a:hover {
+        color: var(--accent);
+      }
+      .tile .row {
+        gap: 10px;
+        align-items: baseline;
+        margin-top: 9px;
+      }
+      .tile .row a:first-child {
+        margin-right: auto;
+        color: #efefed;
+        font-size: 15px;
+        font-weight: 620;
+      }
+      .thumb {
+        display: block;
+        position: relative;
+      }
+      .thumb:after {
+        content: '▶';
+        position: absolute;
+        inset: auto auto 12px 13px;
+        background: #171819ad;
+        border: 1px solid #ffffff35;
+        color: #fff;
+        font: 14px sans-serif;
+        line-height: 34px;
+        text-align: center;
+        padding-left: 2px;
+        width: 32px;
+        height: 34px;
+        border-radius: 50%;
+      }
+      .thumb:hover:after {
+        background: var(--accent);
+        color: #090909;
+        border-color: var(--accent);
+      }
+      .more-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px 20px;
+        justify-content: flex-start;
+        font-weight: 600;
+        color: #dadde0;
+        margin-top: 16px;
+      }
+      .more-links a:hover, .repo:hover { color: var(--accent); }
+      .repo { font-size: 13px; color: #ccc; }
+      @media (max-width: 720px) { .repo { display: none; } }
+      footer {
+        margin: 45px 0 0;
+        padding: 22px 0 44px;
+        border-top: 1px solid var(--line);
+        font-size: 12px;
+        color: #939aa3;
+      }
+      @media (min-width: 951px) and (max-width: 1210px) {
+        .show {
+          grid-template-columns: minmax(0, 1.9fr) minmax(310px, 1fr);
+        }
+        .cue,
+        .cue[aria-current='true'],
+        #side[data-count='4'] .cue {
+          padding: 7px 10px;
+          grid-template-columns: 43px minmax(0, 1fr);
+        }
+        .cue strong,
+        #side[data-count='4'] .cue strong {
+          font-size: 14px;
+        }
+        .cue small {
+          padding-top: 2px;
+        }
+        #side {
+          padding: 16px 17px;
+        }
+        #cueList {
+          margin: 9px 0;
+        }
+        #note {
+          margin: 3px 0 10px;
+        }
+        .head p {
+          font-size: 14px;
+        }
+      }
+      @media (max-width: 950px) {
+        nav {
+          height: 68px;
+        }
+        .head {
+          align-items: flex-start;
+          flex-direction: column;
+          padding: 28px 0 20px;
+        }
+        .show {
+          display: block;
+        }
+        #side {
+          border-left: 0;
+          border-top: 1px solid var(--line);
+          padding: 20px;
+        }
+        .cue {
+          padding: 9px 10px;
+        }
+        .cue strong {
+          font-size: 15px;
+        }
+        .cue small {
+          padding-top: 2px;
+        }
+        #cueList {
+          margin: 10px 0;
+        }
+        .switch {
+          width: 100%;
+        }
+        .switch button {
+          flex: 1;
+        }
+        .delivery {
+          align-items: flex-start;
+          flex-direction: column-reverse;
+          gap: 12px;
+        }
+        #clips {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .library {
+          margin-top: 32px;
+        }
+      }
+      @media (max-width: 580px) {
+        .wrap {
+          width: 93%;
+        }
+        nav {
+          height: 59px;
+        }
+        .brand {
+          font-size: 20px;
+          gap: 5px;
+        }
+        .brand svg {
+          width: 25px;
+        }
+        .brand i,
+        #audioLabel {
+          display: none;
+        }
+        .buttons {
+          gap: 8px;
+        }
+        .mainBtn {
+          font-size: 12px;
+          padding: 9px 11px;
+          min-height: 32px;
+          gap: 4px;
+        }
+        .mainBtn svg {
+          width: 13px;
+          height: 13px;
+        }
+        .head h1 {
+          font-size: 30px;
+          line-height: 1.25;
+          letter-spacing: -1.4px;
+          margin: 0 0 9px;
+        }
+        .head p {
+          font-size: 13px;
+        }
+        .head {
+          padding: 19px 0 13px;
+          gap: 12px;
+        }
+        .switch button {
+          font-size: 12px;
+          padding: 7px 5px;
+        }
+        .tools {
+          padding: 0 11px;
+          gap: 10px;
+          height: 44px;
+        }
+        .tools svg {
+          width: 16px;
+          height: 16px;
+        }
+        #clock {
+          font-size: 10px;
+        }
+        #side {
+          padding: 14px 14px 15px;
+        }
+        .cue span {
+          font-size: 11px;
+        }
+        .cue strong,
+        #side[data-count='4'] .cue strong {
+          font-size: 14px;
+        }
+        .cue,
+        #side[data-count='4'] .cue {
+          grid-template-columns: 43px minmax(0, 1fr);
+          padding: 8px 9px;
+        }
+        .meta {
+          font-size: 12px;
+        }
+        #note {
+          margin: 0 0 10px;
+        }
+        .editlink {
+          font-size: 13px;
+          min-height: 36px;
+          padding: 11px;
+        }
+        .show {
+          border-radius: 10px;
+        }
+        .delivery .row {
+          gap: 11px;
+          flex-wrap: wrap;
+          font-size: 12px;
+        }
+        #fine {
+          font-size: 11px;
+        }
+        #clips {
+          gap: 16px 9px;
+        }
+        .tile .row {
+          flex-wrap: wrap;
+          gap: 7px;
+        }
+        .tile .row a:first-child {
+          display: block;
+          width: 100%;
+        }
+        .tile .row a {
+          font-size: 11px;
+        }
+      }
+      .batchArea {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 24px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 22px 25px;
+        margin-top: 36px;
+        background: var(--surface);
+      }
+      .batchArea strong {
+        font-size: 19px;
+        letter-spacing: -0.35px;
+      }
+      .batchArea p {
+        margin: 4px 0 0;
+        color: var(--sub);
+        font-size: 14px;
+      }
+      .batchLinks {
+        display: flex;
+        gap: 18px;
+        align-items: center;
+        font-size: 13px;
+        white-space: nowrap;
+      }
+      .batchLinks a {
+        border-bottom: 1px solid #525455;
+        padding: 4px 0;
+      }
+      #batch {
+        color: #ff875f;
+        border-color: #9e563f;
+      }
+      .batchArea + .library {
+        margin-top: 35px;
+      }
+      @media (max-width: 790px) {
+        .batchArea {
+          display: block;
+          margin-top: 24px;
+          padding: 17px;
+        }
+        .batchArea p {
+          font-size: 13px;
+        }
+        .batchLinks {
+          margin-top: 12px;
+          gap: 14px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <nav>
+        <div class="brand">
+          <svg viewBox="0 0 34 28">
+            <path
+              fill="#ff693d"
+              d="M8 2H15L7 27H0ZM18.2 2H25L19.5 19H12.7Z M28.1 2H34L31 11H25.1Z"
+            /></svg
+          >Gapframe<i>Director</i>
+        </div>
+        <div class="buttons">
+          <a class="repo" href="https://github.com/yuanzhewang1123-git/gapframe" target="_blank" rel="noopener">GitHub ↗</a>
+          <button id="lang">EN</button
+          ><a class="mainBtn" id="app" href="director/index.html"
+            ><span data-words="打开编辑器|Open studio"></span
+            ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M5 19L19 5M6 5H19V18" /></svg
+          ></a>
+        </div>
+      </nav>
+      <main>
+        <div class="head">
+          <div>
+            <h1 id="title"></h1>
+            <p id="desc"></p>
+          </div>
+          <div class="switch">
+            <button data-id="0" data-words="解说成片|Script"></button
+            ><button data-id="1" data-words="整场复盘|Race"></button
+            ><button data-id="2" data-words="15 秒精华|15s cut"></button>
+          </div>
+        </div>
+        <section class="show">
+          <div class="screen">
+            <div id="window">
+              <video
+                id="player"
+                playsinline
+                muted
+                loop
+                preload="metadata"
+                poster="media/previews/Overtake.jpg"
+                aria-label="Gapframe"
+              ></video>
+            </div>
+            <div class="tools">
+              <button id="play"></button>
+              <span id="clock">00:00</span
+              ><input
+                type="range"
+                min="0"
+                value="0"
+                max="17"
+                id="seek"
+                step="0.01"
+                aria-label="Seek"
+              /><i id="total"></i>
+              <button id="speaker"></button>
+              <button id="zoom">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15" />
+                </svg>
+              </button>
+            </div>
+          </div>
+          <aside id="side">
+            <div class="meta row"><span id="rail"></span><span id="stat"></span></div>
+            <div id="cueList"></div>
+            <div>
+              <p id="note"></p>
+              <a class="editlink" id="use"
+                ><span></span
+                ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M4 12H20M13 5L20 12L13 19" /></svg
+              ></a>
+            </div>
+          </aside>
+        </section>
+        <section class="row delivery">
+          <span
+            id="fine"
+            data-words="模拟赛事 · 原创车模与示意涂装 · 导入文件仅在浏览器内处理|Fictional race · Original 3D models · Imports stay on your device"
+          ></span>
+          <div class="row">
+            <a id="source" download></a><a id="videoFile" download>MP4</a><a id="srtFile" download>SRT</a
+            ><a id="project" download data-words="分镜工程|Project"></a>
+          </div>
+        </section>
+        <section class="batchArea">
+          <div>
+            <strong data-words="多场比赛，一次出片|Several races, one export"></strong>
+            <p
+              data-words="试试两场模拟赛。为每场自动挑选 15 秒，分别导出视频、字幕和分镜工程。|Try two fictional races. Pick 15 seconds per race and export separate films, subtitles and editable projects."
+            ></p>
+          </div>
+          <div class="batchLinks">
+            <a
+              id="batch"
+              href="director/index.html?open=batch"
+              data-words="试剪两场 ↗|Try batch editing ↗"
+            ></a
+            ><a href="media/Gapframe-Two-Races.zip" download data-words="下载双场样例|Download samples"></a>
+          </div>
+        </section>
+        <section class="library">
+          <h2 data-words="换一种镜头|More shots"></h2>
+          <div id="clips"></div>
+        </section>
+      </main>
+      <footer>
+        <span data-words="Gapframe Director · 独立项目。车辆路线、车距及涂装均为示意。内置赛事不对应真实比赛。|Gapframe Director · Independent project. Paths, vehicle spacing and liveries are illustrative. The sample is fictional."
+        ></span>
+        <div class="more-links">
+          <a id="classic" href="studio.html" data-words="旧版图表工作台|Classic studio"></a>
+          <a id="oneLap" href="docs/one-lap.html" data-words="短片《一圈之差》|Watch One Lap"></a>
+          <a href="https://github.com/yuanzhewang1123-git/gapframe" target="_blank" rel="noopener">GitHub ↗</a>
+        </div>
+      </footer>
+    </div>
+    <script>
+      const $ = (id) => document.getElementById(id),
+        all = (q) => [...document.querySelectorAll(q)],
+        v = $('player');
+      let cn = params.get('lang') !== 'en',
+        index = params.get('demo') === 'race' ? 1 : params.get('demo') === 'short' ? 2 : 0;
+      const t = (zh, en) => (cn ? zh : en),
+        mm = (s) =>
+          Math.max(0, Math.floor(s / 60))
+            .toString()
+            .padStart(2, '0') +
+          ':' +
+          String(Math.max(0, Math.floor(s % 60))).padStart(2, '0');
+      const tracks = [
+        {
+          name: 'Last-Lap-17s',
+          duration: 17,
+          mode: 'script',
+          cues: [
+            [
+              0,
+              '第 52 圈，最后一个弯，红车紧咬银车。',
+              'Lap 52. Red follows Silver through the final corner.',
+              '弯道攻防 · 高位转迎面',
+              'Corner · crane to front',
+            ],
+            [
+              5,
+              '红车从右侧抽头，两车并排，红车完成超越。',
+              'Red pulls out on the right. Side by side, then Red gets ahead.',
+              '赛道超车 · 追拍转侧拍',
+              'Pass · follow to trackside',
+            ],
+            [
+              11,
+              '看车头，红车率先冲线，优势只有 38 毫秒。',
+              'Watch the noses. Red takes it by just 38 milliseconds.',
+              '俯视冲线 · 16 倍慢放',
+              'Finish · overhead at 1/16 speed',
+            ],
+          ],
+        },
+        {
+          name: 'Race-34s',
+          duration: 34,
+          mode: 'scan',
+          cues: [
+            [
+              0,
+              '第 12 圈，BEX 超过 ARO。',
+              'Lap 12. BEX passes ARO.',
+              '超车记录 · 上圈落后 0.485 秒',
+              'Pass recorded · 0.485s behind before',
+            ],
+            [
+              6,
+              'SOL 先停一圈，从落后变成领先。',
+              'SOL stops a lap earlier and comes out ahead.',
+              '第 19–20 圈 · 早停推测 · 领先 0.600 秒',
+              'L19–20 · possible undercut · +0.600s',
+            ],
+            [
+              17,
+              'KEI 继续跑一圈，晚停后反超。',
+              'KEI stays out a lap longer and takes the position.',
+              '第 32–33 圈 · 晚停推测 · 领先 0.450 秒',
+              'L32–33 · possible overcut · +0.450s',
+            ],
+            [
+              28,
+              'SOL 先冲线，只领先 RIV 38 毫秒。',
+              'SOL crosses just 38 milliseconds ahead of RIV.',
+              '第 52 圈 · 末圈过线差',
+              'L52 · final crossing margin',
+            ],
+          ],
+        },
+        { name: 'Race-15s', duration: 15, mode: 'scan&limit=15', cues: [] },
+      ];
+      tracks[2].cues = [0, 2, 3].map((i, n) => [[0, 4, 11][n], ...tracks[1].cues[i].slice(1)]);
+      const tiles = [
+        ['Overtake', '赛道超车', 'Overtake'],
+        ['Undercut', '抢先停站', 'Undercut'],
+        ['Overcut', '延后停站', 'Overcut'],
+        ['Finish-Vertical', '俯视冲线 · 竖屏', 'Finish · vertical'],
+        ['Cornering', '弯道攻防', 'Cornering'],
+        ['Slipstream', '尾流追击', 'Slipstream'],
+        ['Lights-Out', '五灯起步', 'Lights out'],
+        ['Defense-Vertical', '超车被防 · 竖屏', 'Defence · vertical'],
+      ];
+      const svg = (path, fill = false) =>
+        `<svg viewBox="0 0 24 24" fill="${fill ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="${path}"/></svg>`;
+      const label = (id, s) => {
+        $(id).setAttribute('aria-label', s);
+        $(id).title = s;
+      };
+      function controls() {
+        $('play').innerHTML = v.paused
+          ? svg('M6 4L20 12L6 20Z', true)
+          : svg('M6 4H9V20H6ZM15 4H18V20H15Z', true);
+        label('play', v.paused ? t('播放', 'Play') : t('暂停', 'Pause'));
+        const audio = v.muted
+          ? t(index === 0 ? '听解说' : '听音效', index === 0 ? 'Hear voice' : 'Sound on')
+          : t('静音', 'Mute');
+        $('speaker').innerHTML =
+          svg(
+            'M2 9H6L11 5V19L6 15H2Z' +
+              (v.muted ? 'M16 9L22 15M22 9L16 15' : 'M15 8Q19 12 15 16M18 5Q25 12 18 19')
+          ) +
+          '<span id="audioLabel">' +
+          audio +
+          '</span>';
+        label('speaker', audio);
+        label('zoom', t('全屏', 'Fullscreen'));
+        label('seek', t('选择播放时间', 'Seek video'));
+      }
+      function sync() {
+        const current = v.currentTime || 0;
+        const r = tracks[index],
+          selected = r.cues.findLastIndex((row) => row[0] <= current);
+        $('clock').textContent = mm(current);
+        $('seek').value = Math.min(r.duration, current);
+        all('.cue').forEach((b, i) => {
+          if ((b.getAttribute('aria-current') === 'true') !== (i === selected))
+            b.setAttribute('aria-current', i === selected ? 'true' : 'false');
+        });
+      }
+      function resume() {
+        v.play().catch(() => controls());
+      }
+      function draw(change = true) {
+        const r = tracks[index],
+          lang = cn ? 'zh' : 'en';
+        $('lang').textContent = cn ? 'EN' : '中文';
+        document.documentElement.lang = cn ? 'zh-CN' : 'en';
+        all('[data-words]').forEach((n) => (n.textContent = n.dataset.words.split('|')[cn ? 0 : 1]));
+        all('[data-id]').forEach((n) => n.setAttribute('aria-pressed', String(+n.dataset.id === index)));
+        document.title = t('Gapframe Director · 从解说到动画', 'Gapframe Director · From commentary to animation');
+        $('classic').href = 'studio.html?lang=' + lang;
+        $('oneLap').href = 'docs/one-lap.html?lang=' + lang;
+        $('app').href = 'director/index.html?lang=' + lang;
+        const titles = [
+          t('三句解说，<b>三个镜头。</b>', 'Three lines. <b>Three shots.</b>'),
+          t('52 圈，<b>四个关键时刻。</b>', '52 laps. <b>Four moments.</b>'),
+          t('同一场比赛，<b>只用 15 秒。</b>', 'The race in <b>15 seconds.</b>'),
+        ];
+        $('title').innerHTML = titles[index];
+        $('desc').textContent = [
+          t(
+            '把赛车解说变成可以剪进视频的动画。点击任意一句，看看它配上了什么镜头。',
+            'Turn race commentary into animated shots for your edit. Select any line to see the action.'
+          ),
+          t(
+            '导入 520 条模拟计时，按圈次找出超车、进站换位和冲线。点击片段即可回看。',
+            'Scan 520 fictional timing rows for passes, pit-window swaps and a close finish. Select a moment to replay it.'
+          ),
+          t(
+            '指定片长，自动保留三个关键动作。你也可以换主角，自己挑选要讲的片段。',
+            'Choose a time limit. Keep the suggested shots, pick a driver or make your own selection.'
+          ),
+        ][index];
+        $('rail').textContent = t(
+          index ? '候选片段' : '解说原稿',
+          index ? 'Selected moments' : 'Source script'
+        );
+        $('stat').textContent = r.cues.length + ' ' + t('镜头', 'SHOTS') + ' · ' + r.duration + 's';
+        $('side').dataset.count = r.cues.length;
+        $('cueList').innerHTML = r.cues
+          .map(
+            (row, i) =>
+              `<button class="cue" data-index="${i}" aria-current="false"><span>${mm(row[0])}</span><div><strong>${row[cn ? 1 : 2]}</strong><small>${row[cn ? 3 : 4]}</small></div></button>`
+          )
+          .join('');
+        all('.cue').forEach(
+          (button, i) =>
+            (button.onclick = () => {
+              v.currentTime = r.cues[i][0];
+              sync();
+              resume();
+            })
+        );
+        $('note').textContent = [
+          t(
+            '点击扬声器听中文合成解说。制作时可以导入自己的配音，或只导出画面和字幕。',
+            'Unmute to hear the synthesized Mandarin narration. Import your own track or export the animation and subtitles.'
+          ),
+          t(
+            '第 39 圈只有名次变化，原因未明，已跳过。停站推测仍需结合赛况核实。',
+            'Lap 39 was skipped because the swap was unexplained. Verify both pit-window interpretations before reporting.'
+          ),
+          t(
+            '保留有记录的超车、晚停和近距离冲线。剪辑顺序沿用原比赛的圈次。',
+            'The shorter cut keeps a recorded pass, a late stop and the close finish in race order.'
+          ),
+        ][index];
+        $('use').href = 'director/index.html?lang=' + lang + '&open=' + r.mode;
+        $('use').querySelector('span').textContent = [
+          t('试着改写这段解说', 'Edit the script'),
+          t('扫描这场比赛', 'Scan this race'),
+          t('用 15 秒上限重新选片', 'Try a 15-second cut'),
+        ][index];
+        $('videoFile').href = 'media/films/' + r.name + '.mp4';
+        $('srtFile').href = 'media/films/' + r.name + '.srt';
+        $('project').href = 'media/examples/' + r.name + '.gfd.json';
+        $('source').href = index ? 'media/examples/harbor.csv' : 'media/examples/last-lap.txt';
+        $('source').textContent = index ? t('计时 CSV', 'Timing CSV') : t('解说 TXT', 'Script TXT');
+        $('batch').href = 'director/index.html?lang=' + lang + '&open=batch';
+        $('clips').innerHTML = tiles
+          .map(
+            ([id, a, b]) =>
+              `<article class="tile"><a class="thumb" href="media/films/${id}.mp4" aria-label="${t('播放', 'Play')} ${t(a, b)}"><img src="media/previews/${id}.jpg" alt="" loading="lazy"></a><div class="row"><a href="media/films/${id}.mp4">${t(a, b)}</a><a href="media/stills/${id}.png" download>PNG</a><a href="director/index.html?lang=${lang}&example=${id}">${t('编辑', 'Edit')} ↗</a></div></article>`
+          )
+          .join('');
+        $('total').textContent = mm(r.duration);
+        $('seek').max = r.duration;
+        $('seek').setAttribute('aria-label', t('视频进度', 'Seek'));
+        if (location.protocol !== 'file:') {
+          const current = new URL(location.href);
+          current.searchParams.set('lang', lang);
+          if (index) current.searchParams.set('demo', index === 1 ? 'race' : 'short');
+          else current.searchParams.delete('demo');
+          history.replaceState(null, '', current.href);
+        }
+        if (change) {
+          v.src = 'media/films/' + r.name + '.mp4';
+          if (!matchMedia('(prefers-reduced-motion: reduce)').matches) resume();
+        }
+        controls();
+        sync();
+      }
+      $('play').onclick = v.onclick = () => {
+        if (v.paused) resume();
+        else v.pause();
+      };
+      let heardNarration = false;
+      $('speaker').onclick = () => {
+        if (v.muted && index === 0 && !heardNarration) {
+          v.currentTime = 0;
+          heardNarration = true;
+        }
+        v.muted = !v.muted;
+        if (!v.muted && v.paused) resume();
+        controls();
+      };
+      $('zoom').onclick = async () => {
+        try {
+          if (v.requestFullscreen) await v.requestFullscreen();
+          else if (v.webkitEnterFullscreen) v.webkitEnterFullscreen();
+        } catch {
+          v.controls = true;
+        }
+      };
+      $('lang').onclick = () => {
+        cn = !cn;
+        draw(false);
+      };
+      $('seek').oninput = (ev) => {
+        v.currentTime = +ev.target.value;
+        sync();
+      };
+      all('[data-id]').forEach(
+        (b) =>
+          (b.onclick = () => {
+            index = +b.dataset.id;
+            draw();
+          })
+      );
+      v.ontimeupdate = v.onloadedmetadata = sync;
+      v.onpause = v.onplaying = v.onvolumechange = controls;
+      document.addEventListener('fullscreenchange', () => {
+        v.controls = !!document.fullscreenElement;
+      });
+      v.onerror = () => {
+        $('note').textContent = t(
+          '暂时无法播放，请刷新重试，或通过下方 MP4 链接下载视频。',
+          'Playback failed. Reload or download the MP4 below.'
+        );
+      };
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) v.pause();
+      });
+      draw();
+    </script>
+  </body>
+</html>

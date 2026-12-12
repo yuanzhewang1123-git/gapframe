@@ -1,0 +1,268 @@
+[
+  [
+    "Overtake",
+    [
+      {
+        "kind": "pass"
+      }
+    ],
+    {
+      "quick": false,
+      "tall": false
+    }
+  ],
+  [
+    "Overtake",
+    [
+      {
+        "kind": "pass"
+      }
+    ],
+    {
+      "p": 0.585,
+      "tall": false
+    }
+  ],
+  [
+    "Undercut",
+    [
+      {
+        "kind": "under"
+      }
+    ],
+    {
+      "quick": false,
+      "tall": false
+    }
+  ],
+  [
+    "Undercut",
+    [
+      {
+        "kind": "under"
+      }
+    ],
+    {
+      "p": 0.273,
+      "tall": false
+    }
+  ],
+  [
+    "Overcut",
+    [
+      {
+        "kind": "over",
+        "style": "ink",
+        "skins": [
+          "mcl40",
+          "w17"
+        ],
+        "names": [
+          "FOX",
+          "RIV"
+        ]
+      }
+    ],
+    {
+      "quick": false,
+      "tall": false
+    }
+  ],
+  [
+    "Overcut",
+    [
+      {
+        "kind": "over",
+        "style": "ink",
+        "skins": [
+          "mcl40",
+          "w17"
+        ],
+        "names": [
+          "FOX",
+          "RIV"
+        ]
+      }
+    ],
+    {
+      "p": 0.27,
+      "tall": false
+    }
+  ],
+  [
+    "Finish-Vertical",
+    [
+      {
+        "kind": "finish"
+      }
+    ],
+    {
+      "quick": false,
+      "tall": true
+    }
+  ],
+  [
+    "Finish-Vertical",
+    [
+      {
+        "kind": "finish"
+      }
+    ],
+    {
+      "p": 0.72,
+      "tall": true
+    }
+  ],
+  [
+    "Cornering",
+    [
+      {
+        "kind": "bend",
+        "style": "day"
+      }
+    ],
+    {
+      "quick": false,
+      "tall": false
+    }
+  ],
+  [
+    "Cornering",
+    [
+      {
+        "kind": "bend",
+        "style": "day"
+      }
+    ],
+    {
+      "p": 0.71,
+      "tall": false
+    }
+  ],
+  [
+    "Slipstream",
+    [
+      {
+        "kind": "chase",
+        "skins": [
+          "mcl40",
+          "sf26"
+        ],
+        "names": [
+          "FOX",
+          "SOL"
+        ]
+      }
+    ],
+    {
+      "quick": false,
+      "tall": false
+    }
+  ],
+  [
+    "Slipstream",
+    [
+      {
+        "kind": "chase",
+        "skins": [
+          "mcl40",
+          "sf26"
+        ],
+        "names": [
+          "FOX",
+          "SOL"
+        ]
+      }
+    ],
+    {
+      "p": 0.175,
+      "tall": false
+    }
+  ],
+  [
+    "Lights-Out",
+    [
+      {
+        "kind": "start",
+        "skins": [
+          "sf26",
+          "mcl40"
+        ],
+        "names": [
+          "SOL",
+          "FOX"
+        ]
+      }
+    ],
+    {
+      "quick": false,
+      "tall": false
+    }
+  ],
+  [
+    "Lights-Out",
+    [
+      {
+        "kind": "start",
+        "skins": [
+          "sf26",
+          "mcl40"
+        ],
+        "names": [
+          "SOL",
+          "FOX"
+        ]
+      }
+    ],
+    {
+      "p": 0.327,
+      "tall": false
+    }
+  ],
+  [
+    "Defense-Vertical",
+    [
+      {
+        "kind": "pass",
+        "move": "held",
+        "side": -1,
+        "style": "day",
+        "skins": [
+          "mcl40",
+          "w17"
+        ],
+        "names": [
+          "FOX",
+          "RIV"
+        ]
+      }
+    ],
+    {
+      "quick": false,
+      "tall": true
+    }
+  ],
+  [
+    "Defense-Vertical",
+    [
+      {
+        "kind": "pass",
+        "move": "held",
+        "side": -1,
+        "style": "day",
+        "skins": [
+          "mcl40",
+          "w17"
+        ],
+        "names": [
+          "FOX",
+          "RIV"
+        ]
+      }
+    ],
+    {
+      "p": 0.47,
+      "tall": true
+    }
+  ]
+]

@@ -1,14 +1,35 @@
-# Gapframe 赛后复盘工作台
+# Gapframe Director
 
-[**先看 15 秒《一圈之差》**](https://yuanzhewang1123-git.github.io/gapframe/docs/one-lap.html?lang=zh) · [打开中文版](https://yuanzhewang1123-git.github.io/gapframe/?lang=zh&sound=on) · [看编辑器直接导出的短片](https://yuanzhewang1123-git.github.io/gapframe/docs/watch.html?lang=zh) · [看一分钟操作演示](https://yuanzhewang1123-git.github.io/gapframe/docs/walkthrough-zh.mp4) · [项目首页](../README.md)
+[**看 17 秒解说成片**](https://yuanzhewang1123-git.github.io/gapframe/?lang=zh) · [自己改写解说](https://yuanzhewang1123-git.github.io/gapframe/director/?lang=zh&open=script) · [一场比赛自动选片](https://yuanzhewang1123-git.github.io/gapframe/director/?lang=zh&open=scan) · [两场一起剪](https://yuanzhewang1123-git.github.io/gapframe/director/?lang=zh&open=batch)
+
+[![最后一弯、抽头超车和俯视冲线的连续动画](../media/previews/Director.gif)](https://yuanzhewang1123-git.github.io/gapframe/?lang=zh)
+
+输入「最后一个弯，红车紧咬银车。红车从右侧超车。红车以 38 毫秒的优势冲线。」编辑器会给出三段可修改的镜头。最后 38 毫秒在 24 帧视频里还不到一帧，换成俯视慢放后，两车过线相隔约 0.61 秒。屏幕上的计时仍是 0.038 秒。
+
+| 你手里有 | 怎么做 |
+| --- | --- |
+| 一段文字或 SRT | [生成分镜](https://yuanzhewang1123-git.github.io/gapframe/director/?lang=zh&open=script)，核对车辆、方向和结果，必要时替换镜头。 |
+| 一个早停或晚停的例子 | [打开早停示例](https://yuanzhewang1123-git.github.io/gapframe/director/?lang=zh&example=Undercut)，改一下进站前的落后时间和追回的时间，观察谁先回到赛道。 |
+| 一场比赛的计时表 | [载入示例](https://yuanzhewang1123-git.github.io/gapframe/director/?lang=zh&open=scan)，查看四个入选片段。第 39 圈只有名次变化，缺少原因，留给编辑复核。 |
+| 多场比赛 | [试剪两场](https://yuanzhewang1123-git.github.io/gapframe/director/?lang=zh&open=batch)，给每场分配独立时长，批量导出可编辑工程、字幕、说明和视频。 |
+
+可以直接[下载示例计时表](../media/examples/harbor.csv)。[字段说明和计算方法](../director/README.md)列出了输入格式和限制。编辑器支持横竖屏、720p 或 1080p、单帧 PNG、字幕和导入个人配音。建议使用桌面版 Chrome。浏览器需要支持 H.264 编码才能导出视频，无法开启 WebGL 2 时会切换到战术俯视图。
+
+公开数据全部虚构，车辆路线、距离和涂装为示意。解说分镜按中英文规则匹配，进站换位属于有待核实的策略推测。没有接入官方直播。导入文件只在浏览器里处理。首页 17 秒演示使用独立合成的普通话旁白，编辑器不自动配音。
+
+---
+
+## 旧版工作台与《一圈之差》
+
+[**先看 15 秒《一圈之差》**](https://yuanzhewang1123-git.github.io/gapframe/docs/one-lap.html?lang=zh) · [打开中文版](https://yuanzhewang1123-git.github.io/gapframe/studio.html?lang=zh&sound=on) · [看编辑器直接导出的短片](https://yuanzhewang1123-git.github.io/gapframe/docs/watch.html?lang=zh) · [看一分钟操作演示](https://yuanzhewang1123-git.github.io/gapframe/docs/walkthrough-zh.mp4) · [项目首页](../README.md)
 
 [![一圈之差。红车从落后 0.376 秒变为领先 0.812 秒。](one-lap-cover-zh.webp)](https://yuanzhewang1123-git.github.io/gapframe/docs/one-lap.html?lang=zh)
 
-Gapframe 供视频创作者和记者使用。你可以从一份圈末计时里选题、写稿、做画面、导出字幕，再把两行原始读数交给编辑复核。公开示例中的赛事、车手和数据全部虚构。应用没有接入直播或付费数据源。完整下载仓库并解压后，用浏览器打开 `docs/one-lap.html`。从那里进入编辑器，顶部的短片按钮可以离线返回本地影片。单独下载的 `index.html` 仍指向在线观影页。
+Gapframe 供视频创作者和记者使用。你可以从一份圈末计时里选题、写稿、做画面、导出字幕，再把两行原始读数交给编辑复核。公开示例中的赛事、车手和数据全部虚构。应用没有接入直播或付费数据源。完整下载仓库并解压后，用浏览器打开 `docs/one-lap.html`。从那里进入编辑器，顶部的短片按钮可以离线返回本地影片。单独下载的 `studio.html` 仍指向在线观影页。
 
 ## 第 47 圈，红车到底快了多少？
 
-先点[第 46 圈](https://yuanzhewang1123-git.github.io/gapframe/?lang=zh&replay=46)里的「试听」，再切到[第 47 圈](https://yuanzhewang1123-git.github.io/gapframe/?lang=zh&replay=47)。每辆车过线时响一声。低音代表红车，高音代表银车。第 46 圈先听到高音，第 47 圈先听到低音。
+先点[第 46 圈](https://yuanzhewang1123-git.github.io/gapframe/studio.html?lang=zh&replay=46)里的「试听」，再切到[第 47 圈](https://yuanzhewang1123-git.github.io/gapframe/studio.html?lang=zh&replay=47)。每辆车过线时响一声。低音代表红车，高音代表银车。第 46 圈先听到高音，第 47 圈先听到低音。
 
 | 海湾夜赛 | 谁先过线 | 以红车为参照 |
 | --- | --- | ---: |
@@ -20,12 +41,12 @@ Gapframe 供视频创作者和记者使用。你可以从一份圈末计时里�
 ## 选哪种画面
 
 - [**3D 有声短片**](https://yuanzhewang1123-git.github.io/gapframe/docs/one-lap.html?lang=zh)用了独立的 Blender 机位、运动模糊和原创合成音效。横屏和[竖屏](https://yuanzhewang1123-git.github.io/gapframe/docs/one-lap.html?lang=zh&view=portrait)分别取景。这个特制样片用来演示同一组数字怎样讲清一个故事。[制作代码与镜头说明](../film/README.md)随项目公开。
-- [**观众版**](https://yuanzhewang1123-git.github.io/gapframe/?lang=zh&sound=on)可以自己改计时、标题、画幅和涂装。前五秒看谁先过线，中间五秒解释速度差或最接近的时刻，最后五秒看新的过线顺序和封面。所有画面和声音都在浏览器里生成。这里有实际导出的[横屏](https://yuanzhewang1123-git.github.io/gapframe/docs/watch.html?lang=zh&view=landscape)和[竖屏](https://yuanzhewang1123-git.github.io/gapframe/docs/watch.html?lang=zh&view=portrait)。
-- [**数据图表**](https://yuanzhewang1123-git.github.io/gapframe/?lang=zh&style=chart)方便记者核对逐圈差值和领先方。两种工作台画面使用同一份计时，文稿分开保存。切换观众版配色后，也可以切回原配色找回刚才的修改。
+- [**观众版**](https://yuanzhewang1123-git.github.io/gapframe/studio.html?lang=zh&sound=on)可以自己改计时、标题、画幅和涂装。前五秒看谁先过线，中间五秒解释速度差或最接近的时刻，最后五秒看新的过线顺序和封面。所有画面和声音都在浏览器里生成。这里有实际导出的[横屏](https://yuanzhewang1123-git.github.io/gapframe/docs/watch.html?lang=zh&view=landscape)和[竖屏](https://yuanzhewang1123-git.github.io/gapframe/docs/watch.html?lang=zh&view=portrait)。
+- [**数据图表**](https://yuanzhewang1123-git.github.io/gapframe/studio.html?lang=zh&style=chart)方便记者核对逐圈差值和领先方。两种工作台画面使用同一份计时，文稿分开保存。切换观众版配色后，也可以切回原配色找回刚才的修改。
 
 ## 用自己的素材做一条
 
-1. 打开网页版，或下载 [index.html](https://github.com/yuanzhewang1123-git/gapframe/blob/main/index.html)，用桌面版 Chrome 离线打开。先用「查找选题」试一场四车模拟赛。选中最上面的线索后，示例是港湾冲刺赛，关键圈是第 10 圈。
+1. 打开网页版，或下载 [studio.html](https://github.com/yuanzhewang1123-git/gapframe/blob/main/studio.html)，用桌面版 Chrome 离线打开。先用「查找选题」试一场四车模拟赛。选中最上面的线索后，示例是港湾冲刺赛，关键圈是第 10 圈。
 2. 选择车手、比较圈数和结束圈。在「数据图表」上点按一个圈末，展开「数字核对」，看两行原始读数和计算式。
 3. 点「编辑」改标题、三句口播稿和新闻导语。每句口播占五秒。系统会提示复核没在选中区间及指标中出现的秒数，以及超出区间的明确圈号。人物、圈号和事件是否对应，仍需编辑判断。
 4. 在「画面设计」中可选法拉利 SF-26、迈凯伦 MCL40、梅赛德斯 W17 的[发布版涂装示意](artwork.md)，也可以选择四套没有车队标识的配色。三套真实涂装均在同一台原创车模上简化重绘。车速和间距只供示意。画面与赛事、车队无隶属或背书关系。

@@ -1,0 +1,156 @@
+{
+  "format": "gapframe-director-1",
+  "list": [
+    {
+      "kind": "pass",
+      "frames": 144,
+      "skins": [
+        "mcl40",
+        "sf26"
+      ],
+      "names": [
+        "BEX",
+        "ARO"
+      ],
+      "winner": 0,
+      "move": "clear",
+      "lap": 12,
+      "deficit": 485,
+      "gain": 1800,
+      "pitAdv": 0,
+      "stint": 1,
+      "gap": 38,
+      "side": 1,
+      "cam": "auto",
+      "reactA": 165,
+      "reactB": 275,
+      "initial": 12,
+      "closing": 6.2,
+      "style": "night",
+      "source": "scan",
+      "caption": "",
+      "numberSource": "crossings",
+      "label": "",
+      "customNames": true,
+      "observed": 372,
+      "confirmed": true,
+      "imported": false
+    },
+    {
+      "kind": "under",
+      "frames": 264,
+      "skins": [
+        "sf26",
+        "w17"
+      ],
+      "names": [
+        "SOL",
+        "RIV"
+      ],
+      "winner": 0,
+      "move": "clear",
+      "lap": 19,
+      "deficit": 1200,
+      "gain": 1800,
+      "pitAdv": 0,
+      "stint": 1,
+      "gap": 38,
+      "side": 1,
+      "cam": "auto",
+      "reactA": 165,
+      "reactB": 275,
+      "initial": 12,
+      "closing": 6.2,
+      "style": "night",
+      "source": "scan",
+      "caption": "",
+      "numberSource": "crossings",
+      "label": "",
+      "customNames": true,
+      "lossKnown": true,
+      "observed": 600,
+      "confirmed": false,
+      "rawFirst": -21200,
+      "imported": false
+    },
+    {
+      "kind": "over",
+      "frames": 264,
+      "skins": [
+        "w17",
+        "mcl40"
+      ],
+      "names": [
+        "KEI",
+        "VIN"
+      ],
+      "winner": 0,
+      "move": "clear",
+      "lap": 32,
+      "deficit": 900,
+      "gain": 1350,
+      "pitAdv": 0,
+      "stint": 1,
+      "gap": 38,
+      "side": 1,
+      "cam": "auto",
+      "reactA": 165,
+      "reactB": 275,
+      "initial": 12,
+      "closing": 6.2,
+      "style": "night",
+      "source": "scan",
+      "caption": "",
+      "numberSource": "crossings",
+      "label": "",
+      "customNames": true,
+      "lossKnown": true,
+      "observed": 450,
+      "confirmed": false,
+      "rawFirst": 19100,
+      "imported": false
+    },
+    {
+      "kind": "finish",
+      "frames": 144,
+      "skins": [
+        "sf26",
+        "w17"
+      ],
+      "names": [
+        "SOL",
+        "RIV"
+      ],
+      "winner": 0,
+      "move": "clear",
+      "lap": 52,
+      "deficit": 1200,
+      "gain": 1800,
+      "pitAdv": 0,
+      "stint": 1,
+      "gap": 38,
+      "side": 1,
+      "cam": "auto",
+      "reactA": 165,
+      "reactB": 275,
+      "initial": 12,
+      "closing": 6.2,
+      "style": "night",
+      "source": "scan",
+      "caption": "",
+      "numberSource": "crossings",
+      "label": "",
+      "customNames": true,
+      "confirmed": true,
+      "imported": false
+    }
+  ],
+  "options": {
+    "tall": false,
+    "labels": true,
+    "caption": false,
+    "sound": true,
+    "lang": "zh",
+    "quick": false
+  }
+}

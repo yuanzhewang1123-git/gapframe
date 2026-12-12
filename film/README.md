@@ -6,7 +6,7 @@ A viewer should be able to tell who crossed first with their eyes closed. Silver
 
 [![Red and Silver at the fictional Bay Circuit](../docs/one-lap.webp)](https://yuanzhewang1123-git.github.io/gapframe/docs/one-lap.html?lang=en)
 
-This folder contains the production code for a specific fictional example. The [standalone editor](../index.html) uses Canvas and WebCodecs for arbitrary projects. It can create its own [15-second video with sound](https://yuanzhewang1123-git.github.io/gapframe/docs/watch.html?lang=en) without installing Blender, Python or FFmpeg.
+This folder contains the production code for a specific fictional example. The [standalone editor](../studio.html) uses Canvas and WebCodecs for arbitrary projects. It can create its own [15-second video with sound](https://yuanzhewang1123-git.github.io/gapframe/docs/watch.html?lang=en) without installing Blender, Python or FFmpeg.
 
 ## Four cue points
 

@@ -25,7 +25,7 @@ async function run(folder) {
     storyClock([{ point: { lap: 46, gap: -376 } }, null, { point: { lap: 47, gap: 812 } }])
   ).mix;
   const browser = await chromium.launch({ channel: 'chrome', headless: true, args: ['--mute-audio'] });
-  const app = pathToFileURL(resolve(__dirname, '../index.html'));
+  const app = pathToFileURL(resolve(__dirname, '../studio.html'));
   try {
     for (const mode of ['auto', 'pcm', 'error']) {
       const p = await browser.newPage();

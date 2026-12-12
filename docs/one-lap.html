@@ -1026,7 +1026,7 @@
             <button id="tall" aria-pressed="false" aria-controls="film">9∶16</button>
           </div>
           <button id="language">中文</button>
-          <a class="action" href="../index.html" id="studio"
+          <a class="action" href="../studio.html" id="studio"
             ><span data-en="Open editor">打开编辑器</span
             ><svg viewBox="0 0 20 20" aria-hidden="true">
               <path d="M4 16L16 4M5 4h11v11" fill="none" stroke="currentColor" stroke-width="2" /></svg
@@ -1119,7 +1119,7 @@
               <span class="axis" aria-hidden="true"><i></i><i></i><b></b></span>
             </button>
           </div>
-          <a id="editSignal" href="../index.html?replay=46"
+          <a id="editSignal" href="../studio.html?replay=46"
             ><span></span
             ><svg viewBox="0 0 20 20" aria-hidden="true">
               <path d="M4 16L16 4M5 4h11v11" fill="none" stroke="currentColor" stroke-width="2" /></svg
@@ -1199,7 +1199,7 @@
       const t = (cn, en) => (zh ? cn : en);
       function updateLink() {
         byId('editSignal').href =
-          '../index.html?lang=' + t('zh', 'en') + '&replay=' + selected + orientation() + localEdit;
+          '../studio.html?lang=' + t('zh', 'en') + '&replay=' + selected + orientation() + localEdit;
         byId('editSignal').firstElementChild.textContent = t(
           '用第 ' + selected + ' 圈制作有声片段',
           'Make a clip from lap ' + selected
@@ -1312,8 +1312,9 @@
         byId('tall').setAttribute('aria-pressed', String(tall));
         byId('wide').setAttribute('aria-label', t('横屏 16∶9', 'Landscape 16∶9'));
         byId('tall').setAttribute('aria-label', t('竖屏 9∶16', 'Portrait 9∶16'));
-        byId('home').href = byId('studio').href =
-          '../index.html?lang=' + locale + '&style=story&sound=on' + orientation() + localEdit;
+        byId('home').href = '../index.html?lang=' + locale;
+        byId('studio').href =
+          '../studio.html?lang=' + locale + '&style=story&sound=on' + orientation() + localEdit;
         byId('other').href = 'watch.html?lang=' + locale + '&view=portrait';
         updateLink();
         resetFilm();

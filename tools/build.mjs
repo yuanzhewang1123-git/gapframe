@@ -73,5 +73,7 @@ if (
   throw Error('Incomplete inline bundle.');
 // Check the final bundle after inlining the original artwork and timing fixtures.
 new Function(js);
-writeFileSync(resolve(root, 'index.html'), html);
-console.log('Built standalone index.html with three pairs and one synthetic race.');
+writeFileSync(resolve(root, 'studio.html'), html);
+console.log('Built standalone studio.html with three pairs and one synthetic race.');
+writeFileSync(resolve(root, 'index.html'), read('src/director.html'));
+console.log('Built index.html for the Director showcase.');

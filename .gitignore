@@ -35,3 +35,9 @@ selected.csv
 !docs/one-lap-zh.srt
 !docs/lap-46.wav
 !docs/lap-47.wav
+
+# Checked-in Director previews and the fictional two-race download
+!media/films/*.mp4
+!media/films/*.srt
+!media/Gapframe-Two-Races.zip
+!media/examples/*.srt

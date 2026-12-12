@@ -1,0 +1,118 @@
+{
+  "format": "gapframe-director-1",
+  "list": [
+    {
+      "kind": "bend",
+      "frames": 120,
+      "skins": [
+        "sf26",
+        "w17"
+      ],
+      "names": [
+        "SOL",
+        "RIV"
+      ],
+      "winner": 0,
+      "move": "clear",
+      "lap": 52,
+      "deficit": 1200,
+      "gain": 1800,
+      "pitAdv": 0,
+      "stint": 1,
+      "gap": 38,
+      "side": 1,
+      "cam": "auto",
+      "reactA": 165,
+      "reactB": 275,
+      "initial": 12,
+      "closing": 6.2,
+      "style": "night",
+      "source": "script",
+      "caption": "第 52 圈，最后一个弯，红车紧咬银车。",
+      "numberSource": "illustrative",
+      "label": "",
+      "unmatched": false,
+      "customNames": false,
+      "lapGiven": true,
+      "sideGiven": false
+    },
+    {
+      "kind": "pass",
+      "frames": 144,
+      "skins": [
+        "sf26",
+        "w17"
+      ],
+      "names": [
+        "SOL",
+        "RIV"
+      ],
+      "winner": 0,
+      "move": "clear",
+      "lap": 52,
+      "deficit": 1200,
+      "gain": 1800,
+      "pitAdv": 0,
+      "stint": 1,
+      "gap": 38,
+      "side": 1,
+      "cam": "auto",
+      "reactA": 165,
+      "reactB": 275,
+      "initial": 12,
+      "closing": 6.2,
+      "style": "night",
+      "source": "script",
+      "caption": "红车从右侧抽头，两车并排，红车完成超越。",
+      "numberSource": "text",
+      "label": "",
+      "unmatched": false,
+      "customNames": false,
+      "lapGiven": true,
+      "sideGiven": true
+    },
+    {
+      "kind": "finish",
+      "frames": 144,
+      "skins": [
+        "sf26",
+        "w17"
+      ],
+      "names": [
+        "SOL",
+        "RIV"
+      ],
+      "winner": 0,
+      "move": "clear",
+      "lap": 52,
+      "deficit": 1200,
+      "gain": 1800,
+      "pitAdv": 0,
+      "stint": 1,
+      "gap": 38,
+      "side": 1,
+      "cam": "auto",
+      "reactA": 165,
+      "reactB": 275,
+      "initial": 12,
+      "closing": 6.2,
+      "style": "night",
+      "source": "script",
+      "caption": "看车头，红车率先冲线，优势只有 38 毫秒。",
+      "numberSource": "text",
+      "label": "",
+      "unmatched": false,
+      "customNames": false,
+      "lapGiven": true,
+      "sideGiven": false
+    }
+  ],
+  "options": {
+    "tall": false,
+    "labels": true,
+    "caption": false,
+    "sound": true,
+    "lang": "zh",
+    "quick": false
+  }
+}

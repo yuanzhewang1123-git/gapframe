@@ -3,3 +3,7 @@
 *.mp4 binary
 *.gif binary
 /index.html linguist-generated=true
+/studio.html linguist-generated=true
+/director/index.html linguist-generated=true -diff
+*.gz binary
+*.zip binary

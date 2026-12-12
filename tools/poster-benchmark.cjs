@@ -42,7 +42,7 @@ async function softwarePoster(path) {
 module.exports = { softwarePoster };
 
 async function compare(before, after) {
-  if (!before || !after) throw Error('Usage: node tools/poster-benchmark.cjs before.html index.html');
+  if (!before || !after) throw Error('Usage: node tools/poster-benchmark.cjs before.html studio.html');
   const results = [[], []];
   let version;
   for (let trial = 0; trial < 5; trial++) {

@@ -1,88 +1,48 @@
-# Gapframe
+# Gapframe Director
 
-**Turn lap timing into a 15-second race story.** Make a video for casual viewers, hear the gap between two cars and give an editor the exact readings behind the headline. The bilingual studio works offline in a single HTML file.
+**Turn race commentary into editable animation.** Paste a script, pick a moment or scan a timing sheet. Make a clip with your own voice, captions and camera angles, directly in your browser.
 
-[**Watch One Lap with sound**](https://yuanzhewang1123-git.github.io/gapframe/docs/one-lap.html?lang=en) · [**Open the studio**](https://yuanzhewang1123-git.github.io/gapframe/?lang=en&sound=on) · [看中文短片](https://yuanzhewang1123-git.github.io/gapframe/docs/one-lap.html?lang=zh) · [中文编辑器](https://yuanzhewang1123-git.github.io/gapframe/?lang=zh&sound=on) · [中文指南](docs/zh.md)
+[**Watch the 17-second demo**](https://yuanzhewang1123-git.github.io/gapframe/?lang=en) · [**Edit the script**](https://yuanzhewang1123-git.github.io/gapframe/director/?lang=en&open=script) · [**Scan a race**](https://yuanzhewang1123-git.github.io/gapframe/director/?lang=en&open=scan) · [中文演示](https://yuanzhewang1123-git.github.io/gapframe/?lang=zh) · [中文说明](docs/zh.md)
 
-[![One Lap. Red goes from 0.376 seconds behind to 0.812 seconds ahead. Watch the 15-second 3D film with sound.](docs/one-lap-cover.webp)](https://yuanzhewang1123-git.github.io/gapframe/docs/one-lap.html?lang=en)
+[![Red chases Silver out of a corner, pulls alongside and crosses the finish line in an overhead shot. Click to watch with sound.](media/previews/Director.gif)](https://yuanzhewang1123-git.github.io/gapframe/?lang=en)
 
-[Watch an actual browser export](https://yuanzhewang1123-git.github.io/gapframe/docs/watch.html?lang=en) · [See the vertical cut](https://yuanzhewang1123-git.github.io/gapframe/docs/watch.html?lang=en&view=portrait) · [Inspect the source note](docs/example.md) · [Build the 3D film](film/README.md) · [Check the tests](https://github.com/yuanzhewang1123-git/gapframe/actions/workflows/check.yml)
+> Red follows Silver through the final corner. Red pulls out on the right and gets ahead. At the line, just 38 milliseconds separate them.
 
-All public events, drivers and timing data are fictional. *One Lap* is a separate Blender production built from the same sample. The studio creates graphics and sound in the browser. Open either player to compare their output. With the full repository extracted, open [the local viewer](docs/one-lap.html) in a browser. Its editor links keep the film available offline. The illustrations are independent of the series and teams.
+At 24 frames per second, that finish would take less than one frame. Director switches to an overhead camera and slows the crossing to 1/16 speed. Viewers get about 0.61 seconds to see the two noses cross. The timing label still reads **0.038 s**.
 
-## What does 0.376 seconds sound like?
+## Try a story
 
-Try [lap 46](https://yuanzhewang1123-git.github.io/gapframe/?lang=en&replay=46) and [lap 47](https://yuanzhewang1123-git.github.io/gapframe/?lang=en&replay=47). Silver plays the higher tone. Red plays the lower one. On the second lap the order reverses.
+| Start with | Try this in your browser | What to look for |
+| --- | --- | --- |
+| [Three lines of commentary](media/examples/last-lap.txt) | [Build a sequence](https://yuanzhewang1123-git.github.io/gapframe/director/?lang=en&open=script) | The script becomes a corner, a pass and a close finish. Change the winner or the margin. |
+| A pit strategy | [Edit an undercut](https://yuanzhewang1123-git.github.io/gapframe/director/?lang=en&example=Undercut) or [an overcut](https://yuanzhewang1123-git.github.io/gapframe/director/?lang=en&example=Overcut) | Change the gain or pit loss and see which car rejoins ahead. |
+| [520 rows of timing](media/examples/harbor.csv) | [Watch the full cut](https://yuanzhewang1123-git.github.io/gapframe/?lang=en&demo=race) or [make a 15-second edit](https://yuanzhewang1123-git.github.io/gapframe/director/?lang=en&open=scan&limit=15) | The sample yields four publishable candidates. The unexplained swap on lap 39 stays out for review. |
+| Two race files | [Try batch export](https://yuanzhewang1123-git.github.io/gapframe/director/?lang=en&open=batch) · [Download the example ZIP](media/Gapframe-Two-Races.zip) | Each race gets a separate project, captions, source notes and optional video. |
 
-| [Bay Circuit](samples/bay.csv) | First at the line | Red’s signed gap |
-| --- | --- | ---: |
-| Lap 46 | Silver | −0.376 s |
-| Lap 47 | Red | +0.812 s |
+The studio has seven event types, a 3D camera system and a tactical overhead view. Compose 16:9 or 9:16 clips at 720p or 1080p. Export a movie, frame, SRT, JSON project or edit kit. **Desktop Chrome is recommended.** Movie encoding needs WebCodecs with H.264 support. The plan view works without WebGL 2.
 
-**Red led by 0.812 seconds. It gained 1.188 seconds in one lap.** The first 0.376 seconds closed the deficit. The other 0.812 seconds put Red ahead. Gapframe computes `812 − (−376) = 1,188` in integer milliseconds and highlights the two source rows. A change in order at the line cannot establish where or why a pass happened.
+## What the evidence supports
 
-## Make a cut
+The examples use **fictional races and timing**. Imported files are processed in the browser. There is no live feed, login or analytics. English and Chinese script rules suggest shots for the editor to review. The curves, liveries, passing side and vehicle spacing are illustrative.
 
-[![Gapframe studio with the illustrated story, editable narration, export controls and the lap window. Open this example.](docs/studio.png)](https://yuanzhewang1123-git.github.io/gapframe/?lang=en&sound=on)
+A change of order alone cannot establish an on-track pass. The scanner checks the pass field, flags, missing readings and both stops before classifying a change. Early and late stops are strategy hypotheses that still need editorial verification. See the [input format, decision rules and rendering notes](director/README.md).
 
-1. **Find stories** scans the fictional four-car Harbor Sprint. Pick a lead change or inspect the 0.179-second gap between KAI and AZU. To work offline, download [index.html](https://github.com/yuanzhewang1123-git/gapframe/blob/main/index.html) and open it in desktop Chrome.
-2. **Race story** uses color names, two overhead shots and a cover frame. **Lap chart** shows the signed gaps. Adjust the window and end lap, then open **Source check** to inspect the numbers.
-3. **Edit** the headline, script and news lead. **Design** selects a credit, a local logo, burned-in captions and paint. Try [Orange and Silver](https://yuanzhewang1123-git.github.io/gapframe/?style=story&palette=mcl40-w17&sample=ridge&sound=on). Text follows the colors and each pairing keeps its own edits.
-4. **Turn on the speaker** beside Play for music, synthesized engines and timing tones. Click **MP4** for a shareable copy, or **Media kit** for editable assets. **Hear the gap** makes a separate insert for one selected crossing.
-5. **Save project** keeps the selected readings, language, story and design. Reopen it through **Import → Project** and reselect your logo. Unsaved changes disappear on reload.
+## Build and test
 
-<details>
-<summary>Watch the 60-second workflow from a four-car result to a finished edit</summary>
-
-[![Edited walkthrough of the Harbor Sprint, including the source check, livery picker and sound controls](docs/walkthrough.gif)](https://yuanzhewang1123-git.github.io/gapframe/docs/walkthrough.mp4)
-
-[English walkthrough](https://yuanzhewang1123-git.github.io/gapframe/docs/walkthrough.mp4) · [中文操作演示](https://yuanzhewang1123-git.github.io/gapframe/docs/walkthrough-zh.mp4)
-
-</details>
-
-## What you can export
-
-| Output | Files |
-| --- | --- |
-| A 15-second edit | 24 fps H.264 at 1920 × 1080 or 1080 × 1920. The speaker switches between silent MP4 and a cut with sound. |
-| A sound mix for editing | The sound-enabled kit includes a PCM MOV when video is selected, a WAV mix and separate backing and tone tracks when there are timing cues. |
-| An isolated crossing | A short MOV and a 48 kHz WAV. The two tones use the recorded interval, with simultaneous onsets for a tie. |
-| Graphics and text | Full-size poster or chart, transparent lower third, three five-second SRT captions and a Markdown note with the calculation, readings and caveats. |
-
-A full story plays a pair of tones when the gap fits its shot, up to 2.5 seconds. Wider gaps keep their numerical label and omit the tones. Use **Hear the gap** for an uncompressed interval up to 60 seconds. Very short intervals can sound like a single hit.
-
-Direct sound exports use AAC when the browser can encode it and verify synchronization. The fallback is a MOV with the original PCM. H.264 support is required for video. Other assets can be exported without it. The script is editable text. There is no generated voice.
-
-## Bring a timing sheet
-
-Use a [two-column CSV](samples/bay.csv) for known crossings or a [normalized race JSON](samples/race.json) to screen neighbouring finishers. The CSV expects 3–201 consecutive lap-end readings in seconds. **Positive means A leads** because the gap is B’s elapsed time minus A’s.
-
-```csv
-lap,gap_s
-45,-0.845
-46,-0.376
-47,0.812
-48,1.457
-```
-
-The scanner estimates gaps from results and lap durations. It checks for interruptions, stops and some penalties. Verify any reconstruction against timing records and decisions before reporting it. The copy checker flags unmatched seconds and explicit laps outside the window. A human editor still needs to check the meaning of a claim.
-
-The application has no account, analytics or live feed. Imports stay in your tab. A downloaded note or project can include selected readings, the supplied source and its link. Use inputs you have permission to process and share. [Three 2026 launch liveries](docs/artwork.md) are independent illustrations on one original model. Team and sponsor marks belong to their respective owners. Four unbranded palettes are also included.
-
-## Build and verify
-
-Run these commands from the repository root with Node.js 24. The core tests and build require no package installation.
+Use Node.js 24. Run the following from the repository root. The first command uses only the standard library. The browser checks use desktop Chrome.
 
 ```sh
-node --test
-node tools/build.mjs
-git diff --exit-code -- index.html
-node tools/scan.mjs samples/race.json
+npm run check
+npm ci --ignore-scripts
+npm run test:browser
+cd director
+npm ci --ignore-scripts
+npm run build
+npm test
 ```
 
-For browser checks, install desktop Chrome, run `npm ci --ignore-scripts` and then `npm run test:browser`. The [workflow](.github/workflows/check.yml) checks the model, generated HTML and browser behavior. Optional [media checks](docs/evaluation.md) decode real files and compare the audio with the input sample clock.
+The [Director source](director/source/) includes original Blender geometry, a timing scanner, an editable frame timeline and a browser video encoder. The self-contained [editor](director/index.html) also works offline. The Pages gallery uses [src/director.html](src/director.html) and the checked-in [sample media](media/). The 17-second demo uses separately synthesized Mandarin narration. Bring a recording to voice your own edit.
 
-- [Engineering notes](docs/engineering.md) cover Codex-assisted debugging, a false red flag, a 44 ms audio offset and software rendering.
-- [Timing method](docs/method.md) explains the signs, edge cases and limits of a reconstruction.
-- [The film pipeline](film/README.md) builds the camera moves, bilingual titles, music and sound cues for *One Lap*.
-- [Reporting exercise](docs/pilot.md) gives creators and journalists a short trial with the fictional examples.
+[Classic studio](https://yuanzhewang1123-git.github.io/gapframe/studio.html?lang=en) · [Gap charts and timing tones](docs/classic.md) · [One Lap film](https://yuanzhewang1123-git.github.io/gapframe/docs/one-lap.html?lang=en) · [Engineering notes](docs/engineering.md) · [Artwork credits](docs/artwork.md)
+
+The creator defined the audience, scenarios and workflow. Codex assisted with implementation, testing and iteration. This is an independent project, with no affiliation to a racing series or team.
