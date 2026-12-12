@@ -22,6 +22,12 @@ A scan flagged a deleted lap time, but its shortlist initially passed on only th
 
 Bay Circuit and Harbor Sprint both contain a 1.188-second gain. A draft of the editor walkthrough used Bay Circuit’s lap 47 in a Harbor Sprint title. The correct lap was 10. A seconds-only check had no reason to object. The [copy checker](../src/desk.mjs) now highlights explicit lap references outside the selected crossings in English and Chinese. “10 laps” is a duration. “Lap 10” is a reference. A [regression case](../test/audience.test.mjs) checks both. A reference inside the window still needs an editor to verify what happened on that lap.
 
+## The first poster was slow without a GPU
+
+Chrome on the CI runner timed out when switching from the lap chart to the illustrated story. On a local CPU renderer, decoding the assets was quick. Compositing the stand lights dominated the first frame. A controlled run with only the blur disabled confirmed the cost. The renderer now draws the 690 lights on a separate canvas and blurs that layer once. The [software Canvas test](../tools/poster-benchmark.cjs) opens the actual Chinese example and samples the displayed poster. The original page timeout stays in place.
+
+In five paired local runs the median time from opening a file to reading the first poster went from **5,938 ms to 208 ms**. The [method, raw timings and reproducible command](evaluation.md#software-canvas) describe this particular machine and build.
+
 ## From preview to file
 
 - [Canvas rendering](../src/graphics.mjs) takes a time in seconds. The preview, final PNG and 360 encoded video frames use the same renderer. The [audience script](../src/story.mjs) selects the two readings and the gain for the [illustrated scenes](../src/cinema.mjs). A separate full-size transparent canvas draws the lower third.
