@@ -1,0 +1,83 @@
+{
+  "format": "gapframe-cut-v1",
+  "language": "zh",
+  "event": {
+    "a": "SOL",
+    "b": "RIV",
+    "zh": "海湾夜赛",
+    "en": "Bay Circuit",
+    "source": "Gapframe  /  Demo",
+    "url": "",
+    "date": "2026.09.26",
+    "rows": [
+      {
+        "lap": 38,
+        "gap": -2240
+      },
+      {
+        "lap": 39,
+        "gap": -1956
+      },
+      {
+        "lap": 40,
+        "gap": -2050
+      },
+      {
+        "lap": 41,
+        "gap": -1557
+      },
+      {
+        "lap": 42,
+        "gap": -1674
+      },
+      {
+        "lap": 43,
+        "gap": -1132
+      },
+      {
+        "lap": 44,
+        "gap": -759
+      },
+      {
+        "lap": 45,
+        "gap": -845
+      },
+      {
+        "lap": 46,
+        "gap": -376
+      },
+      {
+        "lap": 47,
+        "gap": 812
+      },
+      {
+        "lap": 48,
+        "gap": 1457
+      }
+    ],
+    "warnings": [],
+    "provenance": "demo",
+    "fromFeed": false
+  },
+  "focus": {
+    "kind": "flip",
+    "count": 10
+  },
+  "text": {
+    "title": "只用一圈，红车反超",
+    "news": "海湾夜赛。红车（SOL）与银车（RIV）展开较量。第 46 圈结束时，银车领先红车 0.376 秒。第 47 圈，红车比银车快了 1.188 秒。第 47 圈结束，红车反超了！现在领先 0.812 秒。",
+    "cues": [
+      "第 46 圈结束时，银车领先红车 0.376 秒。",
+      "第 47 圈，红车比银车快了 1.188 秒。",
+      "第 47 圈结束，红车反超了！现在领先 0.812 秒。"
+    ]
+  },
+  "style": {
+    "presentation": "story",
+    "theme": "night",
+    "portrait": false,
+    "channel": "Gapframe",
+    "palette": "sf26-w17",
+    "captions": false
+  }
+}
