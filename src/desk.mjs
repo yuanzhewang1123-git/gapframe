@@ -193,6 +193,7 @@ export function saveDraft(view) {
           channel: look.channel,
           palette: look.palette,
           captions: look.captions,
+          ...(look.sound && view.presentation === 'story' ? { sound: true } : {}),
         },
       },
       null,
@@ -249,6 +250,7 @@ export function readDraft(raw, key) {
         ? style.palette
         : 'signal',
     captions: style.captions === true,
+    ...(style.sound === true && style.presentation === 'story' ? { sound: true } : {}),
   };
   return {
     race,

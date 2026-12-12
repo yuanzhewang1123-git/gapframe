@@ -46,6 +46,16 @@
         </div>
         <span class="subbrand" data-en="Post-race studio">赛后复盘编辑台</span>
         <div class="grow"></div>
+        <a
+          id="trailer"
+          class="toolLink"
+          target="_blank"
+          rel="noopener noreferrer"
+          href="https://yuanzhewang1123-git.github.io/gapframe/docs/one-lap.html"
+        >
+          <i data-icon="play"></i>
+          <span data-en="Watch 3D film · 15s">看 3D 短片 · 15 秒</span>
+        </a>
         <button id="help" class="toolLink">
           <i data-icon="help"></i>
           <span data-en="Guide">使用说明</span>
@@ -98,6 +108,12 @@
           </div>
           <div class="transport">
             <button id="play" class="iconbtn" aria-label="播放或暂停 / Play or pause"></button>
+            <button
+              id="mixToggle"
+              class="iconbtn"
+              aria-pressed="false"
+              aria-label="配乐和过线声 / Music and timing tones"
+            ></button>
             <span class="stamp" id="counter">00:15</span>
             <input
               type="range"
@@ -137,7 +153,7 @@
             </button>
             <button id="mp4" class="quiet">
               <i data-icon="movie"></i>
-              MP4
+              <span id="clipType">MP4</span>
             </button>
             <button id="pack" class="primary">
               <i data-icon="box"></i>
@@ -148,6 +164,10 @@
             <button class="bare" id="overlay">
               <i data-icon="layers"></i>
               <span data-en="Transparent overlay">透明叠图</span>
+            </button>
+            <button class="bare" id="replayLaunch" aria-haspopup="dialog" disabled>
+              <i data-icon="sound"></i>
+              <span data-en="Hear the gap">听秒差</span>
             </button>
             <button class="bare" id="saveDraft">
               <i data-icon="save"></i>
@@ -301,7 +321,14 @@
       </section>
       <footer>
         <span data-en="Local processing · No account or upload">本地计算 · 不上传数据</span>
-        <span data-en="Gapframe · Creator studio">Gapframe · 创作工作台</span>
+        <a
+          id="filmLink"
+          href="https://yuanzhewang1123-git.github.io/gapframe/docs/one-lap.html"
+          target="_blank"
+          rel="noopener noreferrer"
+          data-en="Watch the 3D film online ↗"
+          >在线看 3D 短片 ↗</a
+        >
         <a
           id="repoLink"
           href="https://github.com/yuanzhewang1123-git/gapframe"
@@ -488,8 +515,14 @@
         <span data-en="Source notes and news lead">来源、计算式与导语</span>
         <small>MD</small>
       </div>
+      <div class="kitRow" id="audioList" hidden>
+        <i data-icon="sound"></i>
+        <span data-en="Mix, backing track and timing tones">混音、伴奏与过线声</span>
+        <small id="waveCount">WAV × 3</small>
+      </div>
+      <p class="hint" id="soundInfo" hidden></p>
       <label class="toggleLine" for="withVideo">
-        <span data-en="Include a silent 15-second MP4">包含 15 秒无声 MP4</span>
+        <span id="kitVideoName">包含 15 秒无声 MP4</span>
         <input type="checkbox" id="withVideo" checked />
       </label>
       <p
@@ -503,6 +536,35 @@
         <i data-icon="download"></i>
         <span data-en="Download ZIP">下载 ZIP</span>
       </button>
+    </dialog>
+    <dialog id="replay" aria-labelledby="gateTitle" aria-describedby="gateNote">
+      <div class="sectionTitle">
+        <h2 id="gateTitle" data-en="Hear the gap">听秒差</h2>
+        <button class="iconbtn" data-close="replay" aria-label="关闭 / Close" id="gateDismiss">
+          <i data-icon="close"></i>
+        </button>
+      </div>
+      <div class="gateTools">
+        <div class="gatePicker">
+          <button id="gateBack" class="iconbtn" aria-label="前一圈 / Previous lap">
+            <i data-icon="prevLap"></i>
+          </button>
+          <select id="gateLap" aria-label="选择圈末 / Select lap"></select>
+          <button id="gateNext" class="iconbtn" aria-label="后一圈 / Next lap">
+            <i data-icon="nextLap"></i>
+          </button>
+        </div>
+        <output id="gateRead" aria-live="polite"></output>
+      </div>
+      <canvas id="gateCanvas" role="img"></canvas>
+      <p id="gateNote" class="hint"></p>
+      <div class="gateActions">
+        <button id="gatePlay" class="quiet" aria-pressed="false"></button>
+        <button id="gateWave" class="quiet"><i data-icon="download"></i> WAV</button>
+        <button id="gateMovie" class="primary"><i data-icon="movie"></i> MOV</button>
+      </div>
+      <p class="gateSpec" id="gateSpec"></p>
+      <div id="gateFeedback" role="status" hidden></div>
     </dialog>
     <dialog id="guide" aria-labelledby="guideHeading">
       <div class="sectionTitle">
@@ -531,6 +593,13 @@
           data-en="Download the media kit or save a project to reopen later. Projects keep the selected crossings, active text and design. Reload your logo when reopening."
         >
           下载素材包，或把所选区间的过线差、当前文稿与设计保存为项目。重新打开项目时需再次选择标识图片。
+        </li>
+        <li
+          data-en="In Race story, turn on the speaker for a 15-second MP4 with music. The editor uses MOV if synchronized AAC is unavailable. Each crossing pair up to 2.5s apart plays two tones. Hear the gap exports a single lap as MOV or WAV for gaps up to 60s."
+        >
+          在观众版点击播放键旁的扬声器，可导出带配乐的 15 秒 MP4。若设备无法生成同步的 AAC
+          音轨，则自动导出有声 MOV。过线差不超过 2.5
+          秒的镜头会发出两声提示音。单独使用「听秒差」支持最长 60 秒的间隔，可导出单圈 MOV 或 WAV。
         </li>
       </ol>
       <p

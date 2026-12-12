@@ -13,11 +13,14 @@ import {
   readDraft,
   cleanLine,
 } from './desk.mjs';
-import { raceStory } from './story.mjs';
-import { loadCars, carPreview } from './cinema.mjs';
+import { raceStory, liveries } from './story.mjs';
+import { loadCars, carPreview, crossingFrame } from './cinema.mjs';
 import { zipFiles } from './archive.mjs';
 import { frame, sizeFor, plotBounds, lowerThird } from './graphics.mjs';
-import { encodeClip } from './mp4.mjs';
+import { encodeClip, timingFrameRate } from './mp4.mjs';
+import { crossingPlan, crossingWave, replayLimit, pcmWave } from './replay.mjs';
+import { storyClock, studioMix } from './soundtrack.mjs';
+import { canShareAudio, encodeMix } from './aac.mjs';
 
 const library = /* LIBRARY */ [];
 const exampleEvent = /* EVENT */ {};
@@ -30,6 +33,11 @@ const el = (tag, txt, cls) => {
   return e;
 };
 const paths = {
+  mute: 'M3 9h4l5-4v14l-5-4H3zM16 9l6 6m0-6-6 6',
+  speaker: 'M3 9h4l5-4v14l-5-4H3zM16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14',
+  sound: 'M3 10v4m4-9v14m5-17v20m5-16v12m4-8v4',
+  prevLap: 'M15 5l-7 7 7 7',
+  nextLap: 'M9 5l7 7-7 7',
   car: 'M2 14h2l2-4 6-1 4 3 5 1 1 3h-3M9 16h6M2 14v2h3M9 16a2 2 0 1 1-4 0 2 2 0 1 1 4 0M19 16a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
   graph: 'M3 3v18h18M6 14l5-5 4 4 6-8',
   help: 'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M9 9a3 3 0 1 1 5 2.3Q12 12.4 12 14m0 3v.2',
@@ -98,17 +106,37 @@ const state = {
   time: 15,
 };
 const tr = (zh, en) => (state.lang === 'zh' ? zh : en);
+function syncFilmLinks() {
+  const { lang, portrait } = state;
+  if (location.protocol === 'file:' && query.get('film') === 'local') {
+    // Only a complete download has neighboring films. A single HTML file
+    // keeps its hosted link. A query string can never supply the target URL.
+    $('trailer').href = $('filmLink').href =
+      'docs/one-lap.html?lang=' + lang + '&view=' + (portrait ? 'portrait' : 'landscape');
+    $('filmLink').textContent = tr('看随包附带的 3D 短片 ↗', 'Watch the included 3D film ↗');
+  } else {
+    $('trailer').search = $('filmLink').search = '?lang=' + lang;
+  }
+}
+// The film is available before the asynchronous artwork decode completes.
+syncFilmLinks();
 const race = () => library[state.event];
 const edits = new Map();
 let look = { ...defaultLook };
 if (state.presentation === 'story') look.palette = featuredLook;
 if (Object.hasOwn(looks, query.get('palette'))) look.palette = query.get('palette');
+if (query.get('sound') === 'on') look.sound = true;
 let logoImage = null;
 let view,
   raf = 0,
   toastId;
 const canvas = $('chart'),
   ctx = canvas.getContext('2d', { alpha: false });
+let canUseAAC = false;
+const audioProbe = canShareAudio().then((supported) => {
+  canUseAAC = supported;
+  if (view?.mixClock) $('clipType').textContent = supported ? 'MP4' : 'MOV';
+});
 function toast(message) {
   $('toast').hidden = false;
   $('toast').textContent = message;
@@ -265,7 +293,19 @@ function draw() {
       n.classList.toggle('current', state.time < 15 && Math.floor(state.time / 5) === i)
     );
 }
+let musicPlayer = null;
+function disposeAudio(audio) {
+  audio.pause();
+  URL.revokeObjectURL(audio.src);
+  audio.removeAttribute('src');
+  audio.load();
+}
 function stop() {
+  if (musicPlayer) {
+    const player = musicPlayer;
+    musicPlayer = null;
+    disposeAudio(player);
+  }
   if (raf) cancelAnimationFrame(raf);
   raf = 0;
   $('play').replaceChildren(icon('play'));
@@ -276,10 +316,35 @@ function play(t) {
   state.time = t;
   $('tooltip').hidden = true;
   const start = performance.now() - 1000 * t;
+  const audio = view.mixClock
+    ? new Audio(
+        URL.createObjectURL(new Blob([pcmWave(studioMix(view.mixClock).mix)], { type: 'audio/wav' }))
+      )
+    : null;
+  if (audio) {
+    musicPlayer = audio;
+    audio.currentTime = t;
+    const fail = () => {
+      if (musicPlayer !== audio) return;
+      stop();
+      toast(
+        tr(
+          '试听失败。素材包里仍可下载音轨。',
+          'Preview unavailable. Download the WAV tracks from Media kit.'
+        )
+      );
+    };
+    audio.onerror = fail;
+    audio.play().catch(fail);
+  }
   $('play').replaceChildren(icon('pause'));
   $('play').title = tr('暂停', 'Pause');
   const tick = (now) => {
-    state.time = Math.min(15, Math.max(0, (now - start) / 1000));
+    state.time = audio
+      ? audio.ended
+        ? 15
+        : Math.min(15, Math.max(t, audio.currentTime))
+      : Math.min(15, Math.max(0, (now - start) / 1000));
     draw();
     if (state.time < 15) raf = requestAnimationFrame(tick);
     else stop();
@@ -351,6 +416,7 @@ function render() {
     e.textContent = tr(zh, e.dataset.en);
   });
   document.title = 'Gapframe — ' + r[lang];
+  syncFilmLinks();
   $('date').textContent = r.date || (r.fromFeed ? tr('赛事扫描', 'RACE SCAN') : 'CSV');
   $('mode').textContent = statusText(r);
   $('event').textContent = r[lang];
@@ -422,6 +488,7 @@ function render() {
     look,
     logo: logoImage,
   };
+  if (view.presentation === 'story' && look.sound) view.mixClock = storyClock(view.copy.beats);
   renderStyle();
   reviewCopy('draftStatus', view.copy);
   renderLines();
@@ -439,7 +506,23 @@ function render() {
   pressed('tall', portrait);
   $('theme').replaceChildren(icon(theme === 'night' ? 'sun' : 'moon'));
   $('theme').title = tr('切换配色', 'Switch theme');
-  $('format').textContent = w + ' × ' + h + tr(' · 15 秒无声', ' · 15s silent');
+  const sound = !!view.mixClock;
+  $('mixToggle').hidden = !illustrated;
+  pressed('mixToggle', sound);
+  $('mixToggle').replaceChildren(
+    icon(sound ? 'speaker' : 'mute'),
+    el('span', sound ? tr('有声', 'Sound on') : tr('静音', 'Sound off'))
+  );
+  $('mixToggle').title = sound
+    ? tr('关闭配乐，导出无声 MP4', 'Turn off sound and export a silent MP4')
+    : tr('打开配乐和过线声，导出有声视频', 'Add music and timing tones to the video.');
+  $('mixToggle').setAttribute('aria-label', $('mixToggle').title);
+  $('clipType').textContent = sound && !canUseAAC ? 'MOV' : 'MP4';
+  $('format').textContent =
+    w +
+    ' × ' +
+    h +
+    (sound ? tr(' · 15 秒有声', ' · 15s with sound') : tr(' · 15 秒无声', ' · 15s silent'));
   draw();
 }
 function select(index, angle = 0) {
@@ -530,6 +613,20 @@ $('article').onclick = () => {
   renderLines();
 };
 $('play').onclick = () => (raf ? stop() : play(state.time >= 15 ? 0 : state.time));
+$('mixToggle').onclick = () => {
+  const resume = !!raf,
+    at = state.time;
+  look = { ...look, sound: !look.sound };
+  render();
+  state.time = at;
+  if (resume) play(at);
+  else draw();
+  toast(
+    view.mixClock
+      ? tr('已开启声音，素材包另附独立音轨', 'Sound on. Separate WAV tracks in Media kit.')
+      : tr('已切回无声 MP4', 'Silent MP4 selected.')
+  );
+};
 $('scrub').oninput = (e) => {
   stop();
   state.time = Number(e.target.value);
@@ -553,6 +650,26 @@ $('copy').onclick = async () => {
 };
 // Save only the active story. Every media export uses this same immutable cut.
 const escapeMd = (s) => s.replace(/[\\\x60*_<>[\]()#!|~$]/g, '\\$&');
+function soundReport(clock, names) {
+  return clock.shots.map(({ point, plan, hits }) => {
+    const label = tr('第 ' + point.lap + ' 圈', 'Lap ' + point.lap) + ' · ';
+    if (!plan)
+      return label + tr('超过 2.5 秒，保留读数，省略过线声。', 'Over 2.5s. Timing tones omitted.');
+    if (names) {
+      if (!point.gap) return label + tr('同时过线', 'Level at the line');
+      const name = names[plan.leader];
+      return (
+        label +
+        tr(
+          name + '先过线，相隔 ' + sec(point.gap) + ' 秒',
+          name + ' first, ' + sec(point.gap) + 's apart'
+        )
+      );
+    }
+    const at = hits.map((i) => (i / 48000).toFixed(3) + 's');
+    return label + 'A ' + at[0] + ' / B ' + at[1];
+  });
+}
 function notesFile(v) {
   const { race: r, analysis: a, copy, story } = v;
   const flags = factCheck(copy, a, story);
@@ -570,6 +687,18 @@ function notesFile(v) {
     '',
     ...copy.cues.map((l, i) => '- ' + i * 5 + '–' + (i + 1) * 5 + 's  ' + escapeMd(l)),
     '',
+    ...(v.mixClock
+      ? [
+          '## ' + tr('声音时间表', 'Sound cue sheet'),
+          '',
+          tr(
+            'A 用低音，B 用高音。时间从影片开头算起。音乐与引擎声均为合成。',
+            'A is the lower tone and B the higher one. Times start at the first video frame. Music and engines are synthesized.'
+          ),
+          ...soundReport(v.mixClock).map((x) => '- ' + x),
+          '',
+        ]
+      : []),
     '## ' + tr('计算与限制', 'Calculation and limits'),
     '',
     copy.deck,
@@ -701,6 +830,19 @@ $('getLayer').onclick = () => imageExport(true);
 $('pack').onclick = () => {
   $('kitTitle').textContent = view.copy.title + '   ·   ' + sizeFor(view.portrait).join(' × ');
   const supported = Boolean(window.VideoEncoder && window.VideoFrame);
+  const clock = view.mixClock;
+  $('audioList').hidden = $('soundInfo').hidden = !clock;
+  if (clock) {
+    const active = clock.shots.some((s) => s.plan);
+    $('waveCount').textContent = active ? 'WAV × 3' : 'WAV × 1';
+    $('audioList').querySelector('span').textContent = active
+      ? tr('混音、伴奏与过线声', 'Mix, backing track and timing tones')
+      : tr('伴奏与合成引擎声', 'Score and engine sounds');
+    $('soundInfo').textContent = soundReport(clock, view.copy.names).join('\n');
+  }
+  $('kitVideoName').textContent = clock
+    ? tr('包含 15 秒有声 MOV', 'Include 15s MOV with sound')
+    : tr('包含 15 秒无声 MP4', 'Include a silent 15-second MP4');
   $('withVideo').disabled = !supported;
   if (!supported) $('withVideo').checked = false;
   reviewCopy('kitWarn', view.copy);
@@ -733,7 +875,9 @@ async function exportCut(kit) {
     ? tr('正在本机生成视频', 'Encoding video locally')
     : tr('正在打包素材', 'Preparing media kit');
   $('progressInfo').textContent = video
-    ? tr('15 秒 · H.264 · 无音轨', '15 seconds · H.264 · No audio')
+    ? v.mixClock
+      ? '15 s · MOV · H.264 + PCM · 48 kHz'
+      : tr('15 秒 · H.264 · 无音轨', '15 seconds · H.264 · No audio')
     : 'PNG · SRT · MD';
   modal('encoding');
   const progress = (f) => {
@@ -741,8 +885,27 @@ async function exportCut(kit) {
     $('progress').value = f;
   };
   try {
+    const tracks = v.mixClock ? studioMix(v.mixClock) : null;
+    const timeline = tracks ? { ...v.mixClock, pcm: tracks.mix } : null;
+    if (tracks && !kit) {
+      await audioProbe;
+      if (canUseAAC) {
+        $('progressInfo').textContent = '15 s · MP4 · H.264 + AAC · 48 kHz';
+        try {
+          timeline.aac = await encodeMix(tracks.mix);
+        } catch {
+          // A browser can advertise AAC but fail to configure it, or give
+          // no reliable timing offset. Preserve the exact mix in QuickTime.
+          canUseAAC = false;
+          $('clipType').textContent = 'MOV';
+          $('progressInfo').textContent = '15 s · MOV · H.264 + PCM · 48 kHz';
+        }
+        progress(0);
+      }
+    }
+    const extension = tracks && !timeline.aac ? '.mov' : '.mp4';
     const clip = video
-      ? await encodeClip(...sizeFor(v.portrait), (g, t) => frame(g, v, t), progress)
+      ? await encodeClip(...sizeFor(v.portrait), (g, t) => frame(g, v, t), progress, timeline)
       : null;
     progress(video ? 0.98 : 0.12);
     if (kit) {
@@ -752,15 +915,33 @@ async function exportCut(kit) {
         'captions.srt': subtitle(v.copy.cues),
         'notes.md': notesFile(v),
       };
-      if (clip) files['clip.mp4'] = clip;
+      if (clip) files['clip' + extension] = clip;
+      if (tracks) {
+        files['mix.wav'] = pcmWave(tracks.mix);
+        if (v.mixClock.shots.some((s) => s.plan)) {
+          files['backing.wav'] = pcmWave(tracks.bed);
+          files['timing.wav'] = pcmWave(tracks.tones);
+        }
+      }
       const bundle = await zipFiles(files);
       progress(1);
       save(filename(v) + '.zip', bundle);
     } else {
       progress(1);
-      save(filename(v) + '.mp4', clip);
+      save(filename(v) + extension, clip);
     }
-    toast(kit ? tr('素材包已生成', 'Media kit ready') : tr('MP4 已生成', 'MP4 ready'));
+    toast(
+      kit
+        ? tr('素材包已生成', 'Media kit ready')
+        : tracks
+          ? extension === '.mp4'
+            ? tr('有声 MP4 已生成', 'MP4 with sound ready')
+            : tr(
+                '此设备未能生成同步 AAC，已保留原音轨并导出 MOV。',
+                'Synchronized AAC unavailable. Saved a MOV with the original audio.'
+              )
+          : tr('MP4 已生成', 'MP4 ready')
+    );
   } catch (e) {
     toast(e.message);
   } finally {
@@ -1134,9 +1315,233 @@ $('importForm').onsubmit = async (e) => {
     $('load').disabled = false;
   }
 };
+// Independent one-lap clip. A single audio element drives the preview. Only
+// a user action starts sound, and switching laps releases the previous URL.
+const gateDialog = $('replay'),
+  gatePicture = $('gateCanvas');
+let gatePoint,
+  gatePlan,
+  gatePlayer,
+  gateTimer = 0;
+function gateStatus(text = '') {
+  $('gateFeedback').textContent = text;
+  $('gateFeedback').hidden = !text;
+}
+function gateButtons(playing) {
+  pressed('gatePlay', playing);
+  $('gatePlay').replaceChildren(
+    icon(playing ? 'pause' : 'play'),
+    el('span', playing ? tr('停止', 'Stop') : tr('试听', 'Play'))
+  );
+}
+function stopGate() {
+  cancelAnimationFrame(gateTimer);
+  gateTimer = 0;
+  if (gatePlayer) {
+    const audio = gatePlayer;
+    gatePlayer = null;
+    disposeAudio(audio);
+  }
+  gateButtons(false);
+}
+function gatePaint(t = gatePlan.frames / gatePlan.fps) {
+  crossingFrame(gatePicture.getContext('2d', { alpha: false }), view, gatePoint, gatePlan, t);
+}
+function showGate() {
+  stopGate();
+  gateStatus();
+  const points = view.analysis.points;
+  const index = $('gateLap').selectedIndex;
+  const { a, b } = view.race;
+  gatePoint = points[index];
+  const { lap, gap } = gatePoint;
+  const leader = gap > 0 ? a : b;
+  $('gateBack').disabled = !index;
+  $('gateNext').disabled = index === points.length - 1;
+  const readable = Math.abs(gap) <= replayLimit;
+  const result = !gap
+    ? tr('两车计时相同', 'Level at the line')
+    : leader + tr(' 领先 ' + sec(gap) + ' 秒', ' leads by ' + sec(gap) + 's');
+  $('gateRead').textContent = result;
+  gatePicture.setAttribute(
+    'aria-label',
+    tr('第 ' + lap + ' 圈末，', 'End of lap ' + lap + '. ') + result
+  );
+  gatePicture.hidden = !readable;
+  $('gatePlay').disabled = $('gateWave').disabled = !readable;
+  $('gateMovie').disabled = !readable || !(window.VideoEncoder && window.VideoFrame);
+  if (!readable) {
+    gatePlan = null;
+    $('gateNote').textContent = tr(
+      '此圈相隔超过 60 秒。请选择差距更小的圈，原始读数已保留。',
+      'This gap exceeds 60 seconds. Select a closer lap. The original reading is unchanged.'
+    );
+    return;
+  }
+  gatePlan = crossingPlan(gap);
+  const [low, high] = liveries[view.look.palette][view.lang];
+  const pitch = tr(
+    low + '（' + a + '）是低音，' + high + '（' + b + '）是高音。',
+    low + ' (' + a + ') plays the lower tone, ' + high + ' (' + b + ') the higher one. '
+  );
+  const order = !gap
+    ? tr('两声同时响起。', 'Both tones play together. ')
+    : Math.abs(gap) < 50
+      ? tr('间隔很短，听起来可能只有一声。', 'The gap may sound like a single tone. ')
+      : tr('两声相隔 ' + sec(gap) + ' 秒。', 'The tones are ' + sec(gap) + 's apart. ');
+  const caution =
+    view.race.mode === 'estimate'
+      ? tr('赛果反推，需核验。', 'Estimated from results. Verify before use. ')
+      : '';
+  $('gateNote').textContent =
+    caution + pitch + order + tr('车速和车距仅作示意。', 'Speed and spacing are illustrative.');
+  gatePaint();
+}
+function openReplay(lap = view.story.from.lap) {
+  const points = view.analysis.points;
+  const [w, h] = sizeFor(view.portrait);
+  gatePicture.width = w;
+  gatePicture.height = h;
+  gateDialog.classList.toggle('tallGate', view.portrait);
+  $('gateLap').replaceChildren(
+    ...points.map(({ lap }) => new Option(tr('第 ' + lap + ' 圈', 'Lap ' + lap), String(lap)))
+  );
+  $('gateLap').value = String(lap);
+  $('gateSpec').textContent =
+    tr(
+      'WAV 仅含提示音，MOV 含画面和声音。第一声在第 1 秒。',
+      'WAV for audio, MOV for video with sound. First tone at 1s.'
+    ) +
+    (!(window.VideoEncoder && window.VideoFrame)
+      ? tr(
+          ' 此浏览器无法编码 MOV，可下载 WAV。',
+          ' This browser cannot encode the video. WAV is available.'
+        )
+      : '');
+  showGate();
+  modal('replay');
+}
+$('replayLaunch').onclick = () => openReplay();
+gateDialog.addEventListener('close', stopGate);
+window.addEventListener('pagehide', stopGate);
+window.addEventListener('pagehide', stop);
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && musicPlayer) stop();
+  if (document.hidden && gatePlayer) {
+    stopGate();
+    gatePaint();
+  }
+});
+$('gateLap').onchange = showGate;
+for (const [id, step] of [
+  ['gateBack', -1],
+  ['gateNext', 1],
+])
+  $(id).onclick = () => {
+    $('gateLap').selectedIndex += step;
+    showGate();
+  };
+$('gatePlay').onclick = gatePicture.onclick = () => {
+  if (!gatePlan) return;
+  if (gatePlayer) {
+    stopGate();
+    gatePaint();
+    return;
+  }
+  gateStatus();
+  const url = URL.createObjectURL(new Blob([crossingWave(gatePlan)], { type: 'audio/wav' }));
+  const audio = new Audio(url);
+  gatePlayer = audio;
+  gateButtons(true);
+  gatePaint(0);
+  const finish = () => {
+    if (audio !== gatePlayer) return false;
+    stopGate();
+    gatePaint();
+    return true;
+  };
+  const fail = () => {
+    if (finish())
+      gateStatus(
+        tr('试听失败。可以下载 WAV 音频。', 'Playback failed. You can download the WAV instead.')
+      );
+  };
+  audio.onended = finish;
+  audio.onerror = fail;
+  const follow = () => {
+    if (audio !== gatePlayer) return;
+    gatePaint(audio.currentTime);
+    gateTimer = requestAnimationFrame(follow);
+  };
+  audio.play().then(follow).catch(fail);
+};
+function gateName() {
+  const { race: r } = view;
+  const end = 'L' + gatePoint.lap + '-' + Math.abs(gatePoint.gap) + 'ms';
+  return [
+    r.mode === 'demo' ? 'gapframe-demo' : 'gapframe',
+    r.key,
+    r.a,
+    r.b,
+    view.look.palette,
+    view.lang,
+    view.portrait ? '9x16' : '16x9',
+    end,
+  ].join('-');
+}
+$('gateWave').onclick = () => save(gateName() + '.wav', crossingWave(gatePlan), 'audio/wav');
+$('gateMovie').onclick = async () => {
+  const v = view,
+    point = gatePoint;
+  const file = gateName() + '.mov',
+    size = sizeFor(v.portrait);
+  stopGate();
+  cancelled = false;
+  $('progress').value = 0;
+  $('progressTitle').textContent = tr('正在生成过线回放', 'Encoding timing clip');
+  $('progressInfo').textContent = 'MOV  ·  H.264  +  PCM  ·  48 kHz';
+  modal('encoding');
+  const progress = (fraction) => {
+    if (cancelled) throw Error(tr('已取消导出', 'Export cancelled'));
+    $('progress').value = fraction;
+  };
+  try {
+    const fps = await timingFrameRate(...size);
+    const plan = crossingPlan(point.gap, fps);
+    const clip = await encodeClip(
+      ...size,
+      (g, t) => crossingFrame(g, v, point, plan, t),
+      progress,
+      plan
+    );
+    progress(1);
+    save(file, clip);
+    gateStatus(
+      tr('已生成有声 MOV', 'Timing clip ready') +
+        ' · ' +
+        fps +
+        ' fps · ' +
+        (plan.frames / fps).toFixed(2) +
+        ' s'
+    );
+  } catch (error) {
+    gateStatus(error.message);
+  } finally {
+    $('encoding').close();
+    gatePaint();
+    gateDialog.showModal();
+  }
+};
+
 const demoId = library.findIndex((t) => t.key === query.get('sample'));
 loadCars().then(
-  () => select(Math.max(demoId, 0)),
+  () => {
+    select(Math.max(demoId, 0));
+    $('replayLaunch').disabled = false;
+    // Linked examples open a still, never autoplay audio or import data.
+    const lap = query.get('replay');
+    if (view.analysis.points.some((p) => String(p.lap) === lap)) openReplay(lap);
+  },
   () => {
     state.presentation = 'chart';
     $('cinematic').disabled = true;

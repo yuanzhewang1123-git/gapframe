@@ -2,6 +2,7 @@
 // two crossings. There is no claim about a racing line or an in-lap trajectory.
 import { looks, teamPairs } from './desk.mjs';
 import { sec } from './model.mjs';
+import { playhead } from './replay.mjs';
 import { liveries } from './story.mjs';
 import { sans, mono, mark, credit, sourceTag, captionLines } from './brand.mjs';
 
@@ -477,7 +478,7 @@ function rays(g, v, time, base, count, power, angle) {
   }
   g.restore();
 }
-function stamp(g, v, time) {
+function stamp(g, v, time, timed = false) {
   const { w, h, p, ink, muted, color, left, view, zh } = v;
   const y = p ? 120 : 80,
     s = p ? 35 : 31;
@@ -509,7 +510,8 @@ function stamp(g, v, time) {
     let x = w - left;
     for (const i of [1, 0]) {
       const code = i ? view.race.b : view.race.a;
-      const str = view.copy.names[i] + '  ' + code;
+      const tone = zh ? (i ? '高音' : '低音') : i ? 'HIGH' : 'LOW';
+      const str = (timed ? tone : view.copy.names[i]) + '  ' + code;
       const n = typeLine(g, str, x, foot, p ? 31 : 26, color(i), p ? 181 : 269, {
         weight: 700,
         align: 'right',
@@ -709,7 +711,9 @@ function road(g, v, beat, elapsed) {
     g.restore();
   }
   g.restore();
-  if (p) {
+  // The two-line burned caption occupies the lane-label area. Codes are
+  // still in the credit strip and are repeated here only without captions.
+  if (p && !view.look.captions) {
     for (const index of [1, 0]) {
       const code = index ? view.race.b : view.race.a;
       typeLine(
@@ -967,7 +971,7 @@ function poster(g, v, t) {
 }
 function cut(g, v, time) {
   if (time >= 15) return;
-  for (const at of [5, 10, 12.5]) {
+  for (const at of [5, 10, v.view.mixClock?.cover ?? 12.5]) {
     const n = (time - at) / 0.36 + 0.5;
     if (n <= 0 || n >= 1) continue;
     const { w, h, color, focus } = v;
@@ -996,7 +1000,7 @@ function cut(g, v, time) {
     g.restore();
   }
 }
-export function raceFrame(g, view, time = 15) {
+function sceneStyle(view) {
   const { portrait: p, theme, look, copy } = view;
   const day = theme === 'day',
     w = p ? 1080 : 1920,
@@ -1030,15 +1034,217 @@ export function raceFrame(g, view, time = 15) {
     color: (i) => (i === -1 ? ink : (accents[look.palette] || looks[look.palette][theme])[i]),
     focus: copy.focus === -1 ? 0 : copy.focus,
   };
+  return v;
+}
+export function raceFrame(g, view, time = 15) {
+  const v = sceneStyle(view),
+    { copy } = view;
   g.save();
   g.textBaseline = 'alphabetic';
   g.imageSmoothingEnabled = true;
   g.imageSmoothingQuality = 'high';
-  if (time < 5) overhead(g, v, copy.beats[0], time);
+  const cover = view.mixClock?.cover ?? 12.5;
+  const index = time < 5 ? 0 : time >= 10 && time < cover ? 1 : -1;
+  const shot = view.mixClock?.shots[index];
+  if (shot?.plan) crossingFrame(g, view, shot.point, shot.plan, time - shot.offset, true);
+  else if (time < 5) overhead(g, v, copy.beats[0], time);
   else if (time < 10) paceScene(g, v, copy.beats[1], time - 5);
-  else if (time < 12.5) overhead(g, v, copy.beats[2], time - 10);
-  else poster(g, v, time - 12.5);
+  else if (time < cover) overhead(g, v, copy.beats[2], time - 10);
+  else poster(g, v, Math.min(2.5, ((time - cover) * 2.5) / (15 - cover)));
   cut(g, v, time);
-  stamp(g, v, time);
+  stamp(g, v, time, !!shot?.plan);
+  g.restore();
+}
+
+// Single-lap insert. The stripe stays fixed, the car artwork follows the
+// sample clock, and the leader remains on screen while the second car arrives.
+function timedRoad(g, v, plan, motion, showLabels) {
+  const { w, p, view, ink, day, color, paint, zh } = v;
+  const run = p ? 1112 : w,
+    cross = p ? 950 : 628;
+  const front = p ? 0.551 : 0.485;
+  const stripe = run * front;
+  const mid = cross / 2;
+  const noses = motion.nose.map((d) => run * (front + d));
+  const carLength = p ? 563 : 641;
+  g.save();
+  if (p) {
+    g.translate((w - cross) / 2, 545 + run);
+    g.rotate(-Math.PI / 2);
+  } else g.translate(0, 289);
+  g.beginPath();
+  g.rect(0, 0, run, cross);
+  g.clip();
+  g.drawImage(streetTexture(run, cross, day), 0, 0);
+  const dash = day ? '#ffffffcb' : '#cad6f567';
+  for (const edge of [0, cross - 11]) {
+    for (let x = 0; x < run; x += 123) {
+      g.fillStyle = x % 246 ? '#99abca3a' : '#fff8';
+      g.fillRect(x, edge, 123, 11);
+    }
+    const y = edge ? cross - 20 : 20;
+    streak(g, 0, y, run, y, dash, 3);
+  }
+  for (let x = 0; x < run; x += 158) streak(g, x, mid, x + 84, mid, dash, 3);
+  streak(g, stripe, 0, stripe, cross, day ? '#49586d' : '#fff', 4);
+  for (let y = 0; y < cross; y += 15)
+    for (let k = 0; k < 2; k++) {
+      g.fillStyle = (y / 15 + k) % 2 ? '#f6faffed' : '#080b14e8';
+      g.fillRect(stripe + 6 + k * 15, y, 15, 15);
+    }
+  for (const i of [1, 0]) {
+    const t = motion.arrival[i],
+      hit = t >= -0.5 / plan.fps;
+    const art = livery(v, i, 'top');
+    const ch = (carLength * art.height) / art.width;
+    const y = (1.5 - i) * mid;
+    // All four overhead renders have one percent clear space at the nose.
+    const nose = noses[i],
+      rear = nose - 0.99 * carLength;
+    halo(
+      g,
+      rear + 0.33 * carLength,
+      y,
+      carLength,
+      ch * 0.79,
+      paint[i] + (day ? '34' : '62'),
+      paint[i] + '00'
+    );
+    halo(g, rear + 0.47 * carLength, y + 15, 0.628 * carLength, ch * 0.654, '#00020bfe', '#01051800');
+    halo(g, rear + 0.5 * carLength, y + 9, 0.56 * carLength, 0.563 * ch, '#00030aff', '#01030800');
+    for (const s of [-1, 1]) {
+      const yy = y + s * ch * 0.318;
+      const spread = 114 + 174 * (1 - unit(t + 0.084));
+      halo(g, rear - 0.12 * spread, yy, spread, 4, paint[i] + 'cf', paint[i] + '00');
+    }
+    g.drawImage(art, rear, y - ch / 2, carLength, ch);
+    if (hit) {
+      const a = unit(1 - t / 0.4);
+      halo(g, stripe, y, 109, mid * 0.58, paint[i] + '4f', paint[i] + '00');
+      g.save();
+      g.globalAlpha = 0.26 + 0.74 * a;
+      streak(g, stripe, y - mid * 0.44, stripe, y + mid * 0.44, color(i), 6);
+      halo(g, stripe, y, 106, 106, paint[i] + 'c4', paint[i] + '00');
+      if (a > 0) {
+        g.globalAlpha = a * 0.89;
+        g.strokeStyle = '#fff';
+        g.lineWidth = 3 + a * 2;
+        g.beginPath();
+        g.arc(stripe, y, 9 + mid * 0.435 * easeOut(unit(t / 0.5)), 0, Math.PI * 2);
+        g.stroke();
+      }
+      g.restore();
+    }
+    if (!p) {
+      const code = i ? view.race.b : view.race.a;
+      const x = run - 66;
+      typeLine(g, view.copy.names[i], x, y + 4, zh ? 55 : 48, color(i), 175, {
+        align: 'right',
+        stroke: 0.01,
+        slant: true,
+      });
+      typeLine(g, code, x, y + 49, 27, ink, 167, {
+        weight: 660,
+        align: 'right',
+        tracking: 0.12,
+        family: mono,
+      });
+    }
+  }
+  if (motion.done && plan.leader !== -1) {
+    const a = easeOut(unit(Math.min(...motion.arrival) / 0.26));
+    const from = Math.min(...noses),
+      end = from + Math.abs(noses[1] - noses[0]) * a;
+    if (end - from > 6) {
+      const c = color(plan.leader);
+      streak(g, from, mid, end, mid, day ? '#fffc' : '#030512dc', 12);
+      streak(g, from, mid, end, mid, c, 4);
+      for (const x of [from, end]) {
+        streak(g, x, mid - 12, x, mid + 12, c, 5);
+        halo(g, x, mid, 26, 26, c + '66', c + '00');
+      }
+    }
+  }
+  g.restore();
+  if (p && showLabels) {
+    for (const i of [1, 0]) {
+      const code = i ? view.race.b : view.race.a;
+      typeLine(g, view.copy.names[i] + '   ' + code, 65 + (1.5 - i) * mid, 1715, 39, color(i), 404, {
+        weight: 800,
+        align: 'center',
+      });
+    }
+  }
+}
+
+export function crossingFrame(g, view, point, plan, seconds, inStory = false) {
+  const copy = { names: liveries[view.look.palette][view.lang] };
+  const v = sceneStyle({ ...view, copy });
+  const { zh, day, ink, p, left, w, h, color } = v;
+  const motion = playhead(plan, seconds);
+  const leader = plan.leader;
+  const name = copy.names[leader];
+  const lap = zh ? '第 ' + point.lap + ' 圈末' : 'Lap ' + point.lap;
+  const say = (a, b) => (zh ? a : b);
+  let heading =
+    Math.abs(plan.gap) < 50
+      ? say('两车过线', 'At the line')
+      : say('听两次过线声', 'Listen for two tones');
+  if (motion.started) heading = say('正在计时', 'On the clock');
+  if (motion.done)
+    heading =
+      leader === -1 ? say('两车计时相同', 'Level at the line') : say(name + '先过线', name + ' first');
+  function timer(x, y, max, size, center = false) {
+    if (motion.started) {
+      speedNumber(g, v, beat, x, y, max, size, center);
+      return;
+    }
+    // A waiting waveform avoids displaying a fictitious zero-second margin.
+    const count = p ? 36 : 27,
+      step = p ? 21 : 18;
+    const offset = x - (center ? (count * step) / 2 : 0);
+    for (let j = 0; j < count; j++) {
+      const phase = seconds * 8.2 - j * 0.43;
+      const height = 8 + (1 + Math.cos(phase)) * (23 + 12 * Math.sin(j * 0.37));
+      g.fillStyle = color(j < count / 2 ? 0 : 1);
+      g.fillRect(offset + j * step, y - size * 0.35 - height * 0.5, step * 0.53, height);
+    }
+  }
+  const beat = {
+    metric: motion.done ? (zh ? '相差' : 'Gap') : '',
+    focus: motion.done ? leader : -1,
+    value: motion.value,
+  };
+  g.save();
+  g.imageSmoothingEnabled = true;
+  g.imageSmoothingQuality = 'high';
+  g.fillStyle = day ? '#f5f7fb' : '#060a13';
+  g.fillRect(0, 0, w, h);
+  const accent = color(motion.started ? leader : -1);
+  halo(g, w * 0.172, 0, w * 0.81, h * 0.57, accent + '14', accent + '00');
+  timedRoad(g, v, plan, motion, !inStory || !view.look.captions);
+  if (p) {
+    raceLabel(g, lap, left, 218, accent, 906, 46);
+    typeLine(g, heading, left, 348, 114, ink, w - 2 * left, {
+      weight: 900,
+      slant: true,
+      stroke: 0.021,
+      tracking: -0.043,
+    });
+    timer(left, 496, 917, 146);
+  } else {
+    const a = typeLine(g, lap, left, 209, 47, accent, 365, { weight: 730, tracking: 0.02 });
+    streak(g, left + a + 47, 161, left + a + 32, 224, accent, 5);
+    typeLine(g, heading, left + a + 83, 224, 105, ink, 982 - a, {
+      weight: 900,
+      slant: true,
+      stroke: 0.018,
+      tracking: -0.043,
+    });
+    timer(1482, 224, 674, 143, true);
+  }
+  // The full story adds its own timed captions and credit after the wipe.
+  // An isolated replay never carries narration from the longer cut.
+  if (!inStory) stamp(g, v, 15, true);
   g.restore();
 }
