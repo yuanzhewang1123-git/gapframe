@@ -12,7 +12,7 @@
     <title>Gapframe • Race graphics and reporting studio</title>
     <meta
       name="description"
-      content="Turn lap timing into a headline, a chart, a caption track and a 15-second race video. Work locally in English or Chinese. Try the fictional race."
+      content="Create a 15-second illustrated race story, check lap times on a chart and export a reporting note. Runs locally in English and Chinese."
     />
     <meta property="og:title" content="Gapframe • Post-race graphics and reporting" />
     <meta
@@ -21,11 +21,11 @@
     />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://yuanzhewang1123-git.github.io/gapframe/" />
+    <meta property="og:image" content="https://yuanzhewang1123-git.github.io/gapframe/docs/share.jpg" />
     <meta
-      property="og:image"
-      content="https://yuanzhewang1123-git.github.io/gapframe/docs/studio.png"
+      property="og:image:alt"
+      content="Gapframe turns lap times into illustrated race stories. Two cars from a fictional race are shown."
     />
-    <meta property="og:image:alt" content="Gapframe showing a 1.188-second gain in a fictional race." />
     <meta name="theme-color" content="#f5f6f4" />
     <link
       rel="icon"
@@ -3742,15 +3742,21 @@ function backdrop(stage, side) {
     streak(g, start, y, -start, y, day ? '#333e5015' : '#03060c78', 21);
     streak(g, start, y + 9, -start, y + 9, '#d2ecff25', 1.5);
   }
-  g.save();
-  g.filter = 'blur(2px)';
+  // Batch the out-of-focus lights before applying a single blur. Filtering
+  // hundreds of strokes individually can stall CPU-backed Canvas for seconds.
+  const lights = surface(w + 320, 360);
+  const originX = lights.canvas.width / 2;
+  lights.translate(originX, 344);
   for (let i = 0; i < 690; i++) {
     const x = (r() - 0.5) * 1.9 * w,
       y = -r() * r() * 310 - 22;
     const tint = ['#daedff', '#e0f7ff', '#ffddb3', '#4795fe', light][Math.floor(r() * 5)];
-    g.globalAlpha = (day ? 0.23 : 0.67) * r() * (1 + y / 350);
-    streak(g, x, y, x + 3 + r() * 28, y, tint, 1 + r() * 6);
+    lights.globalAlpha = (day ? 0.23 : 0.67) * r() * (1 + y / 350);
+    streak(lights, x, y, x + 3 + r() * 28, y, tint, 1 + r() * 6);
   }
+  g.save();
+  g.filter = 'blur(2px)';
+  g.drawImage(lights.canvas, -originX, -344);
   g.restore();
   for (let i = 0; i < 24; i++) {
     let y = -32 - r() * 280;
