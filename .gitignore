@@ -1,0 +1,15 @@
+.DS_Store
+node_modules/
+.env
+.env.*
+private/
+local-data/
+exports/
+selected.csv
+*.gapframe.json
+*.zip
+*.mp4
+*.srt
+!docs/demo.mp4
+!docs/demo.srt
+!docs/walkthrough.mp4

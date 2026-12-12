@@ -1,0 +1,7 @@
+# Working on Gapframe
+
+Edit the modules and shell under `src/`. Run `node --test` and `node tools/build.mjs` from the repository root, then inspect the generated `index.html` change. The public studio is a single offline file with synthetic examples. Keep credentials, session exports and proprietary inputs outside this repository.
+
+Timing values use signed integer milliseconds. Positive means A leads. Any new angle should carry its source crossings into the note and use the shared renderer and narration model. Document how ties, missing readings and time penalties affect the claim.
+
+For a timing bug, add the smallest reproducible synthetic case. For visual changes, inspect both languages, both aspect ratios and a narrow viewport. When video code changes, validate the resulting file with a decoder and check that the three SRT cues span the full 15 seconds.

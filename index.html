@@ -1,0 +1,4804 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob:; media-src blob:; base-uri 'none'; form-action 'none'; connect-src 'none'"
+    />
+    <title>Gapframe • Race graphics and reporting studio</title>
+    <meta
+      name="description"
+      content="Turn lap timing into a headline, a chart, a caption track and a 15-second race video. Work locally in English or Chinese. Try the fictional race."
+    />
+    <meta property="og:title" content="Gapframe • Post-race graphics and reporting" />
+    <meta
+      property="og:description"
+      content="Check a lap-time swing, edit the captions and export a race video. Try the fictional Bay Circuit in your browser."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://yuanzhewang1123-git.github.io/gapframe/" />
+    <meta
+      property="og:image"
+      content="https://yuanzhewang1123-git.github.io/gapframe/docs/studio.png"
+    />
+    <meta property="og:image:alt" content="Gapframe showing a 1.188-second gain in a fictional race." />
+    <meta name="theme-color" content="#f5f6f4" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='9' fill='%23111517'/%3E%3Cpath fill='%23c5fa58' d='M11 9h6l-7 22H4zm9 0h6l-5 15h-6zm9 0h6l-2 8h-7z'/%3E%3C/svg%3E"
+    />
+    <style>
+      :root {
+  font-family: 'Helvetica Neue', Arial, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  color: #171a1b;
+  background: #f6f7f5;
+  --line: #dfe2de;
+  --muted: #656d70;
+  --accent: #c2fa63;
+  --mono: Menlo, Consolas, monospace;
+  font-synthesis: none;
+}
+* {
+  box-sizing: border-box;
+}
+body,
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+body {
+  font-size: 15px;
+  -webkit-font-smoothing: antialiased;
+}
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+button {
+  border: 0;
+  background: none;
+  cursor: pointer;
+  font-weight: 550;
+  font-size: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  line-height: 1.35;
+  padding: 0;
+  transition:
+    background 0.15s,
+    box-shadow 0.15s,
+    color 0.15s;
+}
+button:disabled {
+  opacity: 0.48;
+  cursor: progress;
+}
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+summary:focus-visible,
+a:focus-visible,
+.eventName:focus-within {
+  outline: 3px solid #406fec;
+  outline-offset: 3px;
+}
+i {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  font-style: normal;
+}
+svg {
+  display: block;
+}
+a {
+  color: inherit;
+  text-underline-offset: 4px;
+}
+a:hover,
+.bare:hover,
+.switchLang:hover {
+  color: #345e94;
+}
+.wrap {
+  width: min(1312px, 92%);
+  margin: 0 auto;
+}
+header {
+  background: white;
+  border-bottom: 1px solid var(--line);
+}
+.nav,
+.eventRow,
+.transport,
+.exports,
+.pair,
+.scope,
+.sectionTitle,
+.evidTitle,
+.textmodes,
+footer,
+.template,
+.idRow {
+  display: flex;
+  align-items: center;
+}
+.nav {
+  height: 70px;
+  gap: 20px;
+}
+.wordmark {
+  font-size: 25px;
+  font-weight: 800;
+  letter-spacing: -1.15px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.wordmark svg {
+  fill: #101316;
+  width: 31px;
+}
+.subbrand {
+  padding-left: 20px;
+  line-height: 22px;
+  border-left: 1px solid var(--line);
+  font-size: 14px;
+  color: #57605e;
+}
+.grow {
+  flex: 1;
+}
+.primary,
+.quiet {
+  border-radius: 8px;
+  padding: 0 16px;
+  height: 41px;
+  white-space: nowrap;
+}
+.quiet {
+  border: 1px solid #d5d9d4;
+  background: #fff;
+}
+.quiet:hover,
+.iconbtn:hover {
+  background: #eef0ed;
+}
+.primary {
+  background: #171b1c;
+  color: white;
+}
+.primary:hover {
+  background: #343b3b;
+}
+.primary i {
+  color: var(--accent);
+}
+.switchLang {
+  font-size: 14px;
+  line-height: 32px;
+  min-width: 36px;
+}
+.eventRow {
+  gap: 24px;
+  margin: 27px 0 23px;
+  align-items: flex-end;
+}
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 7px;
+  font-size: 12px;
+  color: #596262;
+  font-weight: 500;
+}
+#date {
+  font-family: var(--mono);
+  letter-spacing: 0.15px;
+}
+#mode:before {
+  content: '';
+  display: inline-block;
+  height: 9px;
+  width: 1px;
+  background: #bfc6c1;
+  margin-right: 10px;
+}
+.eventName {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  position: relative;
+  border-radius: 5px;
+}
+.eventName h1 {
+  font-size: clamp(25px, 2.15vw, 34px);
+  line-height: 1.23;
+  letter-spacing: -0.9px;
+  overflow-wrap: anywhere;
+}
+.eventName select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.eventName i svg {
+  width: 24px;
+  height: 24px;
+}
+.pair {
+  gap: 13px;
+  margin-bottom: 3px;
+}
+.driver {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-weight: 740;
+  font-size: 16px;
+}
+.driver:before {
+  content: '';
+  display: inline-block;
+  width: 5px;
+  height: 17px;
+  transform: skew(-14deg);
+  background: #91c735;
+}
+.driver.b:before {
+  background: #7695e2;
+}
+.vs {
+  font-size: 12px;
+  letter-spacing: 0.6px;
+  color: #626b70;
+  font-family: var(--mono);
+}
+.small {
+  font-size: 13px;
+}
+.muted {
+  color: var(--muted);
+}
+.scope {
+  gap: 11px;
+}
+.tabs {
+  display: flex;
+  align-items: center;
+  background: #eaede9;
+  padding: 3px;
+  border-radius: 9px;
+  gap: 2px;
+}
+.tabs button {
+  font-size: 13px;
+  color: #5a6265;
+  height: 31px;
+  border-radius: 6px;
+  padding: 0 13px;
+  gap: 6px;
+  white-space: nowrap;
+}
+.tabs button[aria-pressed='true'] {
+  background: white;
+  color: #121717;
+  box-shadow: 0 1px 4px #13241e1a;
+}
+.tabs button:hover {
+  color: #161b1a;
+}
+.tabs svg {
+  width: 16px;
+  height: 16px;
+}
+.studio {
+  display: grid;
+  grid-template-columns: minmax(0, 1.93fr) minmax(360px, 1fr);
+  gap: 22px;
+  align-items: start;
+}
+.left,
+aside,
+.facts {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  overflow: hidden;
+  background: #fff;
+}
+.preview {
+  aspect-ratio: 16/9;
+  background: #181b1e;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  overflow: hidden;
+}
+.preview.portrait {
+  background-color: #252a30;
+  background-image: radial-gradient(#3b4146 1px, transparent 1px);
+  background-size: 12px 12px;
+  aspect-ratio: auto;
+  height: clamp(470px, 63vh, 740px);
+}
+canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.portrait canvas {
+  height: 100%;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+}
+.transport,
+.exports {
+  gap: 12px;
+  padding: 12px 20px;
+}
+.transport {
+  border-bottom: 1px solid var(--line);
+  height: 65px;
+}
+.transport .tabs {
+  margin-left: 6px;
+}
+.transport .tabs button {
+  padding: 0 10px;
+}
+.iconbtn {
+  border-radius: 7px;
+  min-width: 30px;
+  height: 31px;
+}
+.stamp {
+  font: 12px var(--mono);
+  color: #303637;
+}
+.end {
+  color: var(--muted);
+}
+input[type='range'] {
+  margin: 0 2px;
+  flex: 1;
+  min-width: 36px;
+  accent-color: #222b29;
+  height: 20px;
+  cursor: pointer;
+}
+.exports {
+  padding: 17px 22px;
+  gap: 9px;
+}
+.exports button {
+  height: 42px;
+}
+.outinfo {
+  font-weight: 600;
+  font-size: 14px;
+}
+.outinfo small {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 400;
+  margin-top: 4px;
+  letter-spacing: 0.15px;
+}
+aside {
+  padding: 23px 23px 19px;
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+}
+.sectionTitle,
+.template,
+footer {
+  justify-content: space-between;
+  gap: 12px;
+}
+h2 {
+  font-size: 18px;
+  letter-spacing: -0.35px;
+  font-weight: 650;
+}
+.stories {
+  display: grid;
+  gap: 9px;
+  margin: 17px 0 22px;
+}
+.story {
+  position: relative;
+  width: 100%;
+  text-align: left;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 7px;
+  border: 1px solid #e1e4e0;
+  border-radius: 10px;
+  padding: 15px 39px 15px 15px;
+  background: #fff;
+}
+.story:hover {
+  border-color: #979e97;
+}
+.story[aria-pressed='true'] {
+  background: #f3fae9;
+  border-color: #8eae55;
+  box-shadow: 0 0 0 0.5px #8eae55;
+}
+.story b {
+  font-size: 15px;
+  line-height: 1.42;
+  font-weight: 600;
+}
+.story small {
+  color: #606b67;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.45;
+  font-family: var(--mono);
+  white-space: pre-wrap;
+}
+.story .pick {
+  position: absolute;
+  right: 14px;
+  top: 17px;
+  color: transparent;
+  width: 17px;
+  height: 17px;
+  border: 1.5px solid #c5cac6;
+  border-radius: 100%;
+}
+.story[aria-pressed='true'] .pick {
+  background: #243418;
+  color: white;
+  border-color: #243418;
+}
+.pick svg {
+  width: 13px;
+}
+.editor {
+  border-top: 1px solid var(--line);
+  padding-top: 17px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+.textmodes {
+  gap: 21px;
+}
+.textmodes button {
+  color: #6a7474;
+  font-size: 16px;
+  font-weight: 500;
+  position: relative;
+  height: 32px;
+}
+.textmodes button[aria-pressed='true'] {
+  color: #101516;
+  font-weight: 650;
+}
+.textmodes button[aria-pressed='true']:after {
+  position: absolute;
+  content: '';
+  bottom: -5px;
+  height: 2px;
+  width: 100%;
+  background: #161c19;
+}
+.bare {
+  height: 32px;
+  font-size: 13px;
+  color: #424b48;
+  gap: 6px;
+}
+.bare svg {
+  width: 16px;
+}
+#lines {
+  padding-top: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  justify-content: flex-start;
+}
+.cue {
+  display: flex;
+  align-items: baseline;
+  gap: 13px;
+  font-size: 15px;
+  line-height: 1.72;
+  color: #292e2d;
+  text-align: left;
+  font-weight: 400;
+  justify-content: flex-start;
+}
+.cue time {
+  font: 12px var(--mono);
+  color: #536260;
+  flex-shrink: 0;
+}
+.cue:hover time,
+.cue.current time {
+  color: #36630a;
+  background: #edfad9;
+}
+#lines p {
+  font-size: 16px;
+  line-height: 1.9;
+}
+.facts {
+  margin-top: 22px;
+  padding: 21px 25px;
+}
+.evidTitle {
+  gap: 11px;
+}
+.evidTitle i svg {
+  width: 23px;
+  height: 23px;
+}
+.evidenceHeader .quiet {
+  font-size: 13px;
+  height: 35px;
+  padding: 0 11px;
+}
+.factgrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 32px;
+  margin: 21px 0;
+}
+.sources {
+  border-left: 1px solid var(--line);
+  padding-left: 32px;
+}
+.facts p,
+form p {
+  font-size: 14px;
+  line-height: 1.72;
+  color: #59635f;
+  margin: 9px 0;
+}
+.facts h3 {
+  font-size: 15px;
+}
+#links {
+  display: flex;
+  gap: 10px 17px;
+  flex-wrap: wrap;
+}
+#links a {
+  font-weight: 500;
+  font-size: 13px;
+}
+#inputs {
+  font-weight: 550;
+  font-size: 15px;
+  white-space: pre-wrap;
+}
+#formula {
+  font-family: var(--mono);
+  font-size: clamp(15px, 1.35vw, 20px);
+  margin-top: 15px;
+  letter-spacing: -0.3px;
+}
+summary {
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+details p {
+  max-width: 990px;
+}
+table {
+  font-size: 13px;
+  text-align: right;
+  border-collapse: collapse;
+  width: 100%;
+  margin: 15px 0 6px;
+  font-variant-numeric: tabular-nums;
+}
+th,
+td {
+  border-bottom: 1px solid var(--line);
+  padding: 9px 10px;
+}
+th:first-child,
+td:first-child {
+  text-align: left;
+}
+tr.selected {
+  background: #f3fae9;
+}
+footer {
+  font-size: 12px;
+  color: var(--muted);
+  padding: 23px 0 34px;
+}
+dialog {
+  color: inherit;
+  border: none;
+  border-radius: 16px;
+  max-width: min(460px, 94vw);
+  width: 100%;
+  padding: 25px;
+  box-shadow: 0 20px 60px #1113;
+}
+dialog::backdrop {
+  background: #0c111662;
+}
+dialog label {
+  display: block;
+  margin-top: 15px;
+  font-size: 14px;
+}
+dialog input {
+  min-width: 0;
+  width: 100%;
+  border: 1px solid #bcc4bf;
+  border-radius: 7px;
+  padding: 10px;
+  margin-top: 6px;
+  font-size: 16px;
+}
+.idRow {
+  gap: 15px;
+}
+.template {
+  margin: 8px 0 2px;
+  color: var(--muted);
+  font-size: 12px;
+}
+#error {
+  font-size: 13px;
+  color: #ac3120;
+  margin: 8px 0;
+}
+#load {
+  width: 100%;
+}
+progress {
+  width: 100%;
+  accent-color: #5f8830;
+  margin: 17px 0;
+}
+#toast {
+  position: fixed;
+  bottom: 25px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #161c1a;
+  color: white;
+  border-radius: 8px;
+  padding: 12px 20px;
+  max-width: 90%;
+  width: max-content;
+  font-size: 14px;
+  box-shadow: 0 5px 18px #171c172b;
+  z-index: 10;
+}
+@media (max-width: 1140px) {
+  .wrap {
+    width: 94%;
+  }
+  .studio {
+    gap: 15px;
+    grid-template-columns: minmax(0, 1.68fr) minmax(328px, 1fr);
+  }
+  aside {
+    padding: 16px;
+  }
+  .story {
+    padding: 12px 33px 12px 13px;
+  }
+  .stories {
+    gap: 8px;
+    margin: 13px 0 16px;
+  }
+  .story small {
+    font-size: 11px;
+  }
+  .story b {
+    font-size: 14px;
+  }
+  .outinfo small {
+    font-size: 11px;
+  }
+  .transport,
+  .exports {
+    padding: 12px 15px;
+    gap: 8px;
+  }
+  .exports button {
+    padding: 0 12px;
+  }
+  .transport .tabs button {
+    padding: 0 7px;
+  }
+  .cue {
+    font-size: 14px;
+    gap: 10px;
+  }
+  .editor {
+    padding-top: 11px;
+  }
+  .eventRow {
+    gap: 15px;
+  }
+  #lines {
+    gap: 6px;
+  }
+}
+@media (max-width: 935px) {
+  .wrap {
+    width: 92%;
+    max-width: 770px;
+  }
+  .studio {
+    display: flex;
+    flex-direction: column;
+  }
+  .left,
+  aside {
+    width: 100%;
+  }
+  aside {
+    padding: 20px;
+  }
+  .stories {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .story {
+    height: 100%;
+    padding: 12px;
+    justify-content: flex-start;
+    gap: 6px;
+  }
+  .story .pick {
+    display: none;
+  }
+  .story small {
+    line-height: 1.6;
+  }
+  .cue {
+    font-size: 15px;
+  }
+  .factgrid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .sources {
+    border-left: 0;
+    padding: 15px 0 0;
+    border-top: 1px solid var(--line);
+  }
+  .eventRow {
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 640px) {
+  .nav {
+    height: 61px;
+    gap: 10px;
+  }
+  .wordmark {
+    font-size: 21px;
+  }
+  .wordmark svg {
+    width: 25px;
+  }
+  .subbrand,
+  .outinfo,
+  .end {
+    display: none;
+  }
+  .nav button,
+  .exports button {
+    font-size: 13px;
+    padding: 0 10px;
+    height: 38px;
+    gap: 5px;
+  }
+  .nav .switchLang {
+    padding: 0;
+  }
+  .eventRow {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 13px 8px;
+    margin: 20px 0 15px;
+    align-items: center;
+  }
+  .eventRow > div:first-child {
+    grid-column: 1/-1;
+    max-width: 100%;
+    justify-self: start;
+    min-width: 0;
+  }
+  .eventRow .grow {
+    display: none;
+  }
+  .eventName h1 {
+    font-size: 25px;
+  }
+  .pair {
+    gap: 10px;
+    margin-bottom: 0;
+  }
+  .driver {
+    font-size: 14px;
+    gap: 6px;
+  }
+  .vs {
+    font-size: 10px;
+  }
+  .scope {
+    gap: 6px;
+  }
+  .scope .small {
+    display: none;
+  }
+  .tabs button {
+    font-size: 12px;
+    padding: 0 8px;
+    min-height: 31px;
+  }
+  .preview.portrait {
+    height: min(62vh, 145vw);
+  }
+  .transport {
+    height: 54px;
+    padding: 7px 9px;
+    gap: 5px;
+  }
+  .transport .tabs {
+    margin-left: 2px;
+  }
+  .transport .tabs button {
+    padding: 0 6px;
+  }
+  .transport .tabs i {
+    display: none;
+  }
+  .transport .stamp {
+    font-size: 11px;
+  }
+  .exports {
+    padding: 10px 11px;
+    gap: 7px;
+  }
+  .exports .grow {
+    display: none;
+  }
+  .exports button {
+    flex: 1;
+  }
+  .exports .primary {
+    flex: 1.4;
+  }
+  .stories {
+    grid-template-columns: 1fr;
+  }
+  .story {
+    padding: 12px 32px 12px 12px;
+  }
+  .story .pick {
+    display: flex;
+  }
+  .story small {
+    font-size: 12px;
+  }
+  aside,
+  .facts {
+    padding: 16px;
+  }
+  .facts {
+    margin-top: 14px;
+  }
+  .facts .quiet {
+    padding: 0 7px;
+    font-size: 12px;
+  }
+  .evidTitle {
+    gap: 5px;
+  }
+  .sectionTitle {
+    gap: 7px;
+  }
+  h2 {
+    font-size: 16px;
+  }
+  .factgrid {
+    margin-top: 17px;
+  }
+  .small {
+    font-size: 12px;
+  }
+  #formula {
+    font-size: 14px;
+  }
+  #inputs {
+    font-size: 13px;
+  }
+  th,
+  td {
+    font-size: 11px;
+    padding: 8px 4px;
+  }
+  footer {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .preview {
+    border-radius: 0;
+  }
+  .left,
+  aside,
+  .facts {
+    border-radius: 12px;
+  }
+}
+@media (max-width: 380px) {
+  .scope button {
+    padding: 0 5px;
+  }
+  .exports button {
+    padding: 0 6px;
+  }
+  .tabs button {
+    font-size: 11px;
+  }
+  .nav {
+    gap: 4px;
+  }
+  .evidTitle i,
+  .exports .quiet i {
+    display: none;
+  }
+  .story small {
+    font-size: 11px;
+  }
+  .nav .quiet {
+    padding: 0 6px;
+  }
+  .story {
+    padding-right: 18px;
+  }
+  .story .pick {
+    display: none;
+  }
+}
+
+#lines span {
+  text-wrap: pretty;
+}
+#note {
+  overflow-wrap: anywhere;
+}
+.story small {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 640px) {
+  .cue {
+    font-size: 14px;
+  }
+  .cue span {
+    text-wrap: balance;
+  }
+  .story b {
+    font-size: 15px;
+  }
+}
+
+.preview {
+  position: relative;
+}
+#chart {
+  cursor: crosshair;
+}
+#tooltip {
+  position: absolute;
+  pointer-events: none;
+  max-width: 86%;
+  padding: 9px 12px;
+  border: 1px solid #ffffff40;
+  border-radius: 7px;
+  background: #121619f5;
+  color: white;
+  font-size: 13px;
+  line-height: 1.5;
+  box-shadow: 0 5px 14px #0002;
+  white-space: pre-line;
+  z-index: 5;
+}
+#inputs {
+  overflow-wrap: anywhere;
+}
+dialog {
+  max-height: 94vh;
+  overflow-y: auto;
+}
+#links .small {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+/* Editing tools and export dialogs */
+[hidden] {
+  display: none !important;
+}
+button,
+a,
+.uploadLogo,
+summary,
+select {
+  -webkit-tap-highlight-color: transparent;
+}
+textarea {
+  font: inherit;
+  color: inherit;
+  resize: vertical;
+}
+textarea:focus-visible,
+.uploadLogo:focus-within {
+  outline: 3px solid #406fec;
+  outline-offset: 3px;
+}
+.toolLink {
+  color: #555e5c;
+  height: 36px;
+  gap: 6px;
+}
+.toolLink:hover,
+.secondary:hover,
+.uploadLogo:hover {
+  background: #f0f3ef;
+}
+.toolLink svg {
+  width: 17px;
+}
+.driver:before {
+  background: var(--a);
+  box-shadow: inset 0 0 0 1px #0001;
+}
+.driver.b:before {
+  background: var(--b);
+}
+.railNav,
+.sideActions,
+.special,
+.styleLine,
+.toggleGroup,
+.dialogFoot,
+.cueTitle,
+.logoRow,
+.kitRow,
+.toggleLine,
+.pitchRow {
+  display: flex;
+  align-items: center;
+}
+.railNav {
+  margin: -23px -23px 21px;
+  border-bottom: 1px solid var(--line);
+}
+.railNav button {
+  position: relative;
+  color: #5e6765;
+  flex: 1;
+  height: 54px;
+  font-size: 15px;
+}
+.railNav button:hover {
+  background: #f9faf7;
+}
+.railNav button[aria-pressed='true'] {
+  color: #151a18;
+  font-weight: 660;
+}
+.railNav button[aria-pressed='true']::after {
+  content: '';
+  position: absolute;
+  bottom: -1px;
+  left: 13%;
+  right: 13%;
+  height: 3px;
+  background: #1c241d;
+  border-radius: 4px 4px 0 0;
+}
+.railNav button:focus-visible {
+  outline-offset: -4px;
+}
+.special {
+  padding: 0 22px 13px;
+  gap: 24px;
+  justify-content: flex-end;
+}
+.special button {
+  height: 27px;
+}
+.exports {
+  padding-bottom: 10px;
+}
+.textmodes {
+  gap: 16px;
+}
+.textmodes button {
+  font-size: 15px;
+}
+.sideActions {
+  gap: 13px;
+}
+.sideActions .bare {
+  gap: 5px;
+}
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 14px;
+  margin: 15px 0;
+}
+.stack input,
+textarea {
+  font-size: 16px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid #c7ccc7;
+  min-width: 0;
+  width: 100%;
+  line-height: 1.45;
+}
+.stack input {
+  height: 43px;
+}
+.logoRow {
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 14px 0 20px;
+}
+.uploadLogo,
+.secondary {
+  font-size: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 13px;
+  border: 1px solid #d3d9d4;
+  border-radius: 8px;
+  cursor: pointer;
+  position: relative;
+  font-weight: 550;
+}
+.uploadLogo input {
+  opacity: 0;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  cursor: pointer;
+}
+.styleLine,
+.toggleGroup {
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+  align-items: stretch;
+  flex-direction: column;
+  gap: 13px;
+  margin-bottom: 21px;
+}
+.styleLine h3,
+.toggleLine {
+  font-weight: 600;
+  font-size: 15px;
+}
+#palettes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+}
+#palettes button {
+  border-radius: 9px;
+  padding: 9px 11px;
+  border: 1px solid var(--line);
+  justify-content: flex-start;
+  gap: 12px;
+}
+#palettes button[aria-pressed='true'] {
+  border-color: #668d3e;
+  background: #f4faec;
+  box-shadow: inset 0 0 0 0.4px #668d3e;
+}
+.swatch {
+  gap: 1px;
+  padding: 6px 9px;
+  background: #171b20;
+  border-radius: 5px;
+}
+.swatch span {
+  width: 10px;
+  height: 16px;
+  transform: skew(-14deg);
+  border-radius: 1px;
+}
+.toggleGroup {
+  gap: 6px;
+}
+.toggleLine {
+  justify-content: space-between;
+  gap: 14px;
+  cursor: pointer;
+}
+.toggleLine input {
+  width: 19px;
+  height: 19px;
+  accent-color: #223e1e;
+  margin: 1px 0;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.secondary {
+  width: 100%;
+  height: 44px;
+}
+.hint,
+dialog .hint {
+  font-size: 13px;
+  color: #596360;
+  line-height: 1.6;
+}
+#lines,
+.story,
+.stories,
+.factgrid > * {
+  min-width: 0;
+}
+.story b,
+#lines p,
+.cue span,
+#formula,
+.warn,
+.pitch,
+.code,
+#kitTitle {
+  overflow-wrap: anywhere;
+}
+.warn,
+dialog .warn {
+  font-size: 13px;
+  border: 1px solid #f0d19b;
+  background: #fff8e9;
+  color: #734707;
+  padding: 10px 12px;
+  line-height: 1.6;
+  border-radius: 7px;
+  margin: 14px 0 3px;
+}
+.dialogFoot {
+  margin-top: 19px;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+dialog {
+  overscroll-behavior: contain;
+  padding: 25px;
+  max-height: 92dvh;
+}
+dialog h2 {
+  font-size: 20px;
+}
+dialog p,
+dialog li {
+  font-size: 14px;
+  color: #4c5654;
+  line-height: 1.65;
+  margin: 12px 0;
+}
+dialog ol {
+  margin: 14px 0 18px;
+  padding-inline-start: 24px;
+}
+dialog li {
+  padding-left: 4px;
+}
+dialog li::marker {
+  font-weight: 650;
+  color: #2a491a;
+}
+#finder,
+#guide,
+#editText {
+  max-width: min(94vw, 555px);
+}
+#layerPreview {
+  max-width: min(94vw, 720px);
+}
+#finderDesc {
+  margin-top: 10px;
+}
+#pitches {
+  display: grid;
+  gap: 12px;
+  margin: 18px 0;
+}
+.pitch {
+  display: flex;
+  text-align: left;
+  align-items: stretch;
+  flex-direction: column;
+  gap: 8px;
+  position: relative;
+  padding: 15px 40px 15px 15px;
+  border-radius: 11px;
+  border: 1px solid #d8ded6;
+  background: white;
+}
+.pitch:hover {
+  border-color: #8eae55;
+  background: #f3fae9;
+}
+.pitch > i {
+  position: absolute;
+  right: 13px;
+  top: 46%;
+  transform: rotate(-90deg);
+}
+.pitchRow {
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  color: #485452;
+}
+.pitchRow span:first-child,
+.code,
+.pitch small {
+  font-family: var(--mono);
+  font-weight: 500;
+  white-space: pre-wrap;
+}
+.pitchRow span:last-child {
+  color: #416223;
+}
+.pitch strong {
+  font-size: 17px;
+}
+.pitch small {
+  font-size: 12px;
+  line-height: 1.5;
+  color: #53615d;
+}
+.importKinds {
+  margin: 15px 0;
+}
+.importKinds button {
+  flex: 1;
+  padding-inline: 6px;
+}
+#csv {
+  font-size: 14px;
+}
+#editBasis {
+  background: #f2f5ef;
+  border-radius: 6px;
+  color: #354b27;
+  padding: 9px 12px;
+  font-size: 13px;
+}
+.cueTitle {
+  justify-content: space-between;
+  font-size: 14px;
+  margin-top: 15px;
+}
+.cueTitle small,
+.timed time {
+  color: var(--muted);
+  font-size: 12px;
+}
+label.timed {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin-top: 8px;
+}
+.timed time {
+  font-family: var(--mono);
+}
+.timed input {
+  margin: 0;
+}
+textarea {
+  margin-top: 7px;
+}
+#overlayCanvas {
+  max-width: 100%;
+  width: auto;
+  max-height: 56dvh;
+  object-fit: contain;
+}
+.alpha {
+  display: flex;
+  justify-content: center;
+  border-radius: 10px;
+  overflow: hidden;
+  background: conic-gradient(#d0d6d3 25%, #e7ebe8 0 50%, #d0d6d3 0 75%, #e7ebe8 0) 0 0/24px 24px;
+}
+#kitTitle {
+  font-weight: 500;
+}
+.kitRow {
+  font-size: 14px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+  gap: 11px;
+}
+.kitRow small {
+  margin-left: auto;
+  flex-shrink: 0;
+  font: 12px var(--mono);
+  color: #57615d;
+}
+#kit .toggleLine {
+  margin-top: 21px;
+}
+#getPack,
+#cancel {
+  width: 100%;
+  margin-top: 15px;
+}
+#kit button:disabled,
+.toggleLine input:disabled {
+  cursor: not-allowed;
+}
+#help,
+#openImport {
+  position: relative;
+}
+@media (max-width: 1220px) {
+  .exports button {
+    padding: 0 11px;
+  }
+  .textmodes {
+    gap: 12px;
+  }
+  .sideActions {
+    gap: 9px;
+  }
+  .textmodes button {
+    font-size: 14px;
+  }
+  .sideActions .bare {
+    font-size: 12px;
+    gap: 3px;
+  }
+  .sideActions svg {
+    width: 15px;
+  }
+}
+@media (max-width: 1140px) {
+  .railNav {
+    margin: -16px -16px 16px;
+  }
+  .railNav button {
+    height: 48px;
+    font-size: 14px;
+  }
+  .special {
+    padding: 0 16px 12px;
+  }
+  .exports button {
+    padding: 0 10px;
+    gap: 5px;
+  }
+  .outinfo small {
+    max-width: 134px;
+  }
+}
+@media (max-width: 1040px) and (min-width: 936px) {
+  .outinfo small {
+    max-width: 95px;
+    line-height: 1.42;
+  }
+  .exports button {
+    padding: 0 8px;
+    font-size: 13px;
+  }
+  .sideActions span {
+    display: none;
+  }
+  .sideActions button {
+    width: 27px;
+  }
+  .sideActions svg {
+    width: 18px;
+  }
+}
+@media (max-width: 935px) {
+  .railNav {
+    margin: -20px -20px 17px;
+  }
+  .subbrand {
+    display: none;
+  }
+  .nav {
+    gap: 15px;
+  }
+  .outinfo small {
+    max-width: none;
+  }
+  .story b {
+    width: 100%;
+  }
+  .textmodes {
+    gap: 19px;
+  }
+  .textmodes button {
+    font-size: 15px;
+  }
+  .sideActions {
+    gap: 14px;
+  }
+  .sideActions .bare {
+    font-size: 13px;
+    gap: 5px;
+  }
+  .sideActions svg {
+    width: 17px;
+  }
+}
+@media (max-width: 720px) {
+  .nav {
+    gap: 9px;
+  }
+  #help span,
+  #openImport span {
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+  }
+  #help,
+  #openImport {
+    width: 35px;
+    padding: 0;
+  }
+  .exports .outinfo {
+    display: none;
+  }
+  .exports .grow {
+    display: none;
+  }
+  .exports button {
+    flex: 1;
+  }
+}
+@media (max-width: 640px) {
+  .railNav {
+    margin: -16px -16px 14px;
+  }
+  .railNav button {
+    height: 47px;
+  }
+  .special {
+    justify-content: space-between;
+    padding: 0 13px 8px;
+    gap: 5px;
+  }
+  .special .bare {
+    font-size: 12px;
+    gap: 5px;
+  }
+  .special i svg {
+    width: 15px;
+  }
+  .exports button {
+    padding: 0 6px;
+  }
+  .exports .primary {
+    flex: 1.5;
+  }
+  .nav .switchLang {
+    min-width: 29px;
+  }
+  .nav {
+    gap: 7px;
+  }
+  .wordmark {
+    font-size: 19px;
+    gap: 6px;
+    letter-spacing: -0.7px;
+  }
+  .wordmark svg {
+    width: 22px;
+  }
+  #help,
+  #openImport {
+    width: 30px;
+    height: 34px;
+    padding: 0;
+  }
+  .textmodes {
+    gap: 13px;
+  }
+  .sideActions {
+    gap: 10px;
+  }
+  .textmodes button {
+    font-size: 14px;
+  }
+  .sideActions .bare {
+    font-size: 12px;
+    gap: 4px;
+  }
+  .sideActions svg {
+    width: 15px;
+  }
+  #palettes button {
+    padding: 9px;
+    gap: 7px;
+    font-size: 13px;
+  }
+  .kitRow {
+    font-size: 13px;
+  }
+  dialog {
+    padding: 17px;
+  }
+  dialog h2 {
+    font-size: 18px;
+  }
+  .nav .primary {
+    padding: 0 9px;
+    height: 35px;
+  }
+  .dialogFoot button {
+    font-size: 13px;
+  }
+  .idRow label {
+    min-width: 0;
+  }
+  .eventRow .scope {
+    justify-self: end;
+  }
+  .eventRow .pair {
+    min-width: 0;
+  }
+  .tabs button {
+    padding: 0 6px;
+  }
+  .eventRow {
+    grid-template-columns: auto auto;
+  }
+  footer span:nth-child(2) {
+    display: none;
+  }
+}
+@media (max-width: 430px) {
+  .exports .quiet i {
+    display: none;
+  }
+  .nav .primary i {
+    display: none;
+  }
+  .nav .wordmark {
+    font-size: 18px;
+  }
+  .exports {
+    gap: 6px;
+  }
+  .nav {
+    gap: 5px;
+  }
+  .nav button {
+    font-size: 12px;
+  }
+  .scope button {
+    font-size: 11px;
+  }
+  #raw {
+    overflow-x: auto;
+  }
+}
+@media (max-width: 375px) {
+  .sideActions span {
+    display: none;
+  }
+  .sideActions button {
+    width: 29px;
+  }
+  .sideActions svg {
+    width: 17px;
+  }
+  .pair {
+    gap: 7px;
+  }
+  .driver {
+    font-size: 12px;
+    gap: 4px;
+  }
+  .wordmark svg {
+    width: 19px;
+  }
+  .nav .wordmark {
+    font-size: 17px;
+    gap: 3px;
+  }
+  .nav .primary {
+    padding: 0 7px;
+  }
+  #help,
+  #openImport {
+    width: 26px;
+  }
+  .nav {
+    gap: 3px;
+  }
+  .scope button {
+    padding: 0 4px;
+  }
+  #palettes button {
+    font-size: 12px;
+    gap: 5px;
+  }
+  .evidenceHeader button i {
+    display: none;
+  }
+  .special .bare {
+    font-size: 11px;
+  }
+  .exports .primary i {
+    display: none;
+  }
+  .special .bare i {
+    display: none;
+  }
+  .special {
+    padding-inline: 15px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}
+.lapJump {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: #4d5a58;
+  border-radius: 6px;
+  padding: 5px 7px;
+  background: #f2f4f1;
+}
+.lapJump:hover {
+  background: #e9ede7;
+}
+.lapJump:focus-within {
+  outline: 3px solid #406fec;
+  outline-offset: 2px;
+}
+.lapJump select {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+}
+.lapJump svg {
+  width: 15px;
+  height: 15px;
+}
+@media (max-width: 380px) {
+  .lapJump {
+    padding: 5px 4px;
+    gap: 2px;
+  }
+  .lapJump .small {
+    font-size: 11px;
+  }
+}
+
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="wrap nav">
+        <div class="wordmark">
+          <svg width="34" height="28" viewBox="0 0 38 30" aria-hidden="true">
+            <path d="M9 2h8L9 28H1zm11 0h8l-5 17h-8zm11 0h7l-2.5 9h-7z" />
+          </svg>
+          Gapframe
+        </div>
+        <span class="subbrand" data-en="Post-race studio">赛后复盘编辑台</span>
+        <div class="grow"></div>
+        <button id="help" class="toolLink">
+          <i data-icon="help"></i>
+          <span data-en="Guide">使用说明</span>
+        </button>
+        <button id="lang" class="switchLang" data-en="中文">EN</button>
+        <button class="quiet" id="openImport">
+          <i data-icon="upload"></i>
+          <span data-en="Import">导入</span>
+        </button>
+        <button id="openFinder" class="primary">
+          <i data-icon="scan"></i>
+          <span data-en="Find stories">查找选题</span>
+        </button>
+      </div>
+    </header>
+    <main class="wrap">
+      <noscript>Enable JavaScript to run the studio. 请开启 JavaScript。</noscript>
+      <div class="eventRow">
+        <div>
+          <div class="eyebrow">
+            <span id="date"></span>
+            <span id="mode"></span>
+          </div>
+          <div class="eventName">
+            <h1 id="event"></h1>
+            <i data-icon="chevron"></i>
+            <select aria-label="选择比赛 / Choose race" id="races"></select>
+          </div>
+        </div>
+        <div class="pair" id="pair"></div>
+        <div class="grow"></div>
+        <div class="scope">
+          <span class="muted small" data-en="Window">区间</span>
+          <div id="intervals" class="tabs" role="group" aria-label="圈数 / Laps"></div>
+        </div>
+      </div>
+      <div class="studio">
+        <section class="left">
+          <div class="preview" id="preview">
+            <canvas id="chart" role="img"></canvas>
+            <div id="tooltip" hidden></div>
+          </div>
+          <div class="transport">
+            <button id="play" class="iconbtn" aria-label="播放或暂停 / Play or pause"></button>
+            <span class="stamp" id="counter">00:15</span>
+            <input
+              type="range"
+              id="scrub"
+              min="0"
+              max="15"
+              step="0.01"
+              value="15"
+              aria-label="预览进度 / Seek"
+            />
+            <span class="stamp end">00:15</span>
+            <div class="tabs" id="orient">
+              <button id="wide" aria-pressed="true">
+                <i data-icon="wide"></i>
+                16:9
+              </button>
+              <button id="tall" aria-pressed="false">
+                <i data-icon="tall"></i>
+                9:16
+              </button>
+            </div>
+            <button class="iconbtn" id="theme" aria-label="切换配色 / Switch theme"></button>
+          </div>
+          <div class="exports">
+            <div class="outinfo">
+              <span data-en="Export">导出素材</span>
+              <small id="format"></small>
+            </div>
+            <div class="grow"></div>
+            <button id="png" class="quiet">
+              <i data-icon="image"></i>
+              PNG
+            </button>
+            <button id="srt" class="quiet">
+              <i data-icon="captions"></i>
+              SRT
+            </button>
+            <button id="mp4" class="quiet">
+              <i data-icon="movie"></i>
+              MP4
+            </button>
+            <button id="pack" class="primary">
+              <i data-icon="box"></i>
+              <span data-en="Media kit">素材包</span>
+            </button>
+          </div>
+          <div class="special">
+            <button class="bare" id="overlay">
+              <i data-icon="layers"></i>
+              <span data-en="Transparent overlay">透明叠图</span>
+            </button>
+            <button class="bare" id="saveDraft">
+              <i data-icon="save"></i>
+              <span data-en="Save project">保存项目</span>
+            </button>
+          </div>
+        </section>
+        <aside>
+          <div class="railNav">
+            <button id="storyTab" aria-pressed="true">
+              <i data-icon="story"></i>
+              <span data-en="Story">选题与文稿</span>
+            </button>
+            <button id="designTab" aria-pressed="false">
+              <i data-icon="brush"></i>
+              <span data-en="Design">画面设计</span>
+            </button>
+          </div>
+          <section id="storyPanel">
+            <div class="sectionTitle">
+              <h2 data-en="Story angles">选题建议</h2>
+              <label class="lapJump">
+                <span class="small" id="lapInfo"></span>
+                <i data-icon="chevron"></i>
+                <select id="endLap" aria-label="结束圈 / End lap"></select>
+              </label>
+            </div>
+            <div class="stories" id="stories"></div>
+            <div class="editor">
+              <div class="sectionTitle">
+                <div class="textmodes">
+                  <button id="voice" aria-pressed="true" data-en="Voiceover">口播稿</button>
+                  <button id="article" aria-pressed="false" data-en="News lead">新闻导语</button>
+                </div>
+                <div class="sideActions">
+                  <button class="bare" id="edit" aria-label="修改文稿 / Edit text">
+                    <i data-icon="pen"></i>
+                    <span data-en="Edit">编辑</span>
+                  </button>
+                  <button class="bare" id="copy" aria-label="复制文稿 / Copy text">
+                    <i data-icon="copy"></i>
+                    <span data-en="Copy">复制</span>
+                  </button>
+                </div>
+              </div>
+              <div id="lines" aria-live="polite"></div>
+            </div>
+            <div class="warn" id="draftStatus" hidden></div>
+          </section>
+          <section id="stylePanel" hidden>
+            <div class="sectionTitle">
+              <h2 data-en="Channel identity">频道标识</h2>
+              <button class="bare" id="resetLook" data-en="Reset">恢复默认</button>
+            </div>
+            <label class="stack">
+              <span data-en="On-screen credit">画面署名</span>
+              <input id="channel" autocomplete="off" maxlength="22" value="Gapframe" />
+            </label>
+            <div class="logoRow">
+              <label class="uploadLogo" for="logo">
+                <i data-icon="image"></i>
+                <span data-en="Choose a logo">选择标识</span>
+                <input type="file" accept="image/png,image/jpeg,image/webp" id="logo" />
+              </label>
+              <span class="small muted" id="logoStatus">PNG / JPG / WebP</span>
+              <button id="dropLogo" class="bare" hidden data-en="Remove">移除</button>
+            </div>
+            <div class="styleLine">
+              <h3 data-en="Driver colors">车手配色</h3>
+              <div id="palettes"></div>
+            </div>
+            <div class="toggleGroup">
+              <label for="burn" class="toggleLine">
+                <span data-en="Add captions to MP4">在视频内显示字幕</span>
+                <input type="checkbox" id="burn" />
+              </label>
+              <p
+                class="hint"
+                data-en="Play the preview to check each cue. The SRT file stays separate."
+              >
+                播放预览即可检查字幕，仍可单独导出 SRT。
+              </p>
+            </div>
+            <button class="secondary" id="styleOverlay">
+              <i data-icon="layers"></i>
+              <span data-en="Preview transparent overlay">预览透明叠图</span>
+            </button>
+          </section>
+        </aside>
+      </div>
+      <section class="facts">
+        <div class="sectionTitle evidenceHeader">
+          <div class="evidTitle">
+            <i data-icon="inspect"></i>
+            <h2 data-en="Source check">数字核对</h2>
+          </div>
+          <button class="quiet" id="brief">
+            <i data-icon="file"></i>
+            <span data-en="Download notes · MD">下载核对稿 · MD</span>
+          </button>
+        </div>
+        <div class="factgrid">
+          <div class="calculation">
+            <div id="inputs"></div>
+            <div id="formula"></div>
+            <p id="explain"></p>
+          </div>
+          <div class="sources">
+            <h3 data-en="Reporting notes">采编提示</h3>
+            <p id="note"></p>
+            <div id="links"></div>
+          </div>
+        </div>
+        <details id="raw">
+          <summary data-en="Lap-by-lap values & method">查看逐圈数值与计算方法</summary>
+          <p id="method"></p>
+          <table>
+            <thead>
+              <tr>
+                <th data-en="Lap end">圈末</th>
+                <th id="column"></th>
+                <th data-en="Ahead in pair">两车中领先者</th>
+                <th data-en="Change since previous lap">较前一圈变化</th>
+              </tr>
+            </thead>
+            <tbody id="records"></tbody>
+          </table>
+        </details>
+      </section>
+      <footer>
+        <span data-en="Local processing · No account or upload">本地计算 · 不上传数据</span>
+        <span data-en="Gapframe · Creator studio">Gapframe · 创作工作台</span>
+        <a
+          id="repoLink"
+          href="https://github.com/yuanzhewang1123-git/gapframe"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          GitHub ↗
+        </a>
+      </footer>
+    </main>
+    <dialog id="import" aria-labelledby="importHeading">
+      <form id="importForm">
+        <div class="sectionTitle">
+          <h2 id="importHeading" data-en="Open a file">打开本地文件</h2>
+          <button class="iconbtn" type="button" id="close" aria-label="关闭 / Close">
+            <i data-icon="close"></i>
+          </button>
+        </div>
+        <div class="tabs importKinds">
+          <button type="button" id="kindCSV" aria-pressed="true" data-en="Gap CSV">圈末 CSV</button>
+          <button type="button" id="kindRace" aria-pressed="false" data-en="Race JSON">
+            赛事 JSON
+          </button>
+          <button type="button" id="kindCut" aria-pressed="false" data-en="Project">项目</button>
+        </div>
+        <section id="csvMeta">
+          <p
+            data-en="Use data you have permission to process. Supply one row per lap end. Positive means car A was ahead. Negative means B was ahead. Both cars must be on the same lap."
+          >
+            仅导入你有权使用的数据。每行代表一次圈末过线，正值表示 A 领先，负值表示 B
+            领先。两车须处于同一圈。
+          </p>
+          <label>
+            <span data-en="Event">赛事名</span>
+            <input id="inputName" required maxlength="32" />
+          </label>
+          <div class="idRow">
+            <label>
+              <span data-en="Car A">车手 A</span>
+              <input id="inputA" required maxlength="4" pattern="[A-Za-z0-9]{2,4}" value="AAA" />
+            </label>
+            <label>
+              <span data-en="Car B">车手 B</span>
+              <input id="inputB" required maxlength="4" pattern="[A-Za-z0-9]{2,4}" value="BBB" />
+            </label>
+          </div>
+          <label>
+            <span data-en="Source label">来源标注</span>
+            <input id="source" required maxlength="38" />
+          </label>
+          <label>
+            <span data-en="Source link · optional">出处链接（选填）</span>
+            <input id="sourceURL" type="url" maxlength="550" placeholder="https://" />
+          </label>
+        </section>
+        <p id="otherHelp" hidden></p>
+        <label>
+          <span id="fileLabel">CSV · lap,gap_s</span>
+          <input type="file" id="csv" accept=".csv,text/csv" required />
+        </label>
+        <div class="template">
+          <span id="limit"></span>
+          <button type="button" class="bare" id="sample" data-en="Download example">下载示例</button>
+        </div>
+        <div role="alert" id="error"></div>
+        <button class="primary" id="load" type="submit">打开</button>
+      </form>
+    </dialog>
+    <dialog id="finder" aria-labelledby="finderHeading">
+      <div class="sectionTitle">
+        <h2 id="finderHeading" data-en="Find stories in a race">从比赛里找选题</h2>
+        <button class="iconbtn" data-close="finder" aria-label="Close / 关闭">
+          <i data-icon="close"></i>
+        </button>
+      </div>
+      <p id="finderDesc"></p>
+      <div id="pitches"></div>
+      <div
+        class="hint"
+        data-en="Order at the timing line does not explain a pass. Review stops, penalties and race control before publication."
+      >
+        过线先后不能单独解释一次超车。发布前请核对进站、罚时和赛会消息。
+      </div>
+      <div class="dialogFoot">
+        <button class="bare" id="newSample" data-en="Show sample race" hidden>查看模拟比赛</button>
+        <button id="exampleRace" class="bare" data-en="Save sample JSON">下载赛事示例</button>
+        <button id="importRace" class="quiet">
+          <i data-icon="upload"></i>
+          <span data-en="Import a race">导入赛事</span>
+        </button>
+      </div>
+    </dialog>
+    <dialog id="editText" aria-labelledby="editTextHeading">
+      <form id="editForm">
+        <div class="sectionTitle">
+          <h2 id="editTextHeading" data-en="Edit story">编辑文稿</h2>
+          <button type="button" class="iconbtn" data-close="editText" aria-label="Close / 关闭">
+            <i data-icon="close"></i>
+          </button>
+        </div>
+        <p id="editBasis" class="code"></p>
+        <label>
+          <span data-en="Chart headline">图表标题</span>
+          <input id="headline" maxlength="58" required />
+        </label>
+        <div class="cueTitle">
+          <span data-en="Voiceover and subtitles">口播与字幕</span>
+          <small data-en="5 seconds each">每句 5 秒</small>
+        </div>
+        <label class="timed">
+          <time>00:00</time>
+          <input id="line0" maxlength="98" required />
+        </label>
+        <label class="timed">
+          <time>00:05</time>
+          <input id="line1" maxlength="98" required />
+        </label>
+        <label class="timed">
+          <time>00:10</time>
+          <input id="line2" maxlength="98" required />
+        </label>
+        <label>
+          <span data-en="News lead">新闻导语</span>
+          <textarea rows="4" id="lead" maxlength="520" required></textarea>
+        </label>
+        <p class="warn" id="editWarning" hidden></p>
+        <p
+          class="hint"
+          data-en="Edits apply to this angle, lap window and language only. The calculation stays locked."
+        >
+          只修改当前选题、圈数和语言的文稿。统计值由数据计算。
+        </p>
+        <div class="dialogFoot">
+          <button class="bare" id="resetCopy" type="button" data-en="Restore generated text">
+            恢复自动文稿
+          </button>
+          <button class="primary" type="submit" data-en="Apply edits">应用修改</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="layerPreview" aria-labelledby="layerPreviewHeading">
+      <div class="sectionTitle">
+        <h2 id="layerPreviewHeading" data-en="Transparent overlay">透明叠图</h2>
+        <button class="iconbtn" data-close="layerPreview" aria-label="Close / 关闭">
+          <i data-icon="close"></i>
+        </button>
+      </div>
+      <p
+        data-en="Place this PNG above footage at its original size. The checkerboard shows transparency."
+      >
+        将 PNG 按原尺寸放在画面上方，棋盘格区域实际为透明。
+      </p>
+      <div class="alpha">
+        <canvas id="overlayCanvas" aria-label="透明叠图 / Transparent lower third" role="img"></canvas>
+      </div>
+      <div class="dialogFoot">
+        <span class="muted small" id="layerSpec"></span>
+        <button class="primary" id="getLayer">
+          <i data-icon="download"></i>
+          <span data-en="Save PNG">保存 PNG</span>
+        </button>
+      </div>
+    </dialog>
+    <dialog id="kit" aria-labelledby="kitHeading">
+      <div class="sectionTitle">
+        <h2 id="kitHeading" data-en="Export media kit">导出素材包</h2>
+        <button class="iconbtn" data-close="kit" aria-label="Close / 关闭">
+          <i data-icon="close"></i>
+        </button>
+      </div>
+      <p id="kitTitle"></p>
+      <div class="kitRow">
+        <i data-icon="image"></i>
+        <span data-en="Chart and transparent overlay">图表与透明叠图</span>
+        <small>PNG × 2</small>
+      </div>
+      <div class="kitRow">
+        <i data-icon="captions"></i>
+        <span data-en="Three timed captions">三句定时字幕</span>
+        <small>SRT</small>
+      </div>
+      <div class="kitRow">
+        <i data-icon="file"></i>
+        <span data-en="Source notes and news lead">来源、计算式与导语</span>
+        <small>MD</small>
+      </div>
+      <label class="toggleLine" for="withVideo">
+        <span data-en="Include a silent 15-second MP4">包含 15 秒无声 MP4</span>
+        <input type="checkbox" id="withVideo" checked />
+      </label>
+      <p
+        class="hint"
+        data-en="Notes include the selected crossings and source link. The full race file and editable project stay separate."
+      >
+        核对稿含选中区间的过线差与出处链接。整场原始文件和可编辑项目单独保留。
+      </p>
+      <div class="warn" id="kitWarn" hidden></div>
+      <button class="primary" id="getPack">
+        <i data-icon="download"></i>
+        <span data-en="Download ZIP">下载 ZIP</span>
+      </button>
+    </dialog>
+    <dialog id="guide" aria-labelledby="guideHeading">
+      <div class="sectionTitle">
+        <h2 id="guideHeading" data-en="Your first race story">第一次制作复盘</h2>
+        <button class="iconbtn" data-close="guide" aria-label="Close / 关闭">
+          <i data-icon="close"></i>
+        </button>
+      </div>
+      <ol>
+        <li
+          data-en="Try Find stories to scan a fictional four-car race. Or import your own CSV or race JSON."
+        >
+          点击「查找选题」扫描一场四车虚构比赛，或者导入自己的 CSV 与赛事 JSON。
+        </li>
+        <li
+          data-en="Pick a window length. Change the end lap beside Story angles, then review Source check. Hover or tap the chart to read individual crossings."
+        >
+          选择圈数，点按「选题建议」右侧的区间更改结束圈，再到「数字核对」检查算式。点按图表可读出每圈差距。
+        </li>
+        <li
+          data-en="Edit the headline, narration and news lead. In Design, set a channel credit, logo, colors and optional video captions."
+        >
+          编辑标题、口播与导语，在「画面设计」中更改署名、标识、配色和视频字幕。
+        </li>
+        <li
+          data-en="Download the media kit or save a project to reopen later. Projects keep the selected crossings, active text and design. Reload your logo when reopening."
+        >
+          下载素材包，或把所选区间的过线差、当前文稿与设计保存为项目。重新打开项目时需再次选择标识图片。
+        </li>
+      </ol>
+      <p
+        class="hint"
+        data-en="Imports stay in this tab. Reloading clears edits. MP4 requires browser H.264 encoding support. Desktop Chrome is recommended."
+      >
+        导入内容只在本标签页处理，刷新会清空修改。MP4 导出需要浏览器支持 H.264 编码，建议使用桌面版
+        Chrome。
+      </p>
+      <div class="dialogFoot">
+        <button class="bare" data-close="guide" data-en="Back to studio">回到工作台</button>
+        <button id="tryRace" class="primary" data-en="Try the sample">试用模拟比赛</button>
+      </div>
+    </dialog>
+    <dialog id="encoding" aria-labelledby="progressTitle">
+      <h2 id="progressTitle" data-en="Encoding video locally">正在本机生成视频</h2>
+      <progress aria-labelledby="progressTitle" id="progress" value="0" max="1"></progress>
+      <div class="small muted" id="progressInfo" data-en="15 seconds · H.264 · No audio">
+        15 秒 · H.264 · 无音轨
+      </div>
+      <button class="quiet" id="cancel" data-en="Cancel">取消</button>
+    </dialog>
+    <div role="status" id="toast" hidden></div>
+    <script>
+      'use strict';
+// Pure timing model. Every margin is B's crossing time minus A's, in integer ms.
+function referenceURL(raw) {
+  const value = raw.trim();
+  if (!value) return '';
+  try {
+    const url = new URL(value);
+    if (url.protocol === 'https:' && !url.username && !url.password)
+      return url.href.replaceAll('(', '%28').replaceAll(')', '%29');
+  } catch {
+    /* Reject incomplete or non-HTTPS citations. */
+  }
+  throw Error('请使用不含登录信息的 HTTPS 网址。 / Supply an HTTPS source without credentials.');
+}
+const sec = (ms) => (Math.abs(ms) / 1000).toFixed(3);
+const signed = (ms) => (ms < 0 ? '−' : ms > 0 ? '+' : '') + sec(ms);
+
+function secondsToMs(value, row = 0) {
+  const s = typeof value === 'number' || typeof value === 'string' ? String(value).trim() : '';
+  if (!/^[+-]?\d{1,5}(?:\.\d{1,3})?$/.test(s))
+    throw Error('第 ' + row + ' 行秒数无效。请用数字，最多三位小数。 / Invalid seconds at row ' + row);
+  return Math.round(Number(s) * 1000) || 0;
+}
+
+function validateRows(rows) {
+  if (!Array.isArray(rows) || rows.length < 3 || rows.length > 201)
+    throw Error('需要 3–201 个连续圈末记录。 / Supply 3–201 consecutive crossings.');
+  rows.forEach(({ lap, gap }, i) => {
+    if (
+      !Number.isSafeInteger(lap) ||
+      lap < 1 ||
+      lap > 999 ||
+      !Number.isSafeInteger(gap) ||
+      Math.abs(gap) >= 100000000
+    )
+      throw Error('记录无效 / Invalid data at row ' + (i + 2));
+    if (i && lap !== rows[i - 1].lap + 1)
+      throw Error('圈号缺失、重复或顺序错误。 / Check lap order at row ' + (i + 2));
+  });
+  return rows;
+}
+
+function parseCSV(text) {
+  if (text.length > 65536) throw Error('文件过大 / File exceeds 64 KB');
+  const lines = text.trim().split(/\r\n|\n|\r/);
+  if (lines.shift().toLowerCase().replace(/\s/g, '') !== 'lap,gap_s')
+    throw Error('请使用表头 lap,gap_s / Expected header lap,gap_s');
+  return validateRows(
+    lines.map((line, i) => {
+      const parts = line.split(',').map((s) => s.trim());
+      if (parts.length !== 2 || !/^\d{1,3}$/.test(parts[0]))
+        throw Error('检查圈号和列数 / Check row ' + (i + 2));
+      return { lap: Number(parts[0]), gap: secondsToMs(parts[1], i + 2) };
+    })
+  );
+}
+
+// A known, unpenalized finish margin is the only anchor. L(n) links n-1 to n.
+// Reconstruct only consecutive, matched laps. No infilling or start-time estimates.
+function backwards(pairs, finishMs) {
+  if (pairs.length < 2 || pairs.length > 200) throw Error('Need 2–200 complete pairs.');
+  const out = [{ lap: pairs.at(-1).lap, gap: finishMs }];
+  for (const { lap, aMs, bMs } of [...pairs].reverse()) {
+    if (lap !== out[0].lap || ![aMs, bMs].every((n) => Number.isSafeInteger(n) && n > 0))
+      throw Error('Missing, nonpositive or misordered lap ' + lap);
+    out.unshift({ lap: lap - 1, gap: out[0].gap - (bMs - aMs) });
+  }
+  return validateRows(out);
+}
+
+function analyze(rows, count) {
+  validateRows(rows);
+  if (!Number.isInteger(count) || count < 2 || count >= rows.length)
+    throw Error('Invalid interval count');
+  const points = rows.slice(-count - 1);
+  const intervals = points.slice(1).map((to, i) => ({
+    from: points[i],
+    to,
+    change: to.gap - points[i].gap,
+  }));
+  const lastChange = intervals.filter((p) => p.from.gap * p.to.gap < 0).at(-1);
+  // Latest lap wins identical magnitudes. A tie is not an overtake.
+  const largest = intervals.reduce((a, b) => (Math.abs(a.change) > Math.abs(b.change) ? a : b));
+  const closest = points.reduce((a, b) => (Math.abs(a.gap) < Math.abs(b.gap) ? a : b));
+  const start = points[0],
+    end = points.at(-1);
+  const span = { kind: 'span', from: start, to: end, change: end.gap - start.gap };
+  const peak = { ...(lastChange || largest), kind: lastChange ? 'flip' : 'peak' };
+  const near = { kind: 'near', from: closest, to: closest, change: closest.gap };
+  return { points, start, end, count, stories: lastChange ? [peak, span, near] : [span, peak, near] };
+}
+
+function writeStory(race, analysis, story, lang) {
+  const cn = lang === 'zh',
+    tr = (z, e) => (cn ? z : e);
+  const { a, b } = race,
+    { count, start, end } = analysis;
+  const { from, to, change, kind } = story;
+  const who = (x) => (x > 0 ? a : b);
+  const other = (x) => (x > 0 ? b : a);
+  const label = (x) => (x === 0 ? tr('持平', 'Level') : who(x) + ' ' + sec(x) + 's');
+  const status = (p) =>
+    p.gap === 0
+      ? tr('两车持平', 'the pair were level')
+      : tr(who(p.gap) + ' 领先 ' + sec(p.gap) + ' 秒', who(p.gap) + ' led by ' + sec(p.gap) + 's');
+  const at = (p) =>
+    tr('第 ' + p.lap + ' 圈结束时，' + status(p) + '。', 'After lap ' + p.lap + ', ' + status(p) + '.');
+  const delta = sec(change);
+  const gain =
+    change === 0
+      ? tr('两车用时相同', 'Both took the same time')
+      : tr(who(change) + ' 累计快了 ' + delta + ' 秒', who(change) + ' gained ' + delta + 's');
+  const closer = Math.abs(end.gap) < Math.abs(start.gap);
+  let title, tag, metric, deck, cues, news;
+  const detail = (p) => 'L' + p.lap + '  ' + label(p.gap);
+  const between = detail(from) + '   →   ' + detail(to);
+  const interval = tr(
+    '第 ' + (start.lap + 1) + ' 至 ' + end.lap + ' 圈',
+    'Laps ' + (start.lap + 1) + '–' + end.lap
+  );
+  if (kind === 'flip') {
+    tag = tr('顺序反转', 'Order change');
+    title = tr(
+      '第 ' + to.lap + ' 圈，' + who(change) + ' 由落后到领先',
+      who(change) + ' turns it around on lap ' + to.lap
+    );
+    metric = tr('单圈净优势', 'One-lap gain');
+    deck = between;
+    cues = [
+      at(from),
+      tr(
+        '第 ' + to.lap + ' 圈，' + who(change) + ' 快了 ' + delta + ' 秒。',
+        who(change) + ' was ' + delta + 's quicker on lap ' + to.lap + '.'
+      ),
+      tr(
+        '这一圈结束时，' + who(change) + ' 已领先 ' + sec(to.gap) + ' 秒。',
+        'At the line, ' + who(change) + ' was ' + sec(to.gap) + 's ahead.'
+      ),
+    ];
+    news = tr(
+      who(change) +
+        ' 在第 ' +
+        to.lap +
+        ' 圈比 ' +
+        other(change) +
+        ' 快了 ' +
+        delta +
+        ' 秒，过线时从落后 ' +
+        sec(from.gap) +
+        ' 秒变为领先 ' +
+        sec(to.gap) +
+        ' 秒。',
+      who(change) +
+        ' outpaced ' +
+        other(change) +
+        ' by ' +
+        delta +
+        's on lap ' +
+        to.lap +
+        ', turning a ' +
+        sec(from.gap) +
+        's deficit into a ' +
+        sec(to.gap) +
+        's lead at the line.'
+    );
+  } else if (kind === 'span') {
+    tag = tr('区间走势', 'Window trend');
+    const reversal = start.gap * end.gap < 0;
+    title = !change
+      ? tr(count + ' 圈过后，差距不变', 'Same gap after ' + count + ' laps')
+      : reversal
+        ? tr(
+            '这 ' + count + ' 圈，' + who(change) + ' 追回多少？',
+            'How much did ' + who(change) + ' gain in ' + count + ' laps?'
+          )
+        : tr(
+            count + ' 圈里，' + who(change) + (closer ? ' 缩小差距' : ' 拉开差距'),
+            who(change) + (closer ? ' closes in' : ' pulls away') + ' over ' + count + ' laps'
+          );
+    metric = tr(count + ' 圈净变化', 'Net ' + count + '-lap change');
+    deck = between;
+    cues = [
+      at(start),
+      tr('接下来 ' + count + ' 圈，' + gain + '。', gain + ' over the next ' + count + ' laps.'),
+      at(end),
+    ];
+    news = tr(
+      interval + '，' + gain + '。' + at(start) + at(end),
+      gain + ' over laps ' + (start.lap + 1) + '–' + end.lap + '. ' + at(start) + ' ' + at(end)
+    );
+    if (closer && !reversal && end.gap !== 0 && change) {
+      const remainedAhead = analysis.points.every((p) => p.gap * end.gap > 0);
+      title = remainedAhead
+        ? tr(
+            count + ' 圈追击，' + who(end.gap) + ' 仍领先',
+            who(end.gap) + ' stays ahead after ' + count + ' laps'
+          )
+        : tr(
+            '第 ' + end.lap + ' 圈末，' + who(end.gap) + ' 领先',
+            who(end.gap) + ' leads at the end of lap ' + end.lap
+          );
+      metric = tr(who(change) + ' 追回', who(change) + ' gained');
+      cues = [
+        at(start),
+        tr(
+          '随后 ' + count + ' 圈，' + who(change) + ' 追回 ' + delta + ' 秒。',
+          gain + ' over the next ' + count + ' laps.'
+        ),
+        tr(
+          '到第 ' + end.lap + ' 圈末，差距为 ' + sec(end.gap) + ' 秒。',
+          'By lap ' + end.lap + ', the gap was ' + sec(end.gap) + 's.'
+        ),
+      ];
+      news = tr(
+        interval +
+          '，' +
+          who(change) +
+          ' 将与 ' +
+          who(end.gap) +
+          ' 的差距从 ' +
+          sec(start.gap) +
+          ' 秒缩小到 ' +
+          sec(end.gap) +
+          ' 秒，追回 ' +
+          delta +
+          ' 秒。',
+        who(change) +
+          ' cut ' +
+          who(end.gap) +
+          '’s advantage from ' +
+          sec(start.gap) +
+          's to ' +
+          sec(end.gap) +
+          's over laps ' +
+          (start.lap + 1) +
+          '–' +
+          end.lap +
+          ', gaining ' +
+          delta +
+          's.'
+      );
+    }
+  } else if (kind === 'peak') {
+    tag = tr('单圈变化', 'Biggest swing');
+    title = change
+      ? tr('第 ' + to.lap + ' 圈，差距变化最大', 'Biggest swing on lap ' + to.lap)
+      : tr('各圈差距相同', 'No change at the line');
+    metric = tr('最大单圈变化', 'Largest one-lap swing');
+    deck = between;
+    cues = [
+      at(from),
+      tr(
+        '第 ' +
+          to.lap +
+          ' 圈，' +
+          (change ? who(change) + ' 快了 ' + delta + ' 秒' : '两车用时相同') +
+          '。',
+        gain + ' on lap ' + to.lap + '.'
+      ),
+      at(to),
+    ];
+    news = tr(
+      interval +
+        '中，单圈差距变化的最大值为 ' +
+        delta +
+        ' 秒。第 ' +
+        to.lap +
+        ' 圈，' +
+        (change ? who(change) + ' 快了 ' + delta + ' 秒' : '两车用时相同') +
+        '。',
+      'Across laps ' +
+        (start.lap + 1) +
+        '–' +
+        end.lap +
+        ', the largest single-lap swing was ' +
+        delta +
+        's. ' +
+        gain +
+        ' on lap ' +
+        to.lap +
+        '.'
+    );
+  } else {
+    tag = tr('最小差距', 'Closest gap');
+    title = tr('第 ' + to.lap + ' 圈，两车差距最小', 'Closest at the line on lap ' + to.lap);
+    metric = tr('最小过线差距', 'Closest margin');
+    deck = 'L' + start.lap + '–' + end.lap + '   /   ' + detail(to);
+    cues = [
+      tr(
+        '比较第 ' + start.lap + ' 到第 ' + end.lap + ' 圈的过线记录。',
+        'Compare the crossings from lap ' + start.lap + ' through ' + end.lap + '.'
+      ),
+      tr(
+        '两车的圈末差距在第 ' + to.lap + ' 圈最小。',
+        'The closest crossing was at the end of lap ' + to.lap + '.'
+      ),
+      tr('这次过线时，' + status(to) + '。', 'At that crossing, ' + status(to) + '.'),
+    ];
+    news = tr(
+      '在第 ' +
+        start.lap +
+        ' 至 ' +
+        end.lap +
+        ' 圈的过线记录中，两车的最小差距为 ' +
+        delta +
+        ' 秒。' +
+        at(to),
+      'The closest gap at the line from lap ' +
+        start.lap +
+        ' through ' +
+        end.lap +
+        ' was ' +
+        delta +
+        's. ' +
+        at(to)
+    );
+  }
+  const formula =
+    kind === 'near'
+      ? 'min |' + tr('过线差', 'gap') + '| = ' + delta + ' s'
+      : '(' + signed(to.gap) + ') − (' + signed(from.gap) + ') = ' + signed(change) + ' s';
+  return { kind, title, tag, metric, deck, delta, cues, news, formula, label, status, detail };
+}
+
+function subtitle(cues) {
+  const stamp = (n) => '00:00:' + String(n).padStart(2, '0') + ',000';
+  return cues
+    .map((line, i) => [i + 1, stamp(i * 5) + ' --> ' + stamp((i + 1) * 5), line, ''].join('\n'))
+    .join('\n');
+}
+
+
+
+function makeWindow(laps, results, first, second, count, lineMargin) {
+  if (first === second || !Number.isInteger(count) || count < 2 || count > 200)
+    throw Error('Select two different cars and 2–200 complete intervals.');
+  const get = (number) => {
+    const matches = results.filter((d) => d.driver_number === number);
+    const r = matches[0];
+    if (matches.length !== 1 || r.dnf || r.dns || r.dsq || !Number.isInteger(r.number_of_laps))
+      throw Error('Ambiguous or non-finisher result for car ' + number);
+    return r;
+  };
+  const a = get(first),
+    b = get(second);
+  if (!a.session_key || a.session_key !== b.session_key || a.number_of_laps !== b.number_of_laps)
+    throw Error('Require the same race and the same lap count.');
+  const last = a.number_of_laps;
+  if (count >= last) throw Error('Window includes the start. Shorten the window.');
+  // Require a measured finish-line anchor. Classified gaps can include penalties.
+  const finish = secondsToMs(lineMargin);
+  const classified = secondsToMs(b.gap_to_leader) - secondsToMs(a.gap_to_leader);
+  if (finish !== classified)
+    throw Error('Line and classification margins disagree. Check time penalties before use.');
+  const value = (car, i) => {
+    const found = laps.filter(
+      (x) => x.driver_number === car && x.lap_number === i && x.session_key === a.session_key
+    );
+    if (found.length !== 1) throw Error('Absent or duplicate car ' + car + ' lap ' + i);
+    const f = found[0];
+    if (f.is_pit_out_lap)
+      throw Error('Out-lap detected. Select a clean window or review the race manually.');
+    return secondsToMs(f.lap_duration, i);
+  };
+  const pairs = [];
+  for (let lap = last - count + 1; lap <= last; lap++) {
+    pairs.push({ lap, aMs: value(first, lap), bMs: value(second, lap) });
+  }
+  return backwards(pairs, finish);
+}
+
+// Local consistency checks on racing data. No client or network calls.
+
+
+function archived(s, now = Date.now()) {
+  return (
+    s.session_name === 'Race' &&
+    !s.is_cancelled &&
+    Number.isSafeInteger(s.session_key) &&
+    Date.parse(s.date_end) + 30 * 60 * 1000 < now
+  );
+}
+function eligible(results) {
+  const winner = results.find((r) => r.position === 1);
+  if (!winner || !Number.isInteger(winner.number_of_laps) || winner.number_of_laps < 4) return [];
+  return results
+    .filter(
+      (r) =>
+        ![r.dsq, r.dns, r.dnf].some(Boolean) &&
+        r.number_of_laps === winner.number_of_laps &&
+        Number.isInteger(r.position) &&
+        Number.isFinite(r.gap_to_leader) &&
+        Number.isInteger(r.driver_number)
+    )
+    .sort((a, b) => a.position - b.position);
+}
+function noteForPair(r, first, second) {
+  const cars = new Set();
+  if (r.driver_number != null) cars.add(Number(r.driver_number));
+  const groups = (r.message || '')
+    .toUpperCase()
+    .matchAll(/\bCARS?\s+(\d{1,3}\b(?:(?:\s*[,/&]\s*|\s+AND\s+)\d{1,3}\b)*)/g);
+  for (const group of groups) for (const code of group[1].match(/\d+/g)) cars.add(Number(code));
+  return cars.has(first) || cars.has(second);
+}
+// Use structured flags before text. A steward inquiry can mention a safety
+// car without announcing a deployment, and some feeds abbreviate it to VSC.
+function intervention(r) {
+  if (r.flag === 'RED' || /^RED FLAG\b/i.test(r.message)) return 'red';
+  if (/^(?:VSC|VIRTUAL SAFETY CAR)\b/i.test(r.message)) return 'virtual';
+  if (r.category === 'SafetyCar' || /^SAFETY CAR (?:DEPLOYED|IN THIS LAP|LIGHTS)/i.test(r.message))
+    return 'safety';
+  return '';
+}
+function auditPair({ first, second, laps, results, pit, control }) {
+  const rows = eligible(results);
+  const a = rows.find((r) => r.driver_number === first),
+    b = rows.find((r) => r.driver_number === second);
+  if (!a || !b || first === second)
+    throw Error('请选择两位同圈完赛的车手。 / Select two distinct finishers on the lead lap.');
+  for (const group of [results, laps, control, pit]) {
+    if (group.some((item) => item.session_key !== a.session_key)) throw Error('Mixed sessions.');
+  }
+  if (!control.length || !control.some((r) => /CHEQUERED FLAG|SESSION FINISHED/i.test(r.message)))
+    throw Error('尚不能确认完赛。 / No end-of-session message.');
+  const pairMessages = control.filter((r) => noteForPair(r, first, second));
+  if (pairMessages.some((r) => /PENALTY|DISQUALIF|INVESTIGATED AFTER THE RACE/i.test(r.message)))
+    throw Error(
+      '有涉及所选车手的赛后调查或处罚记录。为避免混淆赛果和过线时间，请换一组车手或导入已核对的 CSV。 / Post-race inquiry or penalty flagged. Use verified crossings instead.'
+    );
+  const last = a.number_of_laps;
+  const margin = secondsToMs(b.gap_to_leader) - secondsToMs(a.gap_to_leader);
+  const pair = [first, second];
+  const warnings = [];
+  for (const count of [10, 5, 3]) {
+    if (count >= last) continue;
+    if (pit.some((p) => pair.includes(p.driver_number) && p.lap_number >= last - count)) continue;
+    if (control.some((r) => r.lap_number >= last - count && intervention(r))) continue;
+    try {
+      const rows = makeWindow(laps, results, first, second, count, margin / 1000);
+      if (pairMessages.some((r) => /DELETED/i.test(r.message) && r.lap_number >= last - count))
+        warnings.push('deleted');
+      if (count < 10) warnings.push('short');
+      return { rows, warnings };
+    } catch (e) {
+      if (!/Absent or duplicate|nonpositive|Out-lap|Invalid seconds/.test(e.message)) throw e;
+    }
+  }
+  throw Error(
+    '末段有进站、中断或计时缺失，无法可靠反推。请换一组车手或导入 CSV。 / No clean closing window. Check stops, interruptions or missing laps.'
+  );
+}
+
+// Only compare neighbours in the final classification. The shortlist is an
+// editorial starting point, not an assertion of on-track proximity all race.
+function shortlist(data) {
+  const finishers = eligible(data.results);
+  for (const [i, driver] of finishers.entries()) {
+    if (
+      driver.position < 1 ||
+      driver.gap_to_leader < 0 ||
+      (i === 0 && (driver.position !== 1 || driver.gap_to_leader !== 0)) ||
+      (i > 0 &&
+        (driver.position === finishers[i - 1].position ||
+          driver.gap_to_leader < finishers[i - 1].gap_to_leader))
+    )
+      throw Error('Check positions and classified margins. / 请核对赛果顺序与完赛差距。');
+  }
+  if (
+    data.control.some(
+      (row) => intervention(row) && (!Number.isSafeInteger(row.lap_number) || row.lap_number < 1)
+    )
+  )
+    throw Error('Missing intervention lap. / 赛会干预消息缺少圈号。');
+  const options = [];
+  for (let i = 1; i < finishers.length; i++) {
+    const a = finishers[i - 1],
+      b = finishers[i];
+    if (b.position !== a.position + 1) continue;
+    const first = a.driver_number,
+      second = b.driver_number;
+    let sample;
+    try {
+      sample = auditPair({ ...data, first, second });
+    } catch (e) {
+      if (/penalty flagged|No clean closing window|No end-of-session/.test(e.message)) continue;
+      throw e;
+    }
+    const analysis = analyze(sample.rows, sample.rows.length - 1);
+    options.push({ first, second, position: a.position, analysis, warnings: sample.warnings });
+  }
+  // Give three different pairs a chance: the leaders, a reversal and a close gap.
+  const picked = [];
+  const choose = (item, story = 0) => {
+    if (!item || picked.length === 3 || picked.some((x) => x.first === item.first)) return;
+    picked.push({ ...item, story });
+  };
+  choose(options.find((o) => o.position === 1));
+  const changes = options
+    .filter((o) => o.analysis.stories[0].kind === 'flip')
+    .sort((a, b) => b.analysis.stories[0].to.lap - a.analysis.stories[0].to.lap);
+  for (const o of changes) {
+    if (!picked.some((x) => x.first === o.first)) {
+      choose(o);
+      break;
+    }
+  }
+  const close = [...options].sort(
+    (a, b) => Math.abs(a.analysis.stories[2].change) - Math.abs(b.analysis.stories[2].change)
+  );
+  for (const o of close) {
+    // Avoid two identical “closest on lap N” headlines for different pairs.
+    const near = o.analysis.stories[2];
+    const repeats = picked.some((item) => {
+      const previous = item.analysis.stories[item.story];
+      return previous.kind === 'near' && previous.to.lap === near.to.lap;
+    });
+    const angle = repeats ? o.analysis.stories.findIndex((s) => s.kind === 'span') : 2;
+    choose(o, angle);
+  }
+  return picked;
+}
+
+// Pure data contracts shared by the studio, the offline scanner and the tests.
+
+
+
+const looks = {
+  signal: { night: ['#c6fa59', '#8eafff'], day: ['#21733d', '#2f55b9'] },
+  sunset: { night: ['#ff9367', '#6deadb'], day: ['#bd4016', '#007771'] },
+  orchid: { night: ['#d4a2ff', '#ffe278'], day: ['#8243b2', '#996400'] },
+  arctic: { night: ['#51d9f4', '#ff84ae'], day: ['#00778c', '#b52256'] },
+};
+const defaultLook = { channel: 'Gapframe', palette: 'signal', captions: false };
+const cleanLine = (s, n) =>
+  typeof s === 'string'
+    ? s
+        .normalize('NFC')
+        .replace(/[\u0000-\u001f\u007f\u2028\u2029\u202a-\u202e\u2066-\u2069]+/gu, ' ')
+        .trim()
+        .slice(0, n)
+    : '';
+const knownWarnings = (items) =>
+  ['deleted', 'short'].filter((k) => Array.isArray(items) && items.includes(k));
+const codePattern = /^[A-Z0-9]{2,4}$/;
+
+function studioRace(raw, index, demo = false) {
+  const err = 'Invalid event JSON. See the sample. / 赛事文件格式不符，请对照示例。';
+  const limits = { results: 80, laps: 15000, control: 5000, pit: 1600 };
+  for (const [key, max] of Object.entries(limits)) {
+    const items = raw?.[key];
+    if (
+      !Array.isArray(items) ||
+      items.length > max ||
+      items.some((t) => !t || typeof t !== 'object' || !Number.isSafeInteger(t.session_key))
+    )
+      throw Error(err);
+  }
+  const reference = raw.results[0]?.session_key;
+  if (
+    !Number.isSafeInteger(reference) ||
+    reference < 1 ||
+    Object.keys(limits).some((key) => raw[key].some((record) => record.session_key !== reference))
+  )
+    throw Error(err);
+  const ids = raw.results.map((r) => r.driver_number);
+  if (
+    ids.length < 2 ||
+    ids.some((n) => !Number.isInteger(n) || n < 1 || n > 999) ||
+    new Set(ids).size !== ids.length
+  )
+    throw Error(err);
+  if (raw.control.some((c) => typeof c.message !== 'string' || c.message.length > 1200))
+    throw Error(err);
+  if (raw.pit.some((p) => !Number.isInteger(p.driver_number) || !Number.isInteger(p.lap_number)))
+    throw Error(err);
+  const codes = ids.map((n) => String(raw.codes?.[n] ?? 'C' + n).toUpperCase());
+  if (codes.some((c) => !codePattern.test(c)) || new Set(codes).size !== codes.length)
+    throw Error('Use unique car codes of 2–4 characters. / 需使用不重复的 2 到 4 位车手代号。');
+  const name = cleanLine(raw.title, 32) || 'Race ' + index;
+  const source = cleanLine(raw.source, 38) || 'Local timing';
+  const url = referenceURL(cleanLine(raw.url, 550));
+  const entries = shortlist(raw);
+  return entries.map(({ first, second, position, analysis, story, warnings }, i) => ({
+    position,
+    story,
+    analysis,
+    race: {
+      a: codes[ids.indexOf(first)],
+      b: codes[ids.indexOf(second)],
+      key: demo ? 'sprint' + i : 'race' + index + '-' + i,
+      zh: demo ? '港湾冲刺赛' : name,
+      en: demo ? 'Harbor Sprint' : name,
+      mode: demo ? 'demo' : 'estimate',
+      source: demo ? 'Gapframe  /  Demo' : source,
+      rows: analysis.points,
+      url: demo ? '' : url,
+      date: '',
+      fromFeed: true,
+      warnings: knownWarnings(warnings),
+    },
+  }));
+}
+
+function factCheck(copy, analysis, story) {
+  // Warn about times absent from the current chart. A match alone cannot prove a claim.
+  const values = new Set(
+    [story.change, ...analysis.points.map((p) => p.gap)].map((n) => Number(sec(n)))
+  );
+  const unknown = new Set();
+  for (const line of [copy.title, copy.news, ...copy.cues]) {
+    for (const m of line.matchAll(/(\d+(?:[.,]\d+)?)\s*(?:seconds?\b|secs?\b|s\b|秒)/gi)) {
+      if (!values.has(Number(m[1].replace(',', '.')))) unknown.add(m[1]);
+    }
+  }
+  return [...unknown];
+}
+
+function validateCopy(raw) {
+  const part = (text, max) => {
+    const s = cleanLine(text, max + 1);
+    if (!s || s.length > max || s.includes('-->'))
+      throw Error(
+        'Check empty or oversized fields and subtitle arrows. / 文稿不能为空、过长或含字幕时间箭头。'
+      );
+    return s;
+  };
+  if (!Array.isArray(raw?.cues) || raw.cues.length !== 3)
+    throw Error('Expected 3 cues. / 需要三句口播。');
+  return {
+    title: part(raw.title, 58),
+    news: part(raw.news, 520),
+    cues: raw.cues.map((t) => part(t, 98)),
+  };
+}
+
+function saveDraft(view) {
+  const { race: r, lang, copy, analysis, story, theme, portrait, look } = view;
+  return (
+    JSON.stringify(
+      {
+        format: 'gapframe-cut-v1',
+        language: lang,
+        event: {
+          a: r.a,
+          b: r.b,
+          zh: r.zh,
+          en: r.en,
+          source: r.source,
+          url: r.url || '',
+          date: r.date || '',
+          rows: analysis.points,
+          warnings: knownWarnings(r.warnings),
+          provenance: r.mode,
+          fromFeed: !!r.fromFeed,
+        },
+        focus: { kind: story.kind, count: analysis.count },
+        text: validateCopy(copy),
+        style: {
+          theme,
+          portrait,
+          channel: look.channel,
+          palette: look.palette,
+          captions: look.captions,
+        },
+      },
+      null,
+      2
+    ) + '\n'
+  );
+}
+
+function readDraft(raw, key) {
+  const err = 'Invalid cut file. / 项目文件格式无效。';
+  if (raw?.format !== 'gapframe-cut-v1') throw Error(err);
+  const { event: r, focus, language: lang, style } = raw;
+  if (
+    !r ||
+    !style ||
+    !focus ||
+    focus.count > 10 ||
+    !['zh', 'en'].includes(lang) ||
+    typeof r.a !== 'string' ||
+    typeof r.b !== 'string' ||
+    !codePattern.test(r.a) ||
+    !codePattern.test(r.b) ||
+    r.a === r.b
+  )
+    throw Error(err);
+  const rows = validateRows(r.rows).map(({ lap, gap }) => ({ lap, gap }));
+  if (rows.length !== focus.count + 1) throw Error(err);
+  const index = analyze(rows, focus.count).stories.findIndex((s) => s.kind === focus.kind);
+  if (index < 0) throw Error(err);
+  const race = {
+    key,
+    a: r.a,
+    b: r.b,
+    rows,
+    warnings: knownWarnings(r.warnings),
+    zh: cleanLine(r.zh, 32),
+    en: cleanLine(r.en, 32),
+    date: /^\d{4}\.\d{2}\.\d{2}$/.test(r.date) ? r.date : '',
+    source: cleanLine(r.source, 38),
+    url: referenceURL(cleanLine(r.url, 550)),
+    fromFeed: !!r.fromFeed,
+    mode:
+      r.provenance === 'demo'
+        ? 'demo'
+        : r.fromFeed || r.provenance === 'estimate'
+          ? 'estimate'
+          : 'local',
+  };
+  if (!race.zh || !race.en || !race.source) throw Error(err);
+  const look = {
+    channel: cleanLine(style.channel, 22) || defaultLook.channel,
+    palette:
+      typeof style.palette === 'string' && Object.hasOwn(looks, style.palette)
+        ? style.palette
+        : 'signal',
+    captions: style.captions === true,
+  };
+  return {
+    race,
+    story: index,
+    count: focus.count,
+    lang,
+    portrait: style.portrait === true,
+    theme: style.theme === 'day' ? 'day' : 'night',
+    look,
+    copy: validateCopy(raw.text),
+  };
+}
+
+// ZIP32 store mode. PNG and MP4 assets are already compressed. Use Blob slices
+// for payloads so the browser can assemble the package without re-encoding it.
+const table = Uint32Array.from({ length: 256 }, (_, i) => {
+  let c = i;
+  for (let j = 0; j < 8; j++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+  return c >>> 0;
+});
+function checksum(data) {
+  let c = 0xffffffff;
+  for (const byte of data) c = (c >>> 8) ^ table[(c ^ byte) & 255];
+  return (c ^ 0xffffffff) >>> 0;
+}
+const le = (...values) =>
+  new Uint8Array(
+    values.flatMap(([size, n]) => Array.from({ length: size }, (_, i) => (n >>> (8 * i)) & 255))
+  );
+async function zipFiles(files) {
+  const local = [],
+    central = [];
+  let offset = 0,
+    dirSize = 0;
+  const entries = Object.entries(files);
+  if (!entries.length || entries.length > 48) throw Error('Invalid export count.');
+  for (const [name, value] of entries) {
+    if (!/^[A-Za-z0-9][A-Za-z0-9._-]{0,150}$/.test(name)) throw Error('Invalid export name.');
+    const path = new TextEncoder().encode(name);
+    const payload = value instanceof Blob ? value : new Blob([value]);
+    if (payload.size > 250 * 1024 * 1024) throw Error('Export exceeds size limit.');
+    const crc = checksum(new Uint8Array(await payload.arrayBuffer()));
+    const common = le(
+      [2, 20],
+      [2, 2048],
+      [2, 0],
+      [2, 0],
+      [2, 33],
+      [4, crc],
+      [4, payload.size],
+      [4, payload.size],
+      [2, path.length],
+      [2, 0]
+    );
+    const header = new Blob([le([4, 0x04034b50]), common, path]);
+    local.push(header, payload);
+    const entry = new Blob([
+      le([4, 0x02014b50], [2, 20]),
+      common,
+      le([2, 0], [2, 0], [2, 0], [4, 0], [4, offset]),
+      path,
+    ]);
+    central.push(entry);
+    offset += header.size + payload.size;
+    dirSize += entry.size;
+    if (offset + dirSize >= 2 ** 32) throw Error('Package exceeds ZIP32.');
+  }
+  return new Blob(
+    [
+      ...local,
+      ...central,
+      le(
+        [4, 0x06054b50],
+        [2, 0],
+        [2, 0],
+        [2, entries.length],
+        [2, entries.length],
+        [4, dirSize],
+        [4, offset],
+        [2, 0]
+      ),
+    ],
+    { type: 'application/zip' }
+  );
+}
+
+
+
+
+const themes = {
+  night: {
+    bg: '#101317',
+    shade: '#1c222a',
+    ink: '#f6f7f8',
+    muted: '#a9b4c1',
+    grid: '#323942',
+    zero: '#96a0aa',
+    a: '#c5fa58',
+    b: '#8caeff',
+    soft: '#272e37',
+  },
+  day: {
+    bg: '#f8f9f5',
+    shade: '#ebf0ed',
+    ink: '#161c24',
+    muted: '#4b5664',
+    grid: '#d8dddf',
+    zero: '#859098',
+    a: '#25703e',
+    b: '#2858bc',
+    soft: '#e0e6e4',
+  },
+};
+const sizeFor = (portrait) => (portrait ? [1080, 1920] : [1920, 1080]);
+function plotBounds(p) {
+  const [width] = sizeFor(p);
+  return { L: p ? 148 : 215, R: width - (p ? 94 : 113), T: p ? 763 : 480, B: p ? 1324 : 831 };
+}
+const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
+const sans = '"Helvetica Neue", Arial, "PingFang SC","Microsoft YaHei",sans-serif';
+const mono = '"SFMono-Regular", Menlo, Consolas, monospace';
+function tickSize(n) {
+  const pow = 10 ** Math.floor(Math.log10(n));
+  return ([1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10].find((t) => t >= n / pow) || 10) * pow;
+}
+
+// The same attribution, color roles and local mark appear on both exports.
+function inkFor(view) {
+  const [a, b] = looks[view.look?.palette || defaultLook.palette][view.theme];
+  return { ...themes[view.theme], a, b };
+}
+function sourceTag(race, lang) {
+  const cn = lang === 'zh';
+  if (race.mode === 'demo') return cn ? '模拟数据' : 'SYNTHETIC';
+  if (race.mode === 'estimate') return cn ? '估算 · 待核验' : 'EST. · UNVERIFIED';
+  return cn ? '本地导入' : 'IMPORTED';
+}
+function mark(g, view, x, y, height, color) {
+  if (view.logo) {
+    const image = view.logo;
+    const scale = Math.min((height * 1.48) / image.height, (height * 2.6) / image.width);
+    const w = image.width * scale,
+      h = image.height * scale;
+    g.drawImage(image, x, y - (h + height) / 2, w, h);
+    return w + height * 0.47;
+  }
+  g.save();
+  g.translate(x + 0.32 * height, y - height);
+  g.transform(1, 0, -0.32, 1, 0, 0);
+  g.fillStyle = color;
+  g.fillRect(0, 0, height * 0.29, height);
+  g.fillRect(height * 0.4, 0, height * 0.29, height * 0.65);
+  g.fillRect(height * 0.8, 0, height * 0.29, height * 0.3);
+  g.restore();
+  return height * 1.92;
+}
+function credit(view) {
+  const channel = view.look?.channel || defaultLook.channel;
+  return channel === defaultLook.channel ? channel.toUpperCase() : channel;
+}
+// Pick a balanced line break without splitting a decimal or an English word.
+function captionLines(g, cue, width) {
+  if (g.measureText(cue).width <= width) return [cue];
+  const tokens = cue.match(/[A-Za-z0-9][A-Za-z0-9.,’'-]*|\s+|./gu) || [];
+  let best = [cue],
+    score = Infinity;
+  for (let i = 1; i < tokens.length; i++) {
+    const first = tokens.slice(0, i).join('').trim(),
+      second = tokens.slice(i).join('').trim();
+    if (!first || !second || /^[，。！？、,.:;!?]/u.test(second)) continue;
+    const cost = Math.max(g.measureText(first).width, g.measureText(second).width);
+    if (cost < score) {
+      score = cost;
+      best = [first, second];
+    }
+  }
+  return best;
+}
+
+// Frames are deterministic. The display, PNG and MP4 all use this renderer.
+// The join between consecutive crossings is a visual guide, not in-lap telemetry.
+function frame(g, view, seconds = 15) {
+  const { race, analysis, story, copy, lang, portrait: p } = view;
+  const { points, start, end } = analysis,
+    c = inkFor(view);
+  const [W, H] = sizeFor(p),
+    pad = p ? 68 : 92;
+  const cn = lang === 'zh',
+    tr = (z, e) => (cn ? z : e);
+  const setFont = (size, weight, family) => {
+    g.font = weight + ' ' + size + 'px ' + family;
+  };
+  function text(s, x, y, size, color, weight = 500, align = 'left', limit = Infinity, font = sans) {
+    setFont(size, weight, font);
+    const natural = g.measureText(s).width;
+    if (natural > limit) setFont((size * limit) / natural, weight, font);
+    g.textAlign = align;
+    g.textBaseline = 'alphabetic';
+    g.fillStyle = color;
+    g.fillText(s, x, y);
+    return g.measureText(s).width;
+  }
+  function line(x, y, xx, yy, color, width = 2, dash = []) {
+    g.strokeStyle = color;
+    g.lineWidth = width;
+    g.setLineDash(dash);
+    g.beginPath();
+    g.moveTo(x, y);
+    g.lineTo(xx, yy);
+    g.stroke();
+    g.setLineDash([]);
+  }
+  function dot(x, y, r, col) {
+    g.fillStyle = col;
+    g.beginPath();
+    g.arc(x, y, r, 0, 2 * Math.PI);
+    g.fill();
+  }
+  g.save();
+  g.fillStyle = c.bg;
+  g.fillRect(0, 0, W, H);
+  const bg = g.createRadialGradient(W, 0, 0, W, 0, W * 0.83);
+  bg.addColorStop(0, c.shade);
+  bg.addColorStop(1, c.bg);
+  g.fillStyle = bg;
+  g.fillRect(0, 0, W, H);
+  const top = p ? 119 : 86;
+  const inset = mark(g, view, pad, top, 35, c.a);
+  const headerWidth = p ? 442 : 802;
+  text(credit(view), pad + inset, top, 38, c.ink, 800, 'left', headerWidth - inset);
+  const event =
+    (race.date ? race.date.slice(0, 4) + '   /   ' : '') + (cn ? race.zh : race.en.toUpperCase());
+  text(event, W - pad, top, cn ? 33 : 32, c.muted, 600, 'right', W - 2 * pad - headerWidth - 48);
+  line(pad, top + 35, W - pad, top + 35, c.grid);
+  const spot = story.kind === 'near' ? story.to.gap : story.change;
+  const spotColor = spot > 0 ? c.a : spot < 0 ? c.b : c.ink;
+  const fresh = seconds < 15;
+  const f0 = (story.from.lap - start.lap) / (end.lap - start.lap);
+  const f1 = (story.to.lap - start.lap) / (end.lap - start.lap);
+  // Pace the reveal around the three five-second voiceover beats.
+  const tween = (a, b) => clamp((seconds - a) / (b - a), 0, 1);
+  const reveal =
+    story.kind === 'span'
+      ? tween(0.4, 10.3)
+      : story.kind === 'near'
+        ? f1 * tween(0.25, 6.4) + (1 - f1) * tween(10.2, 13.1)
+        : f0 * tween(0.25, 4.15) + (f1 - f0) * tween(5, 8.8) + (1 - f1) * tween(11.5, 13.9);
+  const handoff = (story.to.lap - start.lap) / (end.lap - start.lap);
+  const active = clamp((reveal - handoff + 0.05) * 25, 0, 1);
+  const pref = tr('圈末差距', 'CROSSING GAP');
+  const range = 'L' + start.lap + ' – L' + end.lap;
+  const labelY = p ? 238 : 205;
+  text(range, pad, labelY, p ? 34 : 33, c.muted, 500, 'left', 240, mono);
+  const spacing = 285;
+  line(pad + spacing - 31, labelY - 28, pad + spacing - 31, labelY + 2, c.grid, 3);
+  text(copy.tag, pad + spacing, labelY, p ? 36 : 34, c.muted, 600);
+  text(copy.title, pad, p ? 337 : 315, p ? 67 : 83, c.ink, 700, 'left', p ? W - 2 * pad : 1155);
+  const metricY = p ? 525 : 295,
+    metricX = p ? pad : W - pad;
+  const number = copy.delta;
+  if (p) {
+    const nw = text(number, metricX, metricY, 158, spotColor, 750, 'left', 596);
+    text('s', metricX + nw + 8, metricY - 1, 76, spotColor, 700);
+    text(copy.metric, W - pad, metricY - 10, 36, c.muted, 500, 'right', W - pad - metricX - nw - 102);
+  } else {
+    const sw = text('s', metricX, metricY, 68, spotColor, 650, 'right');
+    text(number, metricX - sw - 8, metricY, 143, spotColor, 700, 'right', 452);
+    text(copy.metric, metricX, metricY + 52, 33, c.muted, 500, 'right', 485);
+  }
+
+  const opposite = points.some((q) => q.gap < 0) && points.some((q) => q.gap > 0);
+  const { L, R, T, B } = plotBounds(p);
+  const max = Math.max(0, ...points.map((s) => s.gap / 1000));
+  const min = Math.min(0, ...points.map((s) => s.gap / 1000));
+  const step = tickSize(Math.max((max - min) / 4, 0.001));
+  let hi = Math.ceil(max / step) * step,
+    lo = Math.floor(min / step) * step;
+  if (lo === hi) {
+    hi = step;
+    lo = -step;
+  }
+  const X = (lap) => L + ((R - L) * (lap - start.lap)) / (end.lap - start.lap);
+  const Y = (gap) => B - ((B - T) * (gap / 1000 - lo)) / (hi - lo);
+  const zero = Y(0),
+    current = start.lap + reveal * (end.lap - start.lap);
+  const tone = (q) => (q.gap > 0 ? c.a : q.gap < 0 ? c.b : c.ink);
+  const barY = p ? 665 : 412;
+  const legend = (name, color, x) => {
+    dot(x + 10, barY - 12, 10, color);
+    text(
+      name + (cn ? ' 领先' : ' ahead'),
+      x + 36,
+      barY,
+      p ? 34 : 33,
+      c.ink,
+      600,
+      'left',
+      p ? 248 : 285
+    );
+  };
+  legend(race.a, c.a, pad);
+  legend(race.b, c.b, pad + (p ? 286 : 310));
+  text(pref + '  /  s', W - pad, barY, p ? 30 : 33, c.muted, 500, 'right', p ? 320 : 505);
+  const divs = Math.round((hi - lo) / step);
+  const intfmt = (value) => String(Number(value.toFixed(4)));
+  for (let k = 0; k <= divs; k++) {
+    const v = lo + k * step,
+      yy = Y(v * 1000),
+      isZero = Math.abs(v) < 0.00001;
+    const axis = isZero ? '0' : (v < 0 ? '−' : '+') + intfmt(Math.abs(v));
+    line(L, yy, R, yy, isZero ? c.zero : c.grid, isZero ? 2.8 : 1.6, isZero ? [12, 10] : []);
+    text(axis, L - 29, yy + 10, p ? 29 : 31, isZero ? c.ink : c.muted, 500, 'right', L - 41, mono);
+  }
+  function coords(q) {
+    return [X(q.lap), Y(q.gap)];
+  }
+  for (const [i, q] of points.entries()) {
+    const xx = X(q.lap);
+    line(xx, T, xx, B, c.grid, 1.5, [4, 11]);
+    const focus = q.lap === story.to.lap || q.lap === story.from.lap;
+    if (!p || points.length <= 7 || i % 2 === 0 || i === points.length - 1 || focus) {
+      text(
+        (p && points.length > 7 ? '' : 'L') + q.lap,
+        xx,
+        B + (p ? 63 : 60),
+        p ? 31 : 32,
+        focus ? c.ink : c.muted,
+        focus ? 800 : 500,
+        'center',
+        p ? 78 : 136,
+        mono
+      );
+    }
+  }
+
+  if (fresh && reveal < 1) {
+    g.beginPath();
+    g.moveTo(...coords(points[0]));
+    for (const q of points.slice(1)) g.lineTo(...coords(q));
+    g.strokeStyle = c.muted + '54';
+    g.lineWidth = 4;
+    g.stroke();
+  }
+  // Reveal the raw samples only. A path is split by the horizontal zero line.
+  g.save();
+  g.beginPath();
+  g.rect(L - 10, T - 28, (R - L) * reveal + 14, B - T + 60);
+  g.clip();
+  for (const upper of [true, false]) {
+    const color = upper ? c.a : c.b;
+    // Include a baseline for single-sign windows.
+    if (!opposite && (upper ? max === 0 : min === 0)) continue;
+    g.save();
+    g.beginPath();
+    if (upper) g.rect(L - 20, T - 20, R - L + 40, zero - T + 20);
+    else g.rect(L - 20, zero, R - L + 40, B - zero + 20);
+    g.clip();
+    g.beginPath();
+    g.moveTo(...coords(points[0]));
+    for (const q of points.slice(1)) g.lineTo(...coords(q));
+    g.lineJoin = 'round';
+    g.lineWidth = 8;
+    g.strokeStyle = color;
+    g.stroke();
+    g.lineTo(R, zero);
+    g.lineTo(L, zero);
+    g.closePath();
+    const grad = g.createLinearGradient(0, upper ? T : B, 0, zero);
+    grad.addColorStop(0, color + '42');
+    grad.addColorStop(1, color + '07');
+    g.fillStyle = grad;
+    g.fill();
+    g.restore();
+  }
+  if (max === 0 && min === 0) line(L, zero, R, zero, c.ink, 6);
+  g.restore();
+  for (const q of points) {
+    if (q.lap > current + 0.00001) continue;
+    const [x, y] = coords(q);
+    const highlight = q === story.from || q === story.to;
+    if (highlight) dot(x, y, 25, tone(q) + '30');
+    dot(x, y, highlight ? 15 : 10, c.bg);
+    dot(x, y, highlight ? 10 : 6.7, tone(q));
+  }
+  if (fresh && reveal < 1) {
+    const cursor = X(current);
+    line(cursor, T - 6, cursor, B + 10, c.ink + '99', 2.5);
+  }
+  if (fresh) {
+    const highlightTime = story.kind === 'near' ? 6.4 : story.kind === 'span' ? 10.3 : 8.8;
+    const pulse = clamp((seconds - highlightTime) / 1.3, 0, 1);
+    if (pulse > 0 && pulse < 1) {
+      const [x, y] = coords(story.to);
+      g.save();
+      g.globalAlpha = 0.68 * (1 - pulse);
+      g.beginPath();
+      g.arc(x, y, 15 + 29 * pulse, 0, 2 * Math.PI);
+      g.lineWidth = 3;
+      g.strokeStyle = tone(story.to);
+      g.stroke();
+      g.restore();
+    }
+  }
+  if (active > 0) {
+    const q = story.to,
+      [x, y] = coords(q);
+    g.save();
+    g.globalAlpha = active;
+    dot(x, y, 21, tone(q) + '44');
+    dot(x, y, 15, c.bg);
+    dot(x, y, 10, tone(q));
+    g.restore();
+  }
+  const yLabel = p ? 1518 : 978;
+  const badge = (q, x, align, limit) => {
+    const label = 'L' + q.lap + '   ' + copy.label(q.gap);
+    text(label, x, yLabel, p ? 41 : 39, tone(q), 650, align, limit);
+  };
+  if (fresh && view.look?.captions) {
+    const width = p ? W - 2 * pad : 1088,
+      size = p ? 43 : 42;
+    const cue = copy.cues[Math.min(2, Math.floor(seconds / 5))];
+    setFont(size, 650, sans);
+    const lines = captionLines(g, cue, width);
+    lines.forEach((row, i) =>
+      text(
+        row,
+        p ? W / 2 : pad,
+        yLabel + (i - (lines.length - 1) / 2) * (p ? 58 : 53),
+        size,
+        c.ink,
+        650,
+        p ? 'center' : 'left',
+        width
+      )
+    );
+  } else if (story.kind === 'near') {
+    badge(story.to, pad, 'left', p ? W - 2 * pad : 1080);
+  } else if (p) {
+    badge(story.from, pad, 'left', 420);
+    text('→', W / 2, yLabel, 46, c.muted, 500, 'center');
+    badge(story.to, W - pad, 'right', 420);
+  } else {
+    badge(story.from, pad, 'left', 452);
+    text('→', pad + 494, yLabel, 49, c.muted, 400, 'center');
+    badge(story.to, pad + 570, 'left', 530);
+  }
+  const meta = sourceTag(race, lang);
+  if (p) {
+    line(pad, 1600, W - pad, 1600, c.grid);
+    text(
+      tr('按圈末计时差绘制，连线仅表示趋势。', 'Line shows the trend between lap ends.'),
+      pad,
+      1673,
+      34,
+      c.muted,
+      500,
+      'left',
+      W - 2 * pad
+    );
+    text(race.source, pad, 1762, 31, c.muted, 500, 'left', 530);
+    text(meta, W - pad, 1762, 32, c.muted, 600, 'right', 372);
+  } else {
+    text(race.source, W - pad, 939, 29, c.muted, 500, 'right', 575);
+    text(meta + '    /    ' + tr('圈末记录', 'LAP END'), W - pad, 994, 30, c.muted, 550, 'right', 575);
+  }
+  g.restore();
+}
+
+// A full-size RGBA slate designed to drop directly on a timeline. Everything
+// above the lower graphic stays transparent, including the preview backdrop.
+function lowerThird(g, view) {
+  const { portrait: p, lang, race, analysis, copy, story } = view;
+  const [W, H] = sizeFor(p),
+    c = inkFor(view);
+  const margin = p ? 54 : 94,
+    y = p ? 1300 : 739,
+    height = p ? 354 : 251;
+  const x = margin,
+    w = W - 2 * margin,
+    px = x + (p ? 36 : 44),
+    end = x + w - (p ? 36 : 44);
+  const accent = story.change === 0 ? c.ink : story.change > 0 ? c.a : c.b;
+  const tag = sourceTag(race, lang);
+  g.save();
+  g.clearRect(0, 0, W, H);
+  const bg = g.createLinearGradient(x, y, end, y + height);
+  bg.addColorStop(0, c.bg + 'fc');
+  bg.addColorStop(1, c.shade + 'fc');
+  g.beginPath();
+  g.roundRect(x, y, w, height, 22);
+  g.fillStyle = bg;
+  g.fill();
+  g.clip();
+  g.fillStyle = accent;
+  g.fillRect(x, y, 10, height);
+  function label(
+    txt,
+    left,
+    top,
+    size,
+    limit,
+    weight = 600,
+    color = c.ink,
+    align = 'left',
+    family = sans
+  ) {
+    g.font = weight + ' ' + size + 'px ' + family;
+    const line = g.measureText(txt).width;
+    if (line > limit) g.font = weight + ' ' + (size * limit) / line + 'px ' + family;
+    g.textAlign = align;
+    g.textBaseline = 'alphabetic';
+    g.fillStyle = color;
+    g.fillText(txt, left, top);
+    return g.measureText(txt).width;
+  }
+  const ty = y + (p ? 59 : 53);
+  const offset = mark(g, view, px, ty, 26, c.a);
+  const cw = label(credit(view), px + offset, ty, 29, p ? 310 - offset : 420 - offset, 760);
+  if (!p) label(race[lang], px + offset + cw + 40, ty, 28, 430, 500, c.muted);
+  label(tag + '    /    ' + race.source, end, ty, p ? 25 : 26, p ? 550 : 670, 550, c.muted, 'right');
+  g.fillStyle = c.grid;
+  g.fillRect(px, ty + 24, end - px, 2);
+  label(copy.title, px, y + (p ? 149 : 149), p ? 52 : 58, p ? end - px : 960, 720);
+  label(
+    copy.deck.replaceAll('   ', '  '),
+    px,
+    y + (p ? 206 : 209),
+    p ? 34 : 36,
+    p ? end - px : 960,
+    550,
+    c.muted
+  );
+  const numY = p ? y + 310 : y + 169,
+    numX = p ? px : end;
+  const nw = label(
+    copy.delta + 's',
+    numX,
+    numY,
+    p ? 79 : 85,
+    p ? 370 : 360,
+    760,
+    accent,
+    p ? 'left' : 'right'
+  );
+  label(
+    copy.metric,
+    p ? px + nw + 21 : end,
+    p ? numY - 4 : y + 211,
+    p ? 29 : 30,
+    p ? Math.min(279, 644 - nw) : 373,
+    540,
+    c.muted,
+    p ? 'left' : 'right'
+  );
+  const pts = analysis.points;
+  const left = p ? end - 192 : end - 643,
+    right = p ? end : end - 424;
+  const top = p ? y + 245 : y + 114,
+    bottom = p ? y + 308 : y + 195;
+  const hi = Math.max(0, ...pts.map((q) => q.gap)),
+    lo = Math.min(0, ...pts.map((q) => q.gap));
+  const yy = (v) => (hi === lo ? (top + bottom) / 2 : top + ((hi - v) / (hi - lo)) * (bottom - top));
+  const xx = (i) => left + ((right - left) * i) / (pts.length - 1);
+  g.fillStyle = c.zero;
+  g.fillRect(left, yy(0) - 1, right - left, 2);
+  g.lineCap = 'round';
+  g.lineJoin = 'round';
+  g.lineWidth = 5;
+  for (const positive of [true, false]) {
+    g.save();
+    g.beginPath();
+    if (positive) g.rect(left - 5, top - 5, right - left + 10, yy(0) - top + 5);
+    else g.rect(left - 5, yy(0), right - left + 10, bottom - yy(0) + 5);
+    g.clip();
+    g.strokeStyle = hi === lo ? c.ink : positive ? c.a : c.b;
+    g.beginPath();
+    pts.forEach((q, i) => (i ? g.lineTo(xx(i), yy(q.gap)) : g.moveTo(xx(i), yy(q.gap))));
+    g.stroke();
+    g.restore();
+  }
+  const point = story.to;
+  g.fillStyle = point.gap > 0 ? c.a : point.gap < 0 ? c.b : c.ink;
+  g.beginPath();
+  g.arc(xx(point.lap - analysis.start.lap), yy(point.gap), 8, 0, 2 * Math.PI);
+  g.fill();
+  g.restore();
+}
+
+// Minimal single-track MP4 writer for fixed-rate AVC frames. No B frames, no audio.
+// One chunk, one timescale tick per frame. Offsets point at the mdat payload.
+const joinBytes = (...xs) => {
+  const out = new Uint8Array(xs.reduce((size, x) => size + x.length, 0));
+  let offset = 0;
+  for (const x of xs) {
+    out.set(x, offset);
+    offset += x.length;
+  }
+  return out;
+};
+const u8 = (...x) => Uint8Array.from(x);
+const u16 = (x) => u8(x >>> 8, x);
+const u32 = (x) => u8(x >>> 24, x >>> 16, x >>> 8, x);
+const ascii = (s) => new TextEncoder().encode(s);
+const zeros = (n) => new Uint8Array(n);
+const box = (type, ...content) =>
+  joinBytes(u32(8 + content.reduce((s, b) => s + b.length, 0)), ascii(type), ...content);
+const full = (name, flags, ...xs) => box(name, u32(flags), ...xs);
+const identity = joinBytes(...[65536, 0, 0, 0, 65536, 0, 0, 0, 0x40000000].map(u32));
+function packVideo(frames, avcc, width, height, fps) {
+  if (!frames.length || !avcc?.byteLength || !frames[0].key || frames.some((f, i) => f.index !== i))
+    throw Error('Unsupported frame order or missing AVC metadata.');
+  const n = frames.length;
+  const head = box('ftyp', ascii('isom'), u32(512), ascii('isomiso2avc1mp41'));
+  const clock = joinBytes(zeros(8), u32(fps), u32(n));
+  const movieHeader = full(
+    'mvhd',
+    0,
+    clock,
+    u32(65536),
+    u16(256),
+    zeros(10),
+    identity,
+    zeros(24),
+    u32(2)
+  );
+  const trackHeader = full(
+    'tkhd',
+    7,
+    zeros(8),
+    u32(1),
+    zeros(4),
+    u32(n),
+    zeros(16),
+    identity,
+    u32(width << 16),
+    u32(height << 16)
+  );
+  const mediaHeader = full('mdhd', 0, clock, u16(0x55c4), u16(0));
+  const handler = full('hdlr', 0, zeros(4), ascii('vide'), zeros(12), ascii('Gapframe\0'));
+  const avc = box(
+    'avc1',
+    zeros(6),
+    u16(1),
+    zeros(16),
+    u16(width),
+    u16(height),
+    u32(72 << 16),
+    u32(72 << 16),
+    zeros(4),
+    u16(1),
+    zeros(32),
+    u16(24),
+    u16(0xffff),
+    box('avcC', new Uint8Array(avcc))
+  );
+  const keys = frames.filter((f) => f.key).map((f) => u32(f.index + 1));
+  const table = box(
+    'stbl',
+    full('stsd', 0, u32(1), avc),
+    full('stts', 0, u32(1), u32(n), u32(1)),
+    full('stss', 0, u32(keys.length), ...keys),
+    full('stsc', 0, u32(1), u32(1), u32(n), u32(1)),
+    full('stsz', 0, u32(0), u32(n), ...frames.map((f) => u32(f.data.length))),
+    full('stco', 0, u32(1), u32(head.length + 8))
+  );
+  const mediaInfo = box(
+    'minf',
+    full('vmhd', 1, zeros(8)),
+    box('dinf', full('dref', 0, u32(1), full('url ', 1))),
+    table
+  );
+  const meta = box(
+    'moov',
+    movieHeader,
+    box('trak', trackHeader, box('mdia', mediaHeader, handler, mediaInfo))
+  );
+  return new Blob([head, box('mdat', ...frames.map((f) => f.data)), meta], { type: 'video/mp4' });
+}
+
+async function encodeClip(w, h, draw, progress) {
+  const fps = 24,
+    duration = 15;
+  const config = {
+    codec: 'avc1.420028',
+    width: w,
+    height: h,
+    bitrate: 6000000,
+    framerate: fps,
+    latencyMode: 'realtime',
+    avc: { format: 'avc' },
+  };
+  if (
+    !window.VideoEncoder ||
+    !window.VideoFrame ||
+    !(await VideoEncoder.isConfigSupported(config)).supported
+  )
+    throw Error('当前浏览器无法编码 H.264。请用桌面版 Chrome。 / Open in desktop Chrome for MP4.');
+  const canvas = document.createElement('canvas');
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext('2d', { alpha: false });
+  let avcc, err;
+  const frames = [];
+  const enc = new VideoEncoder({
+    error: (e) => {
+      err = e;
+    },
+    output: (chunk, meta) => {
+      if (meta?.decoderConfig?.description) avcc ??= meta.decoderConfig.description;
+      const data = new Uint8Array(chunk.byteLength);
+      chunk.copyTo(data);
+      frames.push({
+        index: Math.round((chunk.timestamp * fps) / 1e6),
+        data,
+        key: chunk.type === 'key',
+      });
+    },
+  });
+  try {
+    enc.configure(config);
+    for (let i = 0; i < fps * duration; i++) {
+      if (err) throw err;
+      draw(ctx, i / fps);
+      const frame = new VideoFrame(canvas, {
+        timestamp: Math.round((i * 1e6) / fps),
+        duration: Math.round(1e6 / fps),
+      });
+      try {
+        enc.encode(frame, { keyFrame: i % (fps * 3) === 0 });
+      } finally {
+        frame.close();
+      }
+      if (i % 12 === 0 || enc.encodeQueueSize > 8) {
+        progress(i / (fps * duration));
+        await new Promise((resolve) => setTimeout(resolve, 1));
+      }
+      if (enc.encodeQueueSize > 20) await enc.flush();
+    }
+    await enc.flush();
+    if (err) throw err;
+    if (frames.length !== fps * duration) throw Error('Incomplete video export');
+    return packVideo(frames, avcc, w, h, fps);
+  } finally {
+    if (enc.state !== 'closed') enc.close();
+  }
+}
+
+
+
+
+
+
+
+const library = [{"key":"bay","zh":"海湾夜赛","en":"Bay Circuit","a":"SOL","b":"RIV","date":"2026.09.26","mode":"demo","source":"Gapframe  /  Demo","rows":[{"lap":38,"gap":-2240},{"lap":39,"gap":-1956},{"lap":40,"gap":-2050},{"lap":41,"gap":-1557},{"lap":42,"gap":-1674},{"lap":43,"gap":-1132},{"lap":44,"gap":-759},{"lap":45,"gap":-845},{"lap":46,"gap":-376},{"lap":47,"gap":812},{"lap":48,"gap":1457}]},{"key":"ridge","zh":"北岭大奖赛","en":"North Ridge","a":"KAI","b":"AZU","date":"2026.06.21","mode":"demo","source":"Gapframe  /  Demo","rows":[{"lap":51,"gap":8447},{"lap":52,"gap":7024},{"lap":53,"gap":6983},{"lap":54,"gap":6169},{"lap":55,"gap":5126},{"lap":56,"gap":5318},{"lap":57,"gap":4295},{"lap":58,"gap":3857},{"lap":59,"gap":2325},{"lap":60,"gap":1900},{"lap":61,"gap":771}]},{"key":"cape","zh":"海角挑战赛","en":"Cape Circuit","a":"AVA","b":"REN","date":"2026.05.17","mode":"demo","source":"Gapframe  /  Demo","rows":[{"lap":46,"gap":682},{"lap":47,"gap":538},{"lap":48,"gap":189},{"lap":49,"gap":-360},{"lap":50,"gap":238},{"lap":51,"gap":814},{"lap":52,"gap":467},{"lap":53,"gap":367},{"lap":54,"gap":111},{"lap":55,"gap":286},{"lap":56,"gap":92}]}];
+const exampleEvent = {"title":"Harbor Sprint","source":"Gapframe / Synthetic","codes":{"11":"SOL","27":"RIV","46":"KAI","89":"AZU"},"results":[{"session_key":105,"driver_number":11,"position":1,"number_of_laps":11,"gap_to_leader":0,"dnf":false,"dsq":false,"dns":false},{"session_key":105,"driver_number":27,"position":2,"number_of_laps":11,"gap_to_leader":1.457,"dnf":false,"dsq":false,"dns":false},{"session_key":105,"driver_number":46,"position":3,"number_of_laps":11,"gap_to_leader":4.833,"dnf":false,"dsq":false,"dns":false},{"session_key":105,"driver_number":89,"position":4,"number_of_laps":11,"gap_to_leader":5.012,"dnf":false,"dsq":false,"dns":false}],"laps":[{"session_key":105,"driver_number":11,"lap_number":1,"lap_duration":85,"is_pit_out_lap":false},{"session_key":105,"driver_number":11,"lap_number":2,"lap_duration":85,"is_pit_out_lap":false},{"session_key":105,"driver_number":11,"lap_number":3,"lap_duration":85,"is_pit_out_lap":false},{"session_key":105,"driver_number":11,"lap_number":4,"lap_duration":85,"is_pit_out_lap":false},{"session_key":105,"driver_number":11,"lap_number":5,"lap_duration":85,"is_pit_out_lap":false},{"session_key":105,"driver_number":11,"lap_number":6,"lap_duration":85,"is_pit_out_lap":false},{"session_key":105,"driver_number":11,"lap_number":7,"lap_duration":85,"is_pit_out_lap":false},{"session_key":105,"driver_number":11,"lap_number":8,"lap_duration":85,"is_pit_out_lap":false},{"session_key":105,"driver_number":11,"lap_number":9,"lap_duration":85,"is_pit_out_lap":false},{"session_key":105,"driver_number":11,"lap_number":10,"lap_duration":85,"is_pit_out_lap":false},{"session_key":105,"driver_number":11,"lap_number":11,"lap_duration":85,"is_pit_out_lap":false},{"session_key":105,"driver_number":27,"lap_number":1,"lap_duration":82.76,"is_pit_out_lap":false},{"session_key":105,"driver_number":27,"lap_number":2,"lap_duration":85.284,"is_pit_out_lap":false},{"session_key":105,"driver_number":27,"lap_number":3,"lap_duration":84.906,"is_pit_out_lap":false},{"session_key":105,"driver_number":27,"lap_number":4,"lap_duration":85.493,"is_pit_out_lap":false},{"session_key":105,"driver_number":27,"lap_number":5,"lap_duration":84.883,"is_pit_out_lap":false},{"session_key":105,"driver_number":27,"lap_number":6,"lap_duration":85.542,"is_pit_out_lap":false},{"session_key":105,"driver_number":27,"lap_number":7,"lap_duration":85.373,"is_pit_out_lap":false},{"session_key":105,"driver_number":27,"lap_number":8,"lap_duration":84.914,"is_pit_out_lap":false},{"session_key":105,"driver_number":27,"lap_number":9,"lap_duration":85.469,"is_pit_out_lap":false},{"session_key":105,"driver_number":27,"lap_number":10,"lap_duration":86.188,"is_pit_out_lap":false},{"session_key":105,"driver_number":27,"lap_number":11,"lap_duration":85.645,"is_pit_out_lap":false},{"session_key":105,"driver_number":46,"lap_number":1,"lap_duration":89.622,"is_pit_out_lap":false},{"session_key":105,"driver_number":46,"lap_number":2,"lap_duration":85.053,"is_pit_out_lap":false},{"session_key":105,"driver_number":46,"lap_number":3,"lap_duration":84.783,"is_pit_out_lap":false},{"session_key":105,"driver_number":46,"lap_number":4,"lap_duration":84.764,"is_pit_out_lap":false},{"session_key":105,"driver_number":46,"lap_number":5,"lap_duration":84.268,"is_pit_out_lap":false},{"session_key":105,"driver_number":46,"lap_number":6,"lap_duration":84.67,"is_pit_out_lap":false},{"session_key":105,"driver_number":46,"lap_number":7,"lap_duration":85.39,"is_pit_out_lap":false},{"session_key":105,"driver_number":46,"lap_number":8,"lap_duration":85.38,"is_pit_out_lap":false},{"session_key":105,"driver_number":46,"lap_number":9,"lap_duration":84.99,"is_pit_out_lap":false},{"session_key":105,"driver_number":46,"lap_number":10,"lap_duration":85.648,"is_pit_out_lap":false},{"session_key":105,"driver_number":46,"lap_number":11,"lap_duration":85.265,"is_pit_out_lap":false},{"session_key":105,"driver_number":89,"lap_number":1,"lap_duration":91.508,"is_pit_out_lap":false},{"session_key":105,"driver_number":89,"lap_number":2,"lap_duration":84.504,"is_pit_out_lap":false},{"session_key":105,"driver_number":89,"lap_number":3,"lap_duration":84.825,"is_pit_out_lap":false},{"session_key":105,"driver_number":89,"lap_number":4,"lap_duration":84.624,"is_pit_out_lap":false},{"session_key":105,"driver_number":89,"lap_number":5,"lap_duration":84.144,"is_pit_out_lap":false},{"session_key":105,"driver_number":89,"lap_number":6,"lap_duration":84.883,"is_pit_out_lap":false},{"session_key":105,"driver_number":89,"lap_number":7,"lap_duration":85.157,"is_pit_out_lap":false},{"session_key":105,"driver_number":89,"lap_number":8,"lap_duration":84.68,"is_pit_out_lap":false},{"session_key":105,"driver_number":89,"lap_number":9,"lap_duration":85.076,"is_pit_out_lap":false},{"session_key":105,"driver_number":89,"lap_number":10,"lap_duration":85.444,"is_pit_out_lap":false},{"session_key":105,"driver_number":89,"lap_number":11,"lap_duration":85.167,"is_pit_out_lap":false}],"control":[{"session_key":105,"lap_number":11,"message":"CHEQUERED FLAG"}],"pit":[]};
+const exampleCSV = "lap,gap_s\n38,-2.240\n39,-1.956\n40,-2.050\n41,-1.557\n42,-1.674\n43,-1.132\n44,-0.759\n45,-0.845\n46,-0.376\n47,0.812\n48,1.457\n";
+const $ = (id) => document.getElementById(id);
+const el = (tag, txt, cls) => {
+  const e = document.createElement(tag);
+  if (txt !== undefined) e.textContent = txt;
+  if (cls) e.className = cls;
+  return e;
+};
+const paths = {
+  help: 'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M9 9a3 3 0 1 1 5 2.3Q12 12.4 12 14m0 3v.2',
+  scan: 'M3 8V3h5m8 0h5v5M3 16v5h5m8 0h5v-5M5 15l5-5 4 4 5-6',
+  movie: 'M2 5h20v15H2zM3 10h18M7 5l-3 5M14 5l-3 5M21 5l-3 5',
+  box: 'M3 7l9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5m-9 5v10M8 4l9 5',
+  layers: 'M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5',
+  save: 'M3 3h14l4 4v14H3zM7 3v6h9V3M7 21v-8h10v8',
+  story: 'M3 4h18v16H3zM7 8h6v4H7zM16 8h1M16 12h1M7 16h10',
+  brush: 'M4 5h16v6H4zM20 8h2v6H12v3M10 17h4v5h-4z',
+  pen: 'M4 16l13-13 4 4-13 13-5 1zM14 6l4 4',
+  chevron: 'M5 9l7 7 7-7',
+  upload: 'M12 16V3m-6 6 6-6 6 6M3 15v5h18v-5',
+  download: 'M12 3v12m-6-6 6 6 6-6M3 15v5h18v-5',
+  inspect: 'M16 16l5 5M18 10a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0M7 10l2.5 2.5L14 8',
+  wide: 'M2 5h20v14H2z',
+  tall: 'M5 2h14v20H5z',
+  file: 'M5 2h9l5 5v15H5zM14 2v6h5M9 12h6M9 16h6',
+  copy: 'M8 8h13v13H8zM4 16H3V3h13v1',
+  check: 'M4 12l5 5L20 6',
+  captions: 'M2 4h20v16H2zM6 11h5m3 0h4M6 15h3m3 0h6',
+  image: 'M3 3h18v18H3zM3 17l5-5 3 3 4-5 6 7M9 7a1 1 0 1 1-2 0 1 1 0 1 1 2 0',
+  close: 'M5 5l14 14M5 19 19 5',
+  play: 'M6 3v18l14-9z',
+  pause: 'M6 4h4v16H6zm8 0h4v16h-4z',
+  sun: 'M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1 1m14 14 1 1M4 20l1-1M19 5l1-1',
+  moon: 'M21 14a9 9 0 0 1-11-11A9.5 9.5 0 1 0 21 14z',
+};
+function icon(name) {
+  const holder = el('i');
+  const ns = 'http://www.w3.org/2000/svg',
+    svg = document.createElementNS(ns, 'svg'),
+    path = document.createElementNS(ns, 'path');
+  const filled = ['play', 'pause'].includes(name);
+  for (const [k, v] of Object.entries({
+    viewBox: '0 0 24 24',
+    width: 18,
+    height: 18,
+    fill: filled ? 'currentColor' : 'none',
+    stroke: 'currentColor',
+    'stroke-width': filled ? 1 : 1.8,
+    'stroke-linecap': 'round',
+    'stroke-linejoin': 'round',
+    'aria-hidden': 'true',
+  }))
+    svg.setAttribute(k, v);
+  path.setAttribute('d', paths[name]);
+  svg.append(path);
+  holder.append(svg);
+  return holder;
+}
+document.querySelectorAll('[data-icon]').forEach((i) => i.replaceWith(icon(i.dataset.icon)));
+const labels = Array.from(document.querySelectorAll('[data-en]'), (i) => [i, i.textContent.trim()]);
+const query = new URLSearchParams(location.search);
+const state = {
+  lang: query.get('lang') === 'zh' ? 'zh' : 'en',
+  event: 0,
+  count: 10,
+  through: 0,
+  requested: 10,
+  story: 0,
+  portrait: query.get('view') === 'portrait',
+  theme: query.get('theme') === 'day' ? 'day' : 'night',
+  mode: 'voice',
+  time: 15,
+};
+const tr = (zh, en) => (state.lang === 'zh' ? zh : en);
+const race = () => library[state.event];
+const edits = new Map();
+let look = { ...defaultLook };
+if (Object.hasOwn(looks, query.get('palette'))) look.palette = query.get('palette');
+let logoImage = null;
+let view,
+  raf = 0,
+  toastId;
+const canvas = $('chart'),
+  ctx = canvas.getContext('2d', { alpha: false });
+function toast(message) {
+  $('toast').hidden = false;
+  $('toast').textContent = message;
+  clearTimeout(toastId);
+  toastId = setTimeout(() => ($('toast').hidden = true), 4400);
+}
+function save(name, content, type = 'text/plain;charset=utf-8') {
+  const url = URL.createObjectURL(content instanceof Blob ? content : new Blob([content], { type }));
+  const a = el('a');
+  a.download = name;
+  a.href = url;
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+function filename(v = view) {
+  const { race: r, analysis: a, copy, lang, portrait } = v;
+  return [
+    r.mode === 'demo' ? 'gapframe-demo' : 'gapframe',
+    r.key,
+    r.a,
+    r.b,
+    'L' + a.start.lap + '-' + a.end.lap,
+    copy.kind,
+    lang,
+    portrait ? '9x16' : '16x9',
+  ].join('-');
+}
+function pressed(id, yes) {
+  $(id).setAttribute('aria-pressed', String(yes));
+}
+function statusText(r) {
+  if (r.mode === 'demo') return tr('虚构赛事  /  模拟数据', 'Fictional event  /  Sample');
+  if (r.mode === 'estimate') return tr('赛果反推  /  需核验', 'Estimate  /  Unverified');
+  return tr('本地导入  /  需核验', 'Imported  /  Unverified');
+}
+function referenceInfo(r) {
+  return r.url ? [[tr('原始出处', 'Original source'), r.url]] : [];
+}
+function notes(r) {
+  const common = tr(
+    '圈末顺序不能说明超车地点或原因。发布前请核对进站、处罚和比赛画面。',
+    'The order at the line cannot establish where or why a pass occurred. Check stops, penalties and footage before publication.'
+  );
+  const flags = [
+    r.mode === 'demo'
+      ? tr(
+          '车手、赛事和数值均为虚构，供演示使用。',
+          'Fictional drivers, event and data for demonstration.'
+        )
+      : r.mode === 'estimate'
+        ? tr(
+            '按赛果差距反推，须核对终点时间与原始过线记录。',
+            'Estimated from results. Verify the finish margin against timing records.'
+          )
+        : tr('请核实数据来源与使用权限。', 'Check the source and permissions.'),
+    r.warnings?.includes('short')
+      ? tr('可用的末段窗口不足 10 圈。', 'A shorter closing window was used.')
+      : '',
+    r.warnings?.includes('deleted')
+      ? tr('有删除圈速的记录，需复查。', 'A lap deletion needs review.')
+      : '',
+    common,
+  ];
+  return flags.filter(Boolean).join(tr('', ' '));
+}
+function method(r) {
+  const sign = tr(
+    '差值 = ' +
+      r.b +
+      ' 过线用时 − ' +
+      r.a +
+      ' 过线用时。正值表示 ' +
+      r.a +
+      ' 领先，负值表示 ' +
+      r.b +
+      ' 领先。连线只表示趋势。',
+    'Gap = ' +
+      r.b +
+      ' elapsed time minus ' +
+      r.a +
+      ' elapsed time. Positive favors ' +
+      r.a +
+      ', negative favors ' +
+      r.b +
+      '. Lines show the trend between crossings. '
+  );
+  return (
+    sign +
+    (r.fromFeed
+      ? tr(
+          '以两车赛果差距为终点，逐圈减去两车单圈用时之差。赛后处罚可能使估算失准。',
+          'Starting at the classified finish gap, subtract each difference in lap times in reverse. Time penalties can distort this estimate.'
+        )
+      : tr(
+          '只比较连续圈末，不补齐缺失记录。',
+          'Only consecutive crossings are compared. Missing values are rejected.'
+        ))
+  );
+}
+function copyKey(r, a, s) {
+  return [r.key, state.lang, a.count, a.end.lap, s.kind].join('/');
+}
+function makeCopy(r, a, s) {
+  const copy = writeStory(r, a, s, state.lang);
+  if (r.mode === 'estimate') {
+    const prefix = tr('据赛果反推，', 'Estimated from results. ');
+    copy.cues[0] = prefix + copy.cues[0];
+    copy.news = prefix + copy.news;
+  }
+  return { ...copy, ...edits.get(copyKey(r, a, s)) };
+}
+function reviewCopy(id, copy) {
+  const missing = factCheck(copy, view.analysis, view.story);
+  const box = $(id);
+  box.hidden = !missing.length;
+  box.textContent = missing.length
+    ? tr(
+        '以下秒数未出现在图中，请核对原文和单位。',
+        'Check these times against the source. They do not appear in this chart.'
+      ) +
+      ' ' +
+      missing.map((n) => n + 's').join(' · ')
+    : '';
+  return box.textContent;
+}
+function draw() {
+  frame(ctx, view, state.time);
+  $('counter').textContent = '00:' + String(Math.floor(state.time)).padStart(2, '0');
+  $('scrub').value = state.time;
+  document
+    .querySelectorAll('.cue')
+    .forEach((n, i) =>
+      n.classList.toggle('current', state.time < 15 && Math.floor(state.time / 5) === i)
+    );
+}
+function stop() {
+  if (raf) cancelAnimationFrame(raf);
+  raf = 0;
+  $('play').replaceChildren(icon('play'));
+  $('play').title = tr('播放 15 秒预览', 'Play 15-second preview');
+}
+function play(t) {
+  stop();
+  state.time = t;
+  $('tooltip').hidden = true;
+  const start = performance.now() - 1000 * t;
+  $('play').replaceChildren(icon('pause'));
+  $('play').title = tr('暂停', 'Pause');
+  const tick = (now) => {
+    state.time = Math.min(15, Math.max(0, (now - start) / 1000));
+    draw();
+    if (state.time < 15) raf = requestAnimationFrame(tick);
+    else stop();
+  };
+  raf = requestAnimationFrame(tick);
+}
+function renderLines() {
+  const { copy } = view;
+  const voice = state.mode === 'voice';
+  pressed('voice', voice);
+  pressed('article', !voice);
+  $('lines').replaceChildren();
+  if (voice)
+    copy.cues.forEach((text, i) => {
+      const b = el('button', undefined, 'cue');
+      b.title = tr('从这一句开始预览', 'Play from this cue');
+      b.append(el('time', '00:' + String(i * 5).padStart(2, '0')), el('span', text));
+      b.onclick = () => play(i * 5);
+      $('lines').append(b);
+    });
+  else $('lines').append(el('p', copy.news));
+}
+function renderCheck() {
+  const { race: r, analysis: a, story: s, copy } = view;
+  $('inputs').textContent = copy.deck;
+  $('formula').textContent = copy.formula;
+  const basis = tr(
+    '正值代表 ' + r.a + ' 领先，负值代表 ' + r.b + ' 领先。',
+    'Positive means ' + r.a + ' leads. Negative means ' + r.b + ' leads. '
+  );
+  $('explain').textContent =
+    basis +
+    (s.kind === 'near'
+      ? tr(
+          '比较 ' + a.points.length + ' 个圈末差距的绝对值。',
+          'Comparing ' + a.points.length + ' absolute gaps.'
+        )
+      : tr('净变化 = 区间终点差值 − 起点差值。', 'Net movement = closing gap minus opening gap.'));
+  $('note').textContent = notes(r);
+  $('method').textContent = method(r);
+  $('links').replaceChildren();
+  for (const [label, url] of referenceInfo(r)) {
+    const link = el('a', label + ' ↗');
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.href = url;
+    $('links').append(link);
+  }
+  $('links').append(el('span', r.source, 'small muted'));
+  $('column').textContent = r.b + ' − ' + r.a + ' (s)';
+  $('records').replaceChildren();
+  a.points.forEach((q, i) => {
+    const trRow = el('tr');
+    if (q === s.from || q === s.to) trRow.className = 'selected';
+    const lead = q.gap > 0 ? r.a : q.gap < 0 ? r.b : '=';
+    const change = i ? signed(q.gap - a.points[i - 1].gap) + ' s' : '—';
+    for (const txt of ['L' + q.lap, signed(q.gap), lead, change]) trRow.append(el('td', txt));
+    $('records').append(trRow);
+  });
+}
+function render() {
+  stop();
+  state.time = 15;
+  $('tooltip').hidden = true;
+  const r = race();
+  const { lang, count, portrait, theme } = state;
+  document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+  labels.forEach(([e, zh]) => {
+    e.textContent = tr(zh, e.dataset.en);
+  });
+  document.title = 'Gapframe — ' + r[lang];
+  $('date').textContent = r.date || (r.fromFeed ? tr('赛事扫描', 'RACE SCAN') : 'CSV');
+  $('mode').textContent = statusText(r);
+  $('event').textContent = r[lang];
+  $('races').replaceChildren(
+    ...library.map(
+      (item, i) =>
+        new Option(
+          [item.date, item[lang], item.a + ' / ' + item.b].filter(Boolean).join('   ·   '),
+          String(i)
+        )
+    )
+  );
+  $('races').value = String(state.event);
+  $('pair').replaceChildren(
+    el('span', r.a, 'driver'),
+    el('span', 'VS', 'vs'),
+    el('span', r.b, 'driver b')
+  );
+  $('intervals').replaceChildren();
+  const n = state.through - 1;
+  const sizes = [...new Set([3, 5, 10, Math.min(n, 10)].filter((i) => i <= n))].sort((a, b) => a - b);
+  for (const c of sizes) {
+    const b = el('button', c + tr(' 圈', ' laps'));
+    b.setAttribute('aria-pressed', String(c === count));
+    b.onclick = () => {
+      state.requested = c;
+      state.count = c;
+      state.story = 0;
+      render();
+      $('intervals').children[sizes.indexOf(c)].focus({ preventScroll: true });
+    };
+    $('intervals').append(b);
+  }
+  const a = analyze(r.rows.slice(0, state.through), count);
+  $('lapInfo').textContent = 'L' + a.start.lap + ' – L' + a.end.lap;
+  $('endLap').title = tr('更改结束圈', 'Change end lap');
+  $('endLap').replaceChildren(
+    ...r.rows
+      .slice(2)
+      .map((q, i) => new Option(tr('至第 ' + q.lap + ' 圈', 'Through lap ' + q.lap), String(i + 3)))
+      .reverse()
+  );
+  $('endLap').value = String(state.through);
+  $('stories').replaceChildren();
+  const allCopy = a.stories.map((s, i) => {
+    const copy = makeCopy(r, a, s);
+    const b = el('button', undefined, 'story');
+    b.setAttribute('aria-pressed', String(i === state.story));
+    const mark = icon('check');
+    mark.classList.add('pick');
+    b.append(el('b', copy.title), el('small', copy.deck), mark);
+    b.onclick = () => {
+      state.story = i;
+      render();
+      $('stories').children[i].focus({ preventScroll: true });
+    };
+    $('stories').append(b);
+    return copy;
+  });
+  view = {
+    race: r,
+    analysis: a,
+    story: a.stories[state.story],
+    copy: allCopy[state.story],
+    lang,
+    portrait,
+    theme,
+    look,
+    logo: logoImage,
+  };
+  renderStyle();
+  reviewCopy('draftStatus', view.copy);
+  renderLines();
+  renderCheck();
+  const [w, h] = sizeFor(portrait);
+  $('preview').classList.toggle('portrait', portrait);
+  canvas.width = w;
+  canvas.height = h;
+  canvas.setAttribute('aria-label', view.copy.news);
+  pressed('wide', !portrait);
+  pressed('tall', portrait);
+  $('theme').replaceChildren(icon(theme === 'night' ? 'sun' : 'moon'));
+  $('theme').title = tr('切换配色', 'Switch theme');
+  $('format').textContent = w + ' × ' + h + tr(' · 15 秒无声', ' · 15s silent');
+  draw();
+}
+function select(index, angle = 0) {
+  state.event = index;
+  state.requested = 10;
+  state.through = race().rows.length;
+  state.count = Math.min(10, state.through - 1);
+  state.story = angle;
+  render();
+}
+
+function inspectPoint(e) {
+  const tip = $('tooltip');
+  tip.hidden = true;
+  if (raf) return;
+  const box = canvas.getBoundingClientRect(),
+    container = $('preview').getBoundingClientRect();
+  const x = ((e.clientX - box.left) * canvas.width) / box.width,
+    y = ((e.clientY - box.top) * canvas.height) / box.height;
+  const { L, R, T, B } = plotBounds(view.portrait);
+  if (x < L - 30 || x > R + 30 || y < T - 30 || y > B + 80) return;
+  const { analysis, copy, race: r } = view;
+  const i = Math.max(0, Math.min(analysis.count, Math.round(((x - L) / (R - L)) * analysis.count)));
+  const q = analysis.points[i];
+  let txt = 'L' + q.lap + '  ·  ' + copy.status(q);
+  if (i > 0) {
+    const diff = q.gap - analysis.points[i - 1].gap;
+    const car = diff > 0 ? r.a : r.b;
+    txt +=
+      '\n' +
+      (diff === 0
+        ? tr('本圈用时相同', 'Equal lap times')
+        : tr(
+            '本圈 ' + car + ' 快 ' + sec(diff) + ' 秒',
+            car + ' was ' + sec(diff) + 's faster on this lap'
+          ));
+  }
+  tip.textContent = txt;
+  tip.hidden = false;
+  tip.style.left =
+    Math.max(
+      8,
+      Math.min(container.width - tip.offsetWidth - 8, e.clientX - container.left - tip.offsetWidth / 2)
+    ) + 'px';
+  tip.style.top = Math.max(8, e.clientY - container.top - tip.offsetHeight - 18) + 'px';
+}
+canvas.onpointermove = inspectPoint;
+canvas.onclick = inspectPoint;
+canvas.onpointerleave = () => ($('tooltip').hidden = true);
+$('endLap').onchange = () => {
+  state.through = Number($('endLap').value);
+  state.count = Math.min(state.requested, state.through - 1);
+  state.story = 0;
+  render();
+};
+$('races').onchange = (e) => select(Number(e.target.value));
+$('theme').onclick = () => {
+  state.theme = state.theme === 'night' ? 'day' : 'night';
+  render();
+};
+$('lang').onclick = () => {
+  state.lang = state.lang === 'zh' ? 'en' : 'zh';
+  render();
+};
+$('wide').onclick = () => {
+  state.portrait = false;
+  render();
+};
+$('tall').onclick = () => {
+  state.portrait = true;
+  render();
+};
+$('voice').onclick = () => {
+  state.mode = 'voice';
+  renderLines();
+};
+$('article').onclick = () => {
+  state.mode = 'article';
+  renderLines();
+};
+$('play').onclick = () => (raf ? stop() : play(state.time >= 15 ? 0 : state.time));
+$('scrub').oninput = (e) => {
+  stop();
+  state.time = Number(e.target.value);
+  draw();
+};
+$('copy').onclick = async () => {
+  const text = state.mode === 'voice' ? view.copy.cues.join('\n') : view.copy.news;
+  try {
+    await navigator.clipboard.writeText(text);
+    toast(tr('已复制', 'Copied'));
+  } catch {
+    const box = el('textarea');
+    box.value = text;
+    document.body.append(box);
+    box.select();
+    const okay = document.execCommand('copy');
+    box.remove();
+    if (!okay) save(filename() + '.txt', text);
+    toast(okay ? tr('已复制', 'Copied') : tr('已改为下载文稿', 'Saved a text file instead'));
+  }
+};
+// Save only the active story. Every media export uses this same immutable cut.
+const escapeMd = (s) => s.replace(/[\\\x60*_<>[\]()#!|~$]/g, '\\$&');
+function notesFile(v) {
+  const { race: r, analysis: a, copy, story } = v;
+  const flags = factCheck(copy, a, story);
+  const lines = [
+    '# ' + escapeMd(r[v.lang]) + ' · ' + escapeMd(copy.title),
+    '',
+    [statusText(r), r.date, 'L' + a.start.lap + '–' + a.end.lap].filter(Boolean).join(' · '),
+    '',
+    '## ' + tr('新闻导语', 'News lead'),
+    '',
+    escapeMd(copy.news),
+    '',
+    '## ' + tr('15 秒口播', 'Voiceover · 15s'),
+    '',
+    ...copy.cues.map((l, i) => '- ' + i * 5 + '–' + (i + 1) * 5 + 's  ' + escapeMd(l)),
+    '',
+    '## ' + tr('计算与限制', 'Calculation and limits'),
+    '',
+    copy.deck,
+    '',
+    copy.formula,
+    '',
+    method(r),
+    '',
+    notes(r),
+    '',
+    ...(flags.length
+      ? [tr('待核对的秒数', 'Unmatched times') + ' · ' + flags.map((n) => n + 's').join(', '), '']
+      : []),
+    '## ' + tr('所选过线差', 'Selected crossings'),
+    '',
+    '| ' +
+      tr('圈末', 'Lap end') +
+      ' | ' +
+      r.b +
+      ' − ' +
+      r.a +
+      ' (s) | ' +
+      tr('两车中领先者', 'Ahead in pair') +
+      ' |',
+    '| --: | --: | :-- |',
+    ...a.points.map(
+      (p) =>
+        '| L' + p.lap + ' | ' + signed(p.gap) + ' | ' + (p.gap > 0 ? r.a : p.gap < 0 ? r.b : '=') + ' |'
+    ),
+    '',
+    '## ' + tr('来源', 'Source'),
+    '',
+    escapeMd(r.source),
+    ...referenceInfo(r).map(([label, url]) => '- [' + label + '](' + url + ')'),
+    '',
+    v.look.channel === defaultLook.channel ? 'Gapframe' : escapeMd(v.look.channel) + ' · Gapframe',
+  ];
+  return lines.join('\n') + '\n';
+}
+$('brief').onclick = () => save(filename() + '.md', notesFile(view), 'text/markdown;charset=utf-8');
+$('srt').onclick = () =>
+  save(filename() + '.srt', subtitle(view.copy.cues), 'application/x-subrip;charset=utf-8');
+$('saveDraft').onclick = () => {
+  try {
+    save(filename() + '.gapframe.json', saveDraft(view), 'application/json');
+    toast(
+      tr(
+        '已保存当前选题、文稿和配色。重新打开时需再次选择标识图片。',
+        'Current story, copy and colors saved. Reopen the project and reselect the logo.'
+      )
+    );
+  } catch (e) {
+    toast(e.message);
+  }
+};
+function closeAll() {
+  for (const dlg of document.querySelectorAll('dialog[open]')) dlg.close();
+}
+function modal(id) {
+  stop();
+  closeAll();
+  $(id).showModal();
+}
+document
+  .querySelectorAll('[data-close]')
+  .forEach((b) => (b.onclick = () => $(b.dataset.close).close()));
+$('help').onclick = () => modal('guide');
+function downloadCanvas(target) {
+  return new Promise((resolve, reject) =>
+    target.toBlob(
+      (blob) => (blob ? resolve(blob) : reject(Error(tr('图片导出失败', 'Image export failed')))),
+      'image/png'
+    )
+  );
+}
+function paint(v, layer = false, target = el('canvas')) {
+  [target.width, target.height] = sizeFor(v.portrait);
+  const g = target.getContext('2d', { alpha: layer });
+  if (layer) lowerThird(g, v);
+  else frame(g, v);
+  return target;
+}
+async function imageExport(layer) {
+  const v = view;
+  try {
+    const output = await downloadCanvas(paint(v, layer));
+    save(filename(v) + (layer ? '-overlay.png' : '.png'), output);
+    if (layer) $('layerPreview').close();
+  } catch (e) {
+    closeAll();
+    toast(e.message);
+  }
+}
+$('png').onclick = () => imageExport(false);
+$('overlay').onclick = $('styleOverlay').onclick = () => {
+  paint(view, true, $('overlayCanvas'));
+  $('layerSpec').textContent = sizeFor(view.portrait).join(' × ') + ' · PNG';
+  modal('layerPreview');
+};
+$('getLayer').onclick = () => imageExport(true);
+$('pack').onclick = () => {
+  $('kitTitle').textContent = view.copy.title + '   ·   ' + sizeFor(view.portrait).join(' × ');
+  const supported = Boolean(window.VideoEncoder && window.VideoFrame);
+  $('withVideo').disabled = !supported;
+  if (!supported) $('withVideo').checked = false;
+  reviewCopy('kitWarn', view.copy);
+  if (!supported) {
+    $('kitWarn').hidden = false;
+    $('kitWarn').textContent +=
+      ' ' +
+      tr(
+        '此浏览器无法生成视频，其余素材可正常导出。',
+        'Video unavailable in this browser. You can still export all other assets.'
+      );
+  }
+  modal('kit');
+};
+let cancelled = false;
+function abortExport() {
+  cancelled = true;
+}
+$('encoding').oncancel = (e) => {
+  e.preventDefault();
+  abortExport();
+};
+$('cancel').onclick = abortExport;
+async function exportCut(kit) {
+  const v = view,
+    video = !kit || $('withVideo').checked;
+  cancelled = false;
+  $('progress').value = 0;
+  $('progressTitle').textContent = video
+    ? tr('正在本机生成视频', 'Encoding video locally')
+    : tr('正在打包素材', 'Preparing media kit');
+  $('progressInfo').textContent = video
+    ? tr('15 秒 · H.264 · 无音轨', '15 seconds · H.264 · No audio')
+    : 'PNG · SRT · MD';
+  modal('encoding');
+  const progress = (f) => {
+    if (cancelled) throw Error(tr('已取消导出', 'Export cancelled'));
+    $('progress').value = f;
+  };
+  try {
+    const clip = video
+      ? await encodeClip(...sizeFor(v.portrait), (g, t) => frame(g, v, t), progress)
+      : null;
+    progress(video ? 0.98 : 0.12);
+    if (kit) {
+      const files = {
+        'chart.png': await downloadCanvas(paint(v)),
+        'overlay.png': await downloadCanvas(paint(v, true)),
+        'captions.srt': subtitle(v.copy.cues),
+        'notes.md': notesFile(v),
+      };
+      if (clip) files['clip.mp4'] = clip;
+      const bundle = await zipFiles(files);
+      progress(1);
+      save(filename(v) + '.zip', bundle);
+    } else {
+      progress(1);
+      save(filename(v) + '.mp4', clip);
+    }
+    toast(kit ? tr('素材包已生成', 'Media kit ready') : tr('MP4 已生成', 'MP4 ready'));
+  } catch (e) {
+    toast(e.message);
+  } finally {
+    $('encoding').close();
+  }
+}
+$('mp4').onclick = () => exportCut(false);
+$('getPack').onclick = () => exportCut(true);
+
+// Per-angle copy is independent across languages, lap windows and events.
+function editValues() {
+  return {
+    title: $('headline').value,
+    news: $('lead').value,
+    cues: [0, 1, 2].map((i) => $('line' + i).value),
+  };
+}
+$('edit').onclick = () => {
+  $('editBasis').textContent = view.copy.deck;
+  $('headline').value = view.copy.title;
+  $('lead').value = view.copy.news;
+  view.copy.cues.forEach((cue, i) => ($('line' + i).value = cue));
+  reviewCopy('editWarning', view.copy);
+  modal('editText');
+};
+$('editForm').oninput = () => reviewCopy('editWarning', editValues());
+$('editForm').onsubmit = (e) => {
+  e.preventDefault();
+  try {
+    edits.set(copyKey(view.race, view.analysis, view.story), validateCopy(editValues()));
+    $('editText').close();
+    render();
+  } catch (error) {
+    $('editWarning').hidden = false;
+    $('editWarning').textContent = error.message;
+  }
+};
+$('resetCopy').onclick = () => {
+  edits.delete(copyKey(view.race, view.analysis, view.story));
+  $('editText').close();
+  render();
+};
+
+// Local brand assets are rasterized in memory and never embedded in project JSON.
+function setPanel(style) {
+  $('stylePanel').hidden = !style;
+  $('storyPanel').hidden = style;
+  pressed('storyTab', !style);
+  pressed('designTab', style);
+}
+$('storyTab').onclick = () => setPanel(false);
+$('designTab').onclick = () => setPanel(true);
+function renderStyle() {
+  const names = {
+    signal: tr('信号', 'Signal'),
+    sunset: tr('落日', 'Sunset'),
+    orchid: tr('兰花', 'Orchid'),
+    arctic: tr('极光', 'Aurora'),
+  };
+  const colors = looks[look.palette][state.theme];
+  $('pair').style.setProperty('--a', colors[0]);
+  $('pair').style.setProperty('--b', colors[1]);
+  if (document.activeElement !== $('channel')) $('channel').value = look.channel;
+  $('logoStatus').textContent = logoImage ? tr('已载入', 'Loaded') : 'PNG / JPG / WebP';
+  $('dropLogo').hidden = !logoImage;
+  $('burn').checked = look.captions;
+  $('palettes').replaceChildren(
+    ...Object.entries(looks).map(([key, colors]) => {
+      const b = el('button');
+      b.dataset.palette = key;
+      b.setAttribute('aria-pressed', String(key === look.palette));
+      const swatch = el('i', undefined, 'swatch');
+      for (const color of colors[state.theme]) {
+        const chip = el('span');
+        chip.style.background = color;
+        swatch.append(chip);
+      }
+      b.append(swatch, el('span', names[key]));
+      b.onclick = () => {
+        look = { ...look, palette: key };
+        render();
+        $('palettes').querySelector('[aria-pressed=true]').focus({ preventScroll: true });
+      };
+      return b;
+    })
+  );
+}
+$('channel').oninput = () => {
+  stop();
+  look = { ...look, channel: cleanLine($('channel').value, 22) || defaultLook.channel };
+  view.look = look;
+  draw();
+};
+$('channel').onblur = () => ($('channel').value = look.channel);
+let logoVersion = 0;
+function clearLogo() {
+  ++logoVersion;
+  logoImage?.close();
+  logoImage = null;
+  $('logo').value = '';
+}
+$('resetLook').onclick = () => {
+  clearLogo();
+  look = { ...defaultLook };
+  render();
+};
+$('dropLogo').onclick = () => {
+  clearLogo();
+  render();
+};
+$('logo').onchange = async () => {
+  const file = $('logo').files[0];
+  if (!file) return;
+  const version = ++logoVersion;
+  try {
+    if (!/^image\/(?:png|jpeg|webp)$/.test(file.type) || file.size > 2 * 1024 * 1024) throw Error();
+    const bitmap = await createImageBitmap(file);
+    if (version !== logoVersion) {
+      bitmap.close();
+      return;
+    }
+    if (!bitmap.width || !bitmap.height || bitmap.width > 4096 || bitmap.height > 4096) {
+      bitmap.close();
+      throw Error();
+    }
+    logoImage?.close();
+    logoImage = bitmap;
+    render();
+  } catch {
+    toast(
+      tr(
+        '请选择 2 MB 以内、长宽不超过 4096 的 PNG、JPG 或 WebP。',
+        'Choose PNG, JPG or WebP up to 2 MB and 4096 pixels per side.'
+      )
+    );
+  } finally {
+    $('logo').value = '';
+  }
+};
+$('burn').onchange = () => {
+  look = { ...look, captions: $('burn').checked };
+  render();
+  if (look.captions) {
+    state.time = 7;
+    draw();
+  }
+};
+
+// Scan a normalized race file in memory. Retain only the shortlisted pairs.
+let latestScan = null;
+function showPitches(entries, synthetic = false) {
+  const first = entries[0].race;
+  const venue = first[state.lang];
+  $('finderDesc').textContent =
+    venue +
+    ' · ' +
+    (synthetic ? tr('模拟比赛', 'Fictional race') : tr('按赛果反推', 'Estimated gaps')) +
+    ' · ' +
+    tr(
+      '比较同圈完赛且名次相邻的车手，优先看领跑组、顺序反转与最小差距。',
+      'Adjacent finishers on the same lap, ranked for the lead battle, changes of order and close gaps.'
+    );
+  $('pitches').replaceChildren(
+    ...entries.map(({ race: r, position, analysis: a, story: i }) => {
+      const s = a.stories[i],
+        copy = makeCopy(r, a, s);
+      const b = el('button', undefined, 'pitch');
+      const row = el('div', undefined, 'pitchRow');
+      row.append(
+        el('span', 'P' + position + ' / P' + (position + 1) + '   ·   ' + r.a + ' – ' + r.b),
+        el('span', copy.tag)
+      );
+      b.append(row, el('strong', copy.title), el('small', copy.deck), icon('chevron'));
+      b.onclick = () => {
+        let idx = library.findIndex((t) => t.key === r.key);
+        if (idx < 0) idx = library.push(r) - 1;
+        $('finder').close();
+        setPanel(false);
+        select(idx, i);
+      };
+      return b;
+    })
+  );
+  $('exampleRace').hidden = !synthetic;
+  $('newSample').hidden = synthetic;
+  modal('finder');
+}
+function showExample() {
+  showPitches(studioRace(exampleEvent, 0, true), true);
+}
+$('openFinder').onclick = () => (latestScan ? showPitches(latestScan) : showExample());
+$('tryRace').onclick = $('newSample').onclick = showExample;
+const downloadRace = () =>
+  save('gapframe-race.json', JSON.stringify(exampleEvent, null, 2) + '\n', 'application/json');
+$('exampleRace').onclick = downloadRace;
+$('importRace').onclick = () => openImport('race');
+
+let kind = 'csv',
+  scanNumber = 0;
+function fileType(value) {
+  kind = value;
+  const csv = kind === 'csv',
+    event = kind === 'race';
+  $('csvMeta').hidden = !csv;
+  $('csvMeta')
+    .querySelectorAll('input')
+    .forEach((node) => (node.disabled = !csv));
+  $('otherHelp').hidden = csv;
+  $('otherHelp').textContent = event
+    ? tr(
+        '请选择包含赛果、单圈用时、进站和赛会消息的 JSON。只导入已获授权的数据，估算结果需自行核对。',
+        'Use a permitted JSON with results, lap times, pit stops and race control. Check all estimated gaps against your timing source.'
+      )
+    : tr(
+        '重新打开已保存的 Gapframe 项目。载入后，请在画面设计中重新选择标识图片。',
+        'Reopen a saved Gapframe project. Choose your logo again in Design after loading.'
+      );
+  $('fileLabel').textContent = csv
+    ? 'CSV · lap,gap_s'
+    : event
+      ? 'JSON · results, laps, pit, control'
+      : '*.gapframe.json';
+  $('csv').accept = csv ? '.csv,text/csv' : '.json,application/json';
+  $('csv').value = '';
+  $('error').textContent = '';
+  $('limit').textContent = csv ? '3–201 ' + tr('行', 'rows') + ' · 64 KB' : event ? '8 MB' : '128 KB';
+  $('sample').hidden = kind === 'cut';
+  $('load').textContent = event ? tr('扫描赛事', 'Scan race') : tr('打开', 'Open');
+  pressed('kindCSV', csv);
+  pressed('kindRace', event);
+  pressed('kindCut', kind === 'cut');
+}
+function openImport(value = 'csv') {
+  $('importForm').reset();
+  $('inputName').value = tr('自选赛事', 'My event');
+  $('source').value = tr('自有计时表', 'Local timing');
+  fileType(value);
+  modal('import');
+}
+$('openImport').onclick = () => openImport();
+$('kindCSV').onclick = () => fileType('csv');
+$('kindRace').onclick = () => fileType('race');
+$('kindCut').onclick = () => fileType('cut');
+$('close').onclick = () => $('import').close();
+$('sample').onclick = () =>
+  kind === 'csv' ? save('gapframe-sample.csv', exampleCSV, 'text/csv') : downloadRace();
+function openProject(data) {
+  const saved = readDraft(data, 'cut' + library.length);
+  const { race: r, story, count, lang, portrait, theme, copy } = saved;
+  const a = analyze(r.rows, count);
+  const index = library.push(r) - 1;
+  clearLogo();
+  look = saved.look;
+  Object.assign(state, {
+    event: index,
+    story,
+    count,
+    lang,
+    portrait,
+    theme,
+    requested: count,
+    through: r.rows.length,
+    mode: 'voice',
+  });
+  edits.set(copyKey(r, a, a.stories[story]), copy);
+  $('import').close();
+  setPanel(false);
+  render();
+  toast(tr('项目已打开。如有标识，请重新选择。', 'Project opened. Reselect your logo if needed.'));
+}
+$('importForm').onsubmit = async (e) => {
+  e.preventDefault();
+  const file = $('csv').files[0],
+    type = kind;
+  if (!file) return;
+  $('load').disabled = true;
+  try {
+    if (file.size > { csv: 65536, race: 8 * 1024 * 1024, cut: 131072 }[type])
+      throw Error(tr('文件过大，请检查大小。', 'File exceeds the size limit.'));
+    const text = await file.text();
+    if (!$('import').open || file !== $('csv').files[0] || kind !== type) return;
+    if (type !== 'csv') {
+      let data;
+      try {
+        data = JSON.parse(text.replace(/^\uFEFF/, ''));
+      } catch {
+        throw Error(tr('无法解析 JSON，请对照示例。', 'Invalid JSON. Check the example.'));
+      }
+      if (type === 'cut') {
+        openProject(data);
+        return;
+      }
+      const candidates = studioRace(data, ++scanNumber);
+      if (!candidates.length)
+        throw Error(
+          tr(
+            '没有找到可核对的组合。请检查同圈完赛、进站、处罚与完赛消息，或导入已核对的圈末 CSV。',
+            'No eligible pair. Check lap counts, stops, penalties and finish messages, or import verified crossings as CSV.'
+          )
+        );
+      latestScan = candidates;
+      showPitches(candidates);
+      return;
+    }
+    const a = $('inputA').value.toUpperCase(),
+      b = $('inputB').value.toUpperCase();
+    const name = cleanLine($('inputName').value, 32),
+      source = cleanLine($('source').value, 38);
+    if (a === b) throw Error(tr('两位车手代号必须不同。', 'Choose different car codes.'));
+    if (!name || !source) throw Error(tr('请填写赛事名与来源。', 'Enter the event and source.'));
+    const url = referenceURL($('sourceURL').value);
+    const rows = parseCSV(text);
+    const index =
+      library.push({
+        key: 'local' + library.length,
+        zh: name,
+        en: name,
+        mode: 'local',
+        a,
+        b,
+        rows,
+        source,
+        url,
+        date: '',
+      }) - 1;
+    $('import').close();
+    setPanel(false);
+    select(index);
+  } catch (error) {
+    $('error').textContent = error.message;
+  } finally {
+    $('load').disabled = false;
+  }
+};
+const demoId = library.findIndex((t) => t.key === query.get('sample'));
+select(Math.max(demoId, 0));
+
+    </script>
+  </body>
+</html>
