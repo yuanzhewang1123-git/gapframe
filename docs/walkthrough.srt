@@ -1,0 +1,51 @@
+1
+00:00:00,000 --> 00:00:04,400
+Find a story in a four-car race
+
+2
+00:00:04,400 --> 00:00:12,133
+Check the 1.188-second gain against the two crossings
+
+3
+00:00:12,133 --> 00:00:18,467
+Edit the headline, script and news lead
+
+4
+00:00:18,467 --> 00:00:26,400
+Compare the two liveries and change the channel credit
+
+5
+00:00:26,400 --> 00:00:33,067
+Preview the three caption cues at a faster speed
+
+6
+00:00:33,067 --> 00:00:35,533
+Select lap 10 to hear the margin
+
+7
+00:00:35,533 --> 00:00:40,133
+Listen for the gap between the two tones
+
+8
+00:00:40,133 --> 00:00:41,800
+Download the WAV, or take a MOV with sound
+
+9
+00:00:41,800 --> 00:00:47,400
+Add the transparent overlay to the edit
+
+10
+00:00:47,400 --> 00:00:49,267
+Turn on the speaker for a 15-second cut with music
+
+11
+00:00:49,267 --> 00:00:51,400
+Save a finished MP4 to share
+
+12
+00:00:51,400 --> 00:00:54,867
+Keep the MOV, audio tracks, graphics, captions and notes
+
+13
+00:00:54,867 --> 00:01:00,000
+One timing sheet. A finished story and its source note.
