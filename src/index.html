@@ -1,0 +1,531 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob:; media-src blob:; base-uri 'none'; form-action 'none'; connect-src 'none'"
+    />
+    <title>Gapframe • Race graphics and reporting studio</title>
+    <meta
+      name="description"
+      content="Turn lap timing into a headline, a chart, a caption track and a 15-second race video. Work locally in English or Chinese. Try the fictional race."
+    />
+    <meta property="og:title" content="Gapframe • Post-race graphics and reporting" />
+    <meta
+      property="og:description"
+      content="Check a lap-time swing, edit the captions and export a race video. Try the fictional Bay Circuit in your browser."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://yuanzhewang1123-git.github.io/gapframe/" />
+    <meta
+      property="og:image"
+      content="https://yuanzhewang1123-git.github.io/gapframe/docs/studio.png"
+    />
+    <meta property="og:image:alt" content="Gapframe showing a 1.188-second gain in a fictional race." />
+    <meta name="theme-color" content="#f5f6f4" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='9' fill='%23111517'/%3E%3Cpath fill='%23c5fa58' d='M11 9h6l-7 22H4zm9 0h6l-5 15h-6zm9 0h6l-2 8h-7z'/%3E%3C/svg%3E"
+    />
+    <style>
+      /* CSS */
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="wrap nav">
+        <div class="wordmark">
+          <svg width="34" height="28" viewBox="0 0 38 30" aria-hidden="true">
+            <path d="M9 2h8L9 28H1zm11 0h8l-5 17h-8zm11 0h7l-2.5 9h-7z" />
+          </svg>
+          Gapframe
+        </div>
+        <span class="subbrand" data-en="Post-race studio">赛后复盘编辑台</span>
+        <div class="grow"></div>
+        <button id="help" class="toolLink">
+          <i data-icon="help"></i>
+          <span data-en="Guide">使用说明</span>
+        </button>
+        <button id="lang" class="switchLang" data-en="中文">EN</button>
+        <button class="quiet" id="openImport">
+          <i data-icon="upload"></i>
+          <span data-en="Import">导入</span>
+        </button>
+        <button id="openFinder" class="primary">
+          <i data-icon="scan"></i>
+          <span data-en="Find stories">查找选题</span>
+        </button>
+      </div>
+    </header>
+    <main class="wrap">
+      <noscript>Enable JavaScript to run the studio. 请开启 JavaScript。</noscript>
+      <div class="eventRow">
+        <div>
+          <div class="eyebrow">
+            <span id="date"></span>
+            <span id="mode"></span>
+          </div>
+          <div class="eventName">
+            <h1 id="event"></h1>
+            <i data-icon="chevron"></i>
+            <select aria-label="选择比赛 / Choose race" id="races"></select>
+          </div>
+        </div>
+        <div class="pair" id="pair"></div>
+        <div class="grow"></div>
+        <div class="scope">
+          <span class="muted small" data-en="Window">区间</span>
+          <div id="intervals" class="tabs" role="group" aria-label="圈数 / Laps"></div>
+        </div>
+      </div>
+      <div class="studio">
+        <section class="left">
+          <div class="preview" id="preview">
+            <canvas id="chart" role="img"></canvas>
+            <div id="tooltip" hidden></div>
+          </div>
+          <div class="transport">
+            <button id="play" class="iconbtn" aria-label="播放或暂停 / Play or pause"></button>
+            <span class="stamp" id="counter">00:15</span>
+            <input
+              type="range"
+              id="scrub"
+              min="0"
+              max="15"
+              step="0.01"
+              value="15"
+              aria-label="预览进度 / Seek"
+            />
+            <span class="stamp end">00:15</span>
+            <div class="tabs" id="orient">
+              <button id="wide" aria-pressed="true">
+                <i data-icon="wide"></i>
+                16:9
+              </button>
+              <button id="tall" aria-pressed="false">
+                <i data-icon="tall"></i>
+                9:16
+              </button>
+            </div>
+            <button class="iconbtn" id="theme" aria-label="切换配色 / Switch theme"></button>
+          </div>
+          <div class="exports">
+            <div class="outinfo">
+              <span data-en="Export">导出素材</span>
+              <small id="format"></small>
+            </div>
+            <div class="grow"></div>
+            <button id="png" class="quiet">
+              <i data-icon="image"></i>
+              PNG
+            </button>
+            <button id="srt" class="quiet">
+              <i data-icon="captions"></i>
+              SRT
+            </button>
+            <button id="mp4" class="quiet">
+              <i data-icon="movie"></i>
+              MP4
+            </button>
+            <button id="pack" class="primary">
+              <i data-icon="box"></i>
+              <span data-en="Media kit">素材包</span>
+            </button>
+          </div>
+          <div class="special">
+            <button class="bare" id="overlay">
+              <i data-icon="layers"></i>
+              <span data-en="Transparent overlay">透明叠图</span>
+            </button>
+            <button class="bare" id="saveDraft">
+              <i data-icon="save"></i>
+              <span data-en="Save project">保存项目</span>
+            </button>
+          </div>
+        </section>
+        <aside>
+          <div class="railNav">
+            <button id="storyTab" aria-pressed="true">
+              <i data-icon="story"></i>
+              <span data-en="Story">选题与文稿</span>
+            </button>
+            <button id="designTab" aria-pressed="false">
+              <i data-icon="brush"></i>
+              <span data-en="Design">画面设计</span>
+            </button>
+          </div>
+          <section id="storyPanel">
+            <div class="sectionTitle">
+              <h2 data-en="Story angles">选题建议</h2>
+              <label class="lapJump">
+                <span class="small" id="lapInfo"></span>
+                <i data-icon="chevron"></i>
+                <select id="endLap" aria-label="结束圈 / End lap"></select>
+              </label>
+            </div>
+            <div class="stories" id="stories"></div>
+            <div class="editor">
+              <div class="sectionTitle">
+                <div class="textmodes">
+                  <button id="voice" aria-pressed="true" data-en="Voiceover">口播稿</button>
+                  <button id="article" aria-pressed="false" data-en="News lead">新闻导语</button>
+                </div>
+                <div class="sideActions">
+                  <button class="bare" id="edit" aria-label="修改文稿 / Edit text">
+                    <i data-icon="pen"></i>
+                    <span data-en="Edit">编辑</span>
+                  </button>
+                  <button class="bare" id="copy" aria-label="复制文稿 / Copy text">
+                    <i data-icon="copy"></i>
+                    <span data-en="Copy">复制</span>
+                  </button>
+                </div>
+              </div>
+              <div id="lines" aria-live="polite"></div>
+            </div>
+            <div class="warn" id="draftStatus" hidden></div>
+          </section>
+          <section id="stylePanel" hidden>
+            <div class="sectionTitle">
+              <h2 data-en="Channel identity">频道标识</h2>
+              <button class="bare" id="resetLook" data-en="Reset">恢复默认</button>
+            </div>
+            <label class="stack">
+              <span data-en="On-screen credit">画面署名</span>
+              <input id="channel" autocomplete="off" maxlength="22" value="Gapframe" />
+            </label>
+            <div class="logoRow">
+              <label class="uploadLogo" for="logo">
+                <i data-icon="image"></i>
+                <span data-en="Choose a logo">选择标识</span>
+                <input type="file" accept="image/png,image/jpeg,image/webp" id="logo" />
+              </label>
+              <span class="small muted" id="logoStatus">PNG / JPG / WebP</span>
+              <button id="dropLogo" class="bare" hidden data-en="Remove">移除</button>
+            </div>
+            <div class="styleLine">
+              <h3 data-en="Driver colors">车手配色</h3>
+              <div id="palettes"></div>
+            </div>
+            <div class="toggleGroup">
+              <label for="burn" class="toggleLine">
+                <span data-en="Add captions to MP4">在视频内显示字幕</span>
+                <input type="checkbox" id="burn" />
+              </label>
+              <p
+                class="hint"
+                data-en="Play the preview to check each cue. The SRT file stays separate."
+              >
+                播放预览即可检查字幕，仍可单独导出 SRT。
+              </p>
+            </div>
+            <button class="secondary" id="styleOverlay">
+              <i data-icon="layers"></i>
+              <span data-en="Preview transparent overlay">预览透明叠图</span>
+            </button>
+          </section>
+        </aside>
+      </div>
+      <section class="facts">
+        <div class="sectionTitle evidenceHeader">
+          <div class="evidTitle">
+            <i data-icon="inspect"></i>
+            <h2 data-en="Source check">数字核对</h2>
+          </div>
+          <button class="quiet" id="brief">
+            <i data-icon="file"></i>
+            <span data-en="Download notes · MD">下载核对稿 · MD</span>
+          </button>
+        </div>
+        <div class="factgrid">
+          <div class="calculation">
+            <div id="inputs"></div>
+            <div id="formula"></div>
+            <p id="explain"></p>
+          </div>
+          <div class="sources">
+            <h3 data-en="Reporting notes">采编提示</h3>
+            <p id="note"></p>
+            <div id="links"></div>
+          </div>
+        </div>
+        <details id="raw">
+          <summary data-en="Lap-by-lap values & method">查看逐圈数值与计算方法</summary>
+          <p id="method"></p>
+          <table>
+            <thead>
+              <tr>
+                <th data-en="Lap end">圈末</th>
+                <th id="column"></th>
+                <th data-en="Ahead in pair">两车中领先者</th>
+                <th data-en="Change since previous lap">较前一圈变化</th>
+              </tr>
+            </thead>
+            <tbody id="records"></tbody>
+          </table>
+        </details>
+      </section>
+      <footer>
+        <span data-en="Local processing · No account or upload">本地计算 · 不上传数据</span>
+        <span data-en="Gapframe · Creator studio">Gapframe · 创作工作台</span>
+        <a
+          id="repoLink"
+          href="https://github.com/yuanzhewang1123-git/gapframe"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          GitHub ↗
+        </a>
+      </footer>
+    </main>
+    <dialog id="import" aria-labelledby="importHeading">
+      <form id="importForm">
+        <div class="sectionTitle">
+          <h2 id="importHeading" data-en="Open a file">打开本地文件</h2>
+          <button class="iconbtn" type="button" id="close" aria-label="关闭 / Close">
+            <i data-icon="close"></i>
+          </button>
+        </div>
+        <div class="tabs importKinds">
+          <button type="button" id="kindCSV" aria-pressed="true" data-en="Gap CSV">圈末 CSV</button>
+          <button type="button" id="kindRace" aria-pressed="false" data-en="Race JSON">
+            赛事 JSON
+          </button>
+          <button type="button" id="kindCut" aria-pressed="false" data-en="Project">项目</button>
+        </div>
+        <section id="csvMeta">
+          <p
+            data-en="Use data you have permission to process. Supply one row per lap end. Positive means car A was ahead. Negative means B was ahead. Both cars must be on the same lap."
+          >
+            仅导入你有权使用的数据。每行代表一次圈末过线，正值表示 A 领先，负值表示 B
+            领先。两车须处于同一圈。
+          </p>
+          <label>
+            <span data-en="Event">赛事名</span>
+            <input id="inputName" required maxlength="32" />
+          </label>
+          <div class="idRow">
+            <label>
+              <span data-en="Car A">车手 A</span>
+              <input id="inputA" required maxlength="4" pattern="[A-Za-z0-9]{2,4}" value="AAA" />
+            </label>
+            <label>
+              <span data-en="Car B">车手 B</span>
+              <input id="inputB" required maxlength="4" pattern="[A-Za-z0-9]{2,4}" value="BBB" />
+            </label>
+          </div>
+          <label>
+            <span data-en="Source label">来源标注</span>
+            <input id="source" required maxlength="38" />
+          </label>
+          <label>
+            <span data-en="Source link · optional">出处链接（选填）</span>
+            <input id="sourceURL" type="url" maxlength="550" placeholder="https://" />
+          </label>
+        </section>
+        <p id="otherHelp" hidden></p>
+        <label>
+          <span id="fileLabel">CSV · lap,gap_s</span>
+          <input type="file" id="csv" accept=".csv,text/csv" required />
+        </label>
+        <div class="template">
+          <span id="limit"></span>
+          <button type="button" class="bare" id="sample" data-en="Download example">下载示例</button>
+        </div>
+        <div role="alert" id="error"></div>
+        <button class="primary" id="load" type="submit">打开</button>
+      </form>
+    </dialog>
+    <dialog id="finder" aria-labelledby="finderHeading">
+      <div class="sectionTitle">
+        <h2 id="finderHeading" data-en="Find stories in a race">从比赛里找选题</h2>
+        <button class="iconbtn" data-close="finder" aria-label="Close / 关闭">
+          <i data-icon="close"></i>
+        </button>
+      </div>
+      <p id="finderDesc"></p>
+      <div id="pitches"></div>
+      <div
+        class="hint"
+        data-en="Order at the timing line does not explain a pass. Review stops, penalties and race control before publication."
+      >
+        过线先后不能单独解释一次超车。发布前请核对进站、罚时和赛会消息。
+      </div>
+      <div class="dialogFoot">
+        <button class="bare" id="newSample" data-en="Show sample race" hidden>查看模拟比赛</button>
+        <button id="exampleRace" class="bare" data-en="Save sample JSON">下载赛事示例</button>
+        <button id="importRace" class="quiet">
+          <i data-icon="upload"></i>
+          <span data-en="Import a race">导入赛事</span>
+        </button>
+      </div>
+    </dialog>
+    <dialog id="editText" aria-labelledby="editTextHeading">
+      <form id="editForm">
+        <div class="sectionTitle">
+          <h2 id="editTextHeading" data-en="Edit story">编辑文稿</h2>
+          <button type="button" class="iconbtn" data-close="editText" aria-label="Close / 关闭">
+            <i data-icon="close"></i>
+          </button>
+        </div>
+        <p id="editBasis" class="code"></p>
+        <label>
+          <span data-en="Chart headline">图表标题</span>
+          <input id="headline" maxlength="58" required />
+        </label>
+        <div class="cueTitle">
+          <span data-en="Voiceover and subtitles">口播与字幕</span>
+          <small data-en="5 seconds each">每句 5 秒</small>
+        </div>
+        <label class="timed">
+          <time>00:00</time>
+          <input id="line0" maxlength="98" required />
+        </label>
+        <label class="timed">
+          <time>00:05</time>
+          <input id="line1" maxlength="98" required />
+        </label>
+        <label class="timed">
+          <time>00:10</time>
+          <input id="line2" maxlength="98" required />
+        </label>
+        <label>
+          <span data-en="News lead">新闻导语</span>
+          <textarea rows="4" id="lead" maxlength="520" required></textarea>
+        </label>
+        <p class="warn" id="editWarning" hidden></p>
+        <p
+          class="hint"
+          data-en="Edits apply to this angle, lap window and language only. The calculation stays locked."
+        >
+          只修改当前选题、圈数和语言的文稿。统计值由数据计算。
+        </p>
+        <div class="dialogFoot">
+          <button class="bare" id="resetCopy" type="button" data-en="Restore generated text">
+            恢复自动文稿
+          </button>
+          <button class="primary" type="submit" data-en="Apply edits">应用修改</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="layerPreview" aria-labelledby="layerPreviewHeading">
+      <div class="sectionTitle">
+        <h2 id="layerPreviewHeading" data-en="Transparent overlay">透明叠图</h2>
+        <button class="iconbtn" data-close="layerPreview" aria-label="Close / 关闭">
+          <i data-icon="close"></i>
+        </button>
+      </div>
+      <p
+        data-en="Place this PNG above footage at its original size. The checkerboard shows transparency."
+      >
+        将 PNG 按原尺寸放在画面上方，棋盘格区域实际为透明。
+      </p>
+      <div class="alpha">
+        <canvas id="overlayCanvas" aria-label="透明叠图 / Transparent lower third" role="img"></canvas>
+      </div>
+      <div class="dialogFoot">
+        <span class="muted small" id="layerSpec"></span>
+        <button class="primary" id="getLayer">
+          <i data-icon="download"></i>
+          <span data-en="Save PNG">保存 PNG</span>
+        </button>
+      </div>
+    </dialog>
+    <dialog id="kit" aria-labelledby="kitHeading">
+      <div class="sectionTitle">
+        <h2 id="kitHeading" data-en="Export media kit">导出素材包</h2>
+        <button class="iconbtn" data-close="kit" aria-label="Close / 关闭">
+          <i data-icon="close"></i>
+        </button>
+      </div>
+      <p id="kitTitle"></p>
+      <div class="kitRow">
+        <i data-icon="image"></i>
+        <span data-en="Chart and transparent overlay">图表与透明叠图</span>
+        <small>PNG × 2</small>
+      </div>
+      <div class="kitRow">
+        <i data-icon="captions"></i>
+        <span data-en="Three timed captions">三句定时字幕</span>
+        <small>SRT</small>
+      </div>
+      <div class="kitRow">
+        <i data-icon="file"></i>
+        <span data-en="Source notes and news lead">来源、计算式与导语</span>
+        <small>MD</small>
+      </div>
+      <label class="toggleLine" for="withVideo">
+        <span data-en="Include a silent 15-second MP4">包含 15 秒无声 MP4</span>
+        <input type="checkbox" id="withVideo" checked />
+      </label>
+      <p
+        class="hint"
+        data-en="Notes include the selected crossings and source link. The full race file and editable project stay separate."
+      >
+        核对稿含选中区间的过线差与出处链接。整场原始文件和可编辑项目单独保留。
+      </p>
+      <div class="warn" id="kitWarn" hidden></div>
+      <button class="primary" id="getPack">
+        <i data-icon="download"></i>
+        <span data-en="Download ZIP">下载 ZIP</span>
+      </button>
+    </dialog>
+    <dialog id="guide" aria-labelledby="guideHeading">
+      <div class="sectionTitle">
+        <h2 id="guideHeading" data-en="Your first race story">第一次制作复盘</h2>
+        <button class="iconbtn" data-close="guide" aria-label="Close / 关闭">
+          <i data-icon="close"></i>
+        </button>
+      </div>
+      <ol>
+        <li
+          data-en="Try Find stories to scan a fictional four-car race. Or import your own CSV or race JSON."
+        >
+          点击「查找选题」扫描一场四车虚构比赛，或者导入自己的 CSV 与赛事 JSON。
+        </li>
+        <li
+          data-en="Pick a window length. Change the end lap beside Story angles, then review Source check. Hover or tap the chart to read individual crossings."
+        >
+          选择圈数，点按「选题建议」右侧的区间更改结束圈，再到「数字核对」检查算式。点按图表可读出每圈差距。
+        </li>
+        <li
+          data-en="Edit the headline, narration and news lead. In Design, set a channel credit, logo, colors and optional video captions."
+        >
+          编辑标题、口播与导语，在「画面设计」中更改署名、标识、配色和视频字幕。
+        </li>
+        <li
+          data-en="Download the media kit or save a project to reopen later. Projects keep the selected crossings, active text and design. Reload your logo when reopening."
+        >
+          下载素材包，或把所选区间的过线差、当前文稿与设计保存为项目。重新打开项目时需再次选择标识图片。
+        </li>
+      </ol>
+      <p
+        class="hint"
+        data-en="Imports stay in this tab. Reloading clears edits. MP4 requires browser H.264 encoding support. Desktop Chrome is recommended."
+      >
+        导入内容只在本标签页处理，刷新会清空修改。MP4 导出需要浏览器支持 H.264 编码，建议使用桌面版
+        Chrome。
+      </p>
+      <div class="dialogFoot">
+        <button class="bare" data-close="guide" data-en="Back to studio">回到工作台</button>
+        <button id="tryRace" class="primary" data-en="Try the sample">试用模拟比赛</button>
+      </div>
+    </dialog>
+    <dialog id="encoding" aria-labelledby="progressTitle">
+      <h2 id="progressTitle" data-en="Encoding video locally">正在本机生成视频</h2>
+      <progress aria-labelledby="progressTitle" id="progress" value="0" max="1"></progress>
+      <div class="small muted" id="progressInfo" data-en="15 seconds · H.264 · No audio">
+        15 秒 · H.264 · 无音轨
+      </div>
+      <button class="quiet" id="cancel" data-en="Cancel">取消</button>
+    </dialog>
+    <div role="status" id="toast" hidden></div>
+    <script>
+      /* APP */
+    </script>
+  </body>
+</html>
