@@ -2,6 +2,10 @@
 
 Use only the fictional Bay Circuit example. This exercise checks whether someone can explain a claim and export usable material. No results have been assumed.
 
+## First viewing
+
+Play the [15-second story](https://yuanzhewang1123-git.github.io/gapframe/docs/watch.html?lang=en) without introducing the driver codes. Ask which car was ahead to begin with and how far ahead the other car was at the end. Then show the [same readings as a chart](https://yuanzhewang1123-git.github.io/gapframe/?style=chart&palette=sf26-w17). Record any confusion between the lap gain and the lead. Avoid treating a successful export as evidence that someone understood the story.
+
 ## Video desk
 
 Produce a 9:16 clip covering the change of order between laps 46 and 47. Set your channel credit, turn captions on and choose a palette. Download a kit. In an editor, check the timing of the three captions, then put the transparent PNG over a solid background. Record any cropping or text you had to rewrite. Use either burned-in captions or the SRT in the final edit to avoid duplicates.

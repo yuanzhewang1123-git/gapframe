@@ -6,7 +6,7 @@ The brief for Gapframe was a single browser file that a creator could take into 
 
 The chart, narration, formula and highlighted table rows share the same analysis. The model keeps values as integer milliseconds and treats the reference car as A. Swapping A and B must negate a signed movement while preserving its magnitude. That property is a [test](../test/analysis.test.mjs).
 
-The editor stores overrides by event, language, window length, end lap and angle. A saved project contains only the selected crossings, copy, style and source metadata. On import, the app re-derives the selected angle and its numerical fields. A supplied metric cannot replace the calculation. Text is still editorial input. A number appearing in the data does not validate the wording around it.
+The editor stores overrides by event, language, window length, end lap, angle and presentation. The illustrated version also includes the ordered paint pairing in the edit key. A saved project contains only the selected crossings, copy, style and source metadata. On import, the app re-derives the selected angle and its numerical fields. A supplied metric cannot replace the calculation. Text is still editorial input. A number appearing in the data does not validate the wording around it.
 
 ## A false red flag
 
@@ -18,12 +18,16 @@ The [screening code](../src/quality.mjs) now checks a structured flag or a messa
 
 A scan flagged a deleted lap time, but its shortlist initially passed on only the selected pair and analysis. The reporting note lost the warning. A failing synthetic test now injects a stop and deletion, scans the event, saves the project and reopens it. Both the shortened-window and deleted-lap flags must survive. The [browser suite](../tools/browser-check.cjs) also downloads the Markdown file and looks for the warning there.
 
+## A plausible headline from the wrong event
+
+Bay Circuit and Harbor Sprint both contain a 1.188-second gain. A draft of the editor walkthrough used Bay Circuit’s lap 47 in a Harbor Sprint title. The correct lap was 10. A seconds-only check had no reason to object. The [copy checker](../src/desk.mjs) now highlights explicit lap references outside the selected crossings in English and Chinese. “10 laps” is a duration. “Lap 10” is a reference. A [regression case](../test/audience.test.mjs) checks both. A reference inside the window still needs an editor to verify what happened on that lap.
+
 ## From preview to file
 
-- [Canvas rendering](../src/graphics.mjs) takes a time in seconds. The preview, final PNG and 360 encoded video frames use the same chart geometry. A separate full-size transparent canvas draws the lower third.
-- [MP4 writer](../src/mp4.mjs) takes AVC output from WebCodecs and writes a fixed-rate, single-track file. It rejects missing codec metadata and reordered frames. The browser determines encoder availability.
+- [Canvas rendering](../src/graphics.mjs) takes a time in seconds. The preview, final PNG and 360 encoded video frames use the same renderer. The [audience script](../src/story.mjs) selects the two readings and the gain for the [illustrated scenes](../src/cinema.mjs). A separate full-size transparent canvas draws the lower third.
+- [MP4 writer](../src/mp4.mjs) takes AVC output from WebCodecs and writes a fixed-rate, single-track file. It places the index before the media samples for progressive playback. A test locates the first chunk after the variable-size index. The writer rejects missing codec metadata and reordered frames. The browser determines encoder availability.
 - [ZIP writer](../src/archive.mjs) packages already-compressed PNG and MP4 bytes in store mode. It computes a CRC-32 per entry and uses fixed, flat file names.
-- [Build](../tools/build.mjs) inlines local modules, styles and an explicit list of fictional fixtures. A checked-in file can be compared byte for byte after a rebuild. Playwright is a development dependency only.
+- [Build](../tools/build.mjs) inlines local modules, styles and an explicit list of fictional fixtures, plus the [original car renders](artwork.md). A checked-in file can be compared byte for byte after a rebuild. Playwright is a development dependency only.
 
 ## Review a change
 

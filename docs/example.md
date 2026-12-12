@@ -1,24 +1,29 @@
-# Bay Circuit · SOL turns it around on lap 47
+# Bay Circuit · One lap. Red ahead.
 
 Fictional event  /  Sample · 2026.09.26 · L38–48
 
 ## News lead
 
-SOL outpaced RIV by 1.188s on lap 47, turning a 0.376s deficit into a 0.812s lead at the line.
+Bay Circuit · SOL in red and RIV in silver. After lap 46, Silver led Red by 0.376s. Red was 1.188s faster than Silver on lap 47. At the end of lap 47, Red was ahead by 0.812s.
 
 ## Voiceover · 15s
 
-- 0–5s  After lap 46, RIV led by 0.376s.
-- 5–10s  SOL was 1.188s quicker on lap 47.
-- 10–15s  At the line, SOL was 0.812s ahead.
+- 0–5s  After lap 46, Silver led Red by 0.376s.
+- 5–10s  Red was 1.188s faster than Silver on lap 47.
+- 10–15s  At the end of lap 47, Red was ahead by 0.812s.
 
 ## Calculation and limits
 
-L46  RIV 0.376s   →   L47  SOL 0.812s
+Silver by 0.376s   →   Red by 0.812s
 
 (+0.812) − (−0.376) = +1.188 s
 
 Gap = RIV elapsed time minus SOL elapsed time. Positive favors SOL, negative favors RIV. Lines show the trend between crossings. Only consecutive crossings are compared. Missing values are rejected.
+
+Car spacing illustrates the order of the two crossings. It does not measure physical distance.
+Liveries are independent illustrations. They do not identify the participating teams.
+SOL · Ferrari SF-26
+RIV · Mercedes W17
 
 Fictional drivers, event and data for demonstration. The order at the line cannot establish where or why a pass occurred. Check stops, penalties and footage before publication.
 
