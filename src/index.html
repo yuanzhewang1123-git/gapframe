@@ -77,6 +77,14 @@
         </div>
         <div class="pair" id="pair"></div>
         <div class="grow"></div>
+        <div id="presentation" class="tabs" role="group" aria-label="输出画面 / Presentation">
+          <button id="cinematic" aria-pressed="true">
+            <i data-icon="car"></i><span data-en="Race story">观众版</span>
+          </button>
+          <button id="technical" aria-pressed="false">
+            <i data-icon="graph"></i><span data-en="Lap chart">数据图表</span>
+          </button>
+        </div>
         <div class="scope">
           <span class="muted small" data-en="Window">区间</span>
           <div id="intervals" class="tabs" role="group" aria-label="圈数 / Laps"></div>
@@ -208,7 +216,29 @@
               <button id="dropLogo" class="bare" hidden data-en="Remove">移除</button>
             </div>
             <div class="styleLine">
-              <h3 data-en="Driver colors">车手配色</h3>
+              <div class="teamTitle">
+                <h3 data-en="2026 liveries">2026 赛车涂装</h3>
+                <button class="bare" id="swapCars" data-en="Swap cars ⇄">交换涂装 ⇄</button>
+              </div>
+              <label class="carPick"
+                ><span id="codeA"></span><img id="thumbA" alt="" hidden /><select
+                  id="teamA"
+                  aria-label="赛车 A 涂装 / Car A livery"
+                ></select
+              ></label>
+              <label class="carPick"
+                ><span id="codeB"></span><img id="thumbB" alt="" hidden /><select
+                  id="teamB"
+                  aria-label="赛车 B 涂装 / Car B livery"
+                ></select
+              ></label>
+              <p
+                class="hint"
+                data-en="Launch liveries illustrated on a shared model. They do not identify the teams in the data."
+              >
+                按发布版涂装绘制，统一使用示意车型。涂装与计时记录中的车队无关。
+              </p>
+              <h3 data-en="Original colors">原创配色</h3>
               <div id="palettes"></div>
             </div>
             <div class="toggleGroup">
@@ -374,7 +404,7 @@
         </div>
         <p id="editBasis" class="code"></p>
         <label>
-          <span data-en="Chart headline">图表标题</span>
+          <span data-en="Headline">画面标题</span>
           <input id="headline" maxlength="58" required />
         </label>
         <div class="cueTitle">
@@ -445,7 +475,7 @@
       <p id="kitTitle"></p>
       <div class="kitRow">
         <i data-icon="image"></i>
-        <span data-en="Chart and transparent overlay">图表与透明叠图</span>
+        <span data-en="Still and transparent overlay">静帧与透明叠图</span>
         <small>PNG × 2</small>
       </div>
       <div class="kitRow">
@@ -488,9 +518,9 @@
           点击「查找选题」扫描一场四车虚构比赛，或者导入自己的 CSV 与赛事 JSON。
         </li>
         <li
-          data-en="Pick a window length. Change the end lap beside Story angles, then review Source check. Hover or tap the chart to read individual crossings."
+          data-en="Race story shows who led at the line using colors. Car spacing is illustrative. Choose Lap chart to inspect each gap. Change the end lap beside Story angles and review Source check."
         >
-          选择圈数，点按「选题建议」右侧的区间更改结束圈，再到「数字核对」检查算式。点按图表可读出每圈差距。
+          「观众版」用颜色区分两车，画面仅示意过线先后。「数据图表」可点按查看每圈差距。在「选题建议」右侧调整结束圈，到「数字核对」查看算式。
         </li>
         <li
           data-en="Edit the headline, narration and news lead. In Design, set a channel credit, logo, colors and optional video captions."

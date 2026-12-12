@@ -1,3 +1,5 @@
+import { raceFrame } from './cinema.mjs';
+import { sans, mono, mark, credit, sourceTag, captionLines } from './brand.mjs';
 import { looks, defaultLook } from './desk.mjs';
 import { sec } from './model.mjs';
 
@@ -31,8 +33,6 @@ export function plotBounds(p) {
   return { L: p ? 148 : 215, R: width - (p ? 94 : 113), T: p ? 763 : 480, B: p ? 1324 : 831 };
 }
 const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
-const sans = '"Helvetica Neue", Arial, "PingFang SC","Microsoft YaHei",sans-serif';
-const mono = '"SFMono-Regular", Menlo, Consolas, monospace';
 function tickSize(n) {
   const pow = 10 ** Math.floor(Math.log10(n));
   return ([1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10].find((t) => t >= n / pow) || 10) * pow;
@@ -43,57 +43,10 @@ function inkFor(view) {
   const [a, b] = looks[view.look?.palette || defaultLook.palette][view.theme];
   return { ...themes[view.theme], a, b };
 }
-function sourceTag(race, lang) {
-  const cn = lang === 'zh';
-  if (race.mode === 'demo') return cn ? '模拟数据' : 'SYNTHETIC';
-  if (race.mode === 'estimate') return cn ? '估算 · 待核验' : 'EST. · UNVERIFIED';
-  return cn ? '本地导入' : 'IMPORTED';
-}
-function mark(g, view, x, y, height, color) {
-  if (view.logo) {
-    const image = view.logo;
-    const scale = Math.min((height * 1.48) / image.height, (height * 2.6) / image.width);
-    const w = image.width * scale,
-      h = image.height * scale;
-    g.drawImage(image, x, y - (h + height) / 2, w, h);
-    return w + height * 0.47;
-  }
-  g.save();
-  g.translate(x + 0.32 * height, y - height);
-  g.transform(1, 0, -0.32, 1, 0, 0);
-  g.fillStyle = color;
-  g.fillRect(0, 0, height * 0.29, height);
-  g.fillRect(height * 0.4, 0, height * 0.29, height * 0.65);
-  g.fillRect(height * 0.8, 0, height * 0.29, height * 0.3);
-  g.restore();
-  return height * 1.92;
-}
-function credit(view) {
-  const channel = view.look?.channel || defaultLook.channel;
-  return channel === defaultLook.channel ? channel.toUpperCase() : channel;
-}
-// Pick a balanced line break without splitting a decimal or an English word.
-function captionLines(g, cue, width) {
-  if (g.measureText(cue).width <= width) return [cue];
-  const tokens = cue.match(/[A-Za-z0-9][A-Za-z0-9.,’'-]*|\s+|./gu) || [];
-  let best = [cue],
-    score = Infinity;
-  for (let i = 1; i < tokens.length; i++) {
-    const first = tokens.slice(0, i).join('').trim(),
-      second = tokens.slice(i).join('').trim();
-    if (!first || !second || /^[，。！？、,.:;!?]/u.test(second)) continue;
-    const cost = Math.max(g.measureText(first).width, g.measureText(second).width);
-    if (cost < score) {
-      score = cost;
-      best = [first, second];
-    }
-  }
-  return best;
-}
-
 // Frames are deterministic. The display, PNG and MP4 all use this renderer.
 // The join between consecutive crossings is a visual guide, not in-lap telemetry.
 export function frame(g, view, seconds = 15) {
+  if (view.presentation === 'story') return raceFrame(g, view, seconds);
   const { race, analysis, story, copy, lang, portrait: p } = view;
   const { points, start, end } = analysis,
     c = inkFor(view);

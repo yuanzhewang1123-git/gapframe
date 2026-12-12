@@ -1785,3 +1785,133 @@ textarea {
     font-size: 11px;
   }
 }
+
+.illustrated #chart {
+  cursor: pointer;
+}
+#presentation button[aria-pressed='true'] {
+  background: #1b2121;
+  color: #fff;
+}
+#presentation button[aria-pressed='true'] i {
+  color: var(--accent);
+}
+#presentation button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.eventRow {
+  flex-wrap: wrap;
+}
+@media (max-width: 1100px) {
+  .eventRow {
+    gap: 13px;
+  }
+  .eventRow .tabs button {
+    padding: 0 9px;
+  }
+  .scope .small {
+    display: none;
+  }
+}
+@media (max-width: 810px) {
+  #presentation {
+    order: 3;
+  }
+  .scope {
+    order: 2;
+  }
+  .eventRow .grow {
+    display: none;
+  }
+  .eventRow {
+    justify-content: space-between;
+  }
+}
+@media (max-width: 640px) {
+  #presentation {
+    grid-column: 1/-1;
+    order: 4;
+  }
+  #presentation button {
+    flex: 1;
+    font-size: 13px;
+  }
+  .eventRow .scope button {
+    padding: 0 6px;
+  }
+}
+@media (max-width: 375px) {
+  .eventRow .scope button {
+    padding: 0 4px;
+  }
+}
+.teamTitle,
+.carPick {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.teamTitle {
+  justify-content: space-between;
+}
+.teamTitle button {
+  font-size: 13px;
+  font-weight: 570;
+  gap: 5px;
+}
+.teamTitle button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.carPick {
+  min-width: 0;
+  width: 100%;
+  padding: 0 11px;
+  min-height: 47px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #f9faf8;
+}
+.carPick span {
+  font: 700 13px var(--mono);
+  width: 36px;
+}
+.carPick img {
+  display: block;
+  width: 26%;
+  height: auto;
+  min-width: 0;
+}
+.carPick img[hidden] {
+  display: none;
+}
+.carPick select {
+  min-width: 0;
+  flex: 1;
+  height: 42px;
+  cursor: pointer;
+  background: transparent;
+  color: #1a2325;
+  padding: 0;
+  font: 580 14px var(--sans, sans-serif);
+  border: 0;
+}
+.carPick:focus-within {
+  outline: 2px solid #467330;
+  outline-offset: 1px;
+}
+.carPick select:focus-visible {
+  outline: none;
+}
+.styleLine .hint {
+  margin: 0 0 8px;
+}
+@media (max-width: 375px) {
+  .carPick {
+    gap: 8px;
+  }
+  .carPick select {
+    font-size: 12px;
+  }
+}

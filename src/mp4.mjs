@@ -66,27 +66,36 @@ export function packVideo(frames, avcc, width, height, fps) {
     box('avcC', new Uint8Array(avcc))
   );
   const keys = frames.filter((f) => f.key).map((f) => u32(f.index + 1));
-  const table = box(
-    'stbl',
-    full('stsd', 0, u32(1), avc),
-    full('stts', 0, u32(1), u32(n), u32(1)),
-    full('stss', 0, u32(keys.length), ...keys),
-    full('stsc', 0, u32(1), u32(1), u32(n), u32(1)),
-    full('stsz', 0, u32(0), u32(n), ...frames.map((f) => u32(f.data.length))),
-    full('stco', 0, u32(1), u32(head.length + 8))
+  // A single fixed-width chunk offset keeps the size of moov invariant.
+  // Put the index first so a player can start without fetching the file tail.
+  function metadata(chunkOffset) {
+    const table = box(
+      'stbl',
+      full('stsd', 0, u32(1), avc),
+      full('stts', 0, u32(1), u32(n), u32(1)),
+      full('stss', 0, u32(keys.length), ...keys),
+      full('stsc', 0, u32(1), u32(1), u32(n), u32(1)),
+      full('stsz', 0, u32(0), u32(n), ...frames.map((f) => u32(f.data.length))),
+      full('stco', 0, u32(1), u32(chunkOffset))
+    );
+    const mediaInfo = box(
+      'minf',
+      full('vmhd', 1, zeros(8)),
+      box('dinf', full('dref', 0, u32(1), full('url ', 1))),
+      table
+    );
+    return box(
+      'moov',
+      movieHeader,
+      box('trak', trackHeader, box('mdia', mediaHeader, handler, mediaInfo))
+    );
+  }
+  const offset = head.length + metadata(0).length + 8;
+  const dataSize = frames.reduce((sum, f) => sum + f.data.length, 0);
+  return new Blob(
+    [head, metadata(offset), u32(dataSize + 8), ascii('mdat'), ...frames.map((f) => f.data)],
+    { type: 'video/mp4' }
   );
-  const mediaInfo = box(
-    'minf',
-    full('vmhd', 1, zeros(8)),
-    box('dinf', full('dref', 0, u32(1), full('url ', 1))),
-    table
-  );
-  const meta = box(
-    'moov',
-    movieHeader,
-    box('trak', trackHeader, box('mdia', mediaHeader, handler, mediaInfo))
-  );
-  return new Blob([head, box('mdat', ...frames.map((f) => f.data)), meta], { type: 'video/mp4' });
 }
 
 export async function encodeClip(w, h, draw, progress) {
@@ -138,7 +147,7 @@ export async function encodeClip(w, h, draw, progress) {
         duration: Math.round(1e6 / fps),
       });
       try {
-        enc.encode(frame, { keyFrame: i % (fps * 3) === 0 });
+        enc.encode(frame, { keyFrame: i % (fps * 2.5) === 0 });
       } finally {
         frame.close();
       }

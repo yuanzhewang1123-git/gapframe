@@ -8,6 +8,43 @@ export const looks = {
   orchid: { night: ['#d4a2ff', '#ffe278'], day: ['#8243b2', '#996400'] },
   arctic: { night: ['#51d9f4', '#ff84ae'], day: ['#00778c', '#b52256'] },
 };
+// Each design has two identifiers. Order is significant and does not change
+// with the race order. The same colors are used in the overlay and the chart.
+export const teams = {
+  sf26: {
+    zh: '法拉利 SF-26',
+    en: 'Ferrari SF-26',
+    name: ['红车', 'Red'],
+    paint: '#ff2638',
+    night: '#ff535b',
+    day: '#bd1229',
+  },
+  w17: {
+    zh: '梅赛德斯 W17',
+    en: 'Mercedes W17',
+    name: ['银车', 'Silver'],
+    paint: '#00dcc7',
+    night: '#60e9dc',
+    day: '#006b61',
+  },
+  mcl40: {
+    zh: '迈凯伦 MCL40',
+    en: 'McLaren MCL40',
+    name: ['橙车', 'Orange'],
+    paint: '#ff8209',
+    night: '#ffab41',
+    day: '#a84c00',
+  },
+};
+export const teamPairs = {};
+for (const a of Object.keys(teams))
+  for (const b of Object.keys(teams)) {
+    if (a === b) continue;
+    const key = a + '-' + b;
+    teamPairs[key] = [a, b];
+    looks[key] = { night: [teams[a].night, teams[b].night], day: [teams[a].day, teams[b].day] };
+  }
+export const featuredLook = 'sf26-w17';
 export const defaultLook = { channel: 'Gapframe', palette: 'signal', captions: false };
 export const cleanLine = (s, n) =>
   typeof s === 'string'
@@ -93,6 +130,22 @@ export function factCheck(copy, analysis, story) {
   return [...unknown];
 }
 
+// Check explicit crossing references, not durations like "ten laps" or "10 圈".
+export function unmatchedLaps(copy, analysis) {
+  const laps = new Set(analysis.points.map((p) => p.lap)),
+    outside = new Set();
+  const references =
+    /(?:\b(?:laps?\s+|L)(\d+)(?!\d|\.\d)(?:\s*(?:-|–|—|to)\s*(?:L)?(\d+))?\b|第\s*(\d+)(?:\s*(?:至|到|-|–|—)\s*(?:第\s*)?(\d+))?\s*圈)/gi;
+  for (const line of [copy.title, copy.news, ...copy.cues]) {
+    for (const match of line.matchAll(references)) {
+      for (const digits of match.slice(1)) {
+        if (digits !== undefined && !laps.has(Number(digits))) outside.add(Number(digits));
+      }
+    }
+  }
+  return [...outside];
+}
+
 export function validateCopy(raw) {
   const part = (text, max) => {
     const s = cleanLine(text, max + 1);
@@ -134,6 +187,7 @@ export function saveDraft(view) {
         focus: { kind: story.kind, count: analysis.count },
         text: validateCopy(copy),
         style: {
+          presentation: view.presentation === 'story' ? 'story' : 'chart',
           theme,
           portrait,
           channel: look.channel,
@@ -201,6 +255,7 @@ export function readDraft(raw, key) {
     story: index,
     count: focus.count,
     lang,
+    presentation: style.presentation === 'story' ? 'story' : 'chart',
     portrait: style.portrait === true,
     theme: style.theme === 'day' ? 'day' : 'night',
     look,

@@ -1,14 +1,20 @@
 import { sec, signed, analyze, writeStory, parseCSV, subtitle, referenceURL } from './model.mjs';
 import {
   defaultLook,
+  teams,
+  teamPairs,
+  featuredLook,
   looks,
   studioRace,
   validateCopy,
   factCheck,
+  unmatchedLaps,
   saveDraft,
   readDraft,
   cleanLine,
 } from './desk.mjs';
+import { raceStory } from './story.mjs';
+import { loadCars, carPreview } from './cinema.mjs';
 import { zipFiles } from './archive.mjs';
 import { frame, sizeFor, plotBounds, lowerThird } from './graphics.mjs';
 import { encodeClip } from './mp4.mjs';
@@ -24,6 +30,8 @@ const el = (tag, txt, cls) => {
   return e;
 };
 const paths = {
+  car: 'M2 14h2l2-4 6-1 4 3 5 1 1 3h-3M9 16h6M2 14v2h3M9 16a2 2 0 1 1-4 0 2 2 0 1 1 4 0M19 16a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
+  graph: 'M3 3v18h18M6 14l5-5 4 4 6-8',
   help: 'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M9 9a3 3 0 1 1 5 2.3Q12 12.4 12 14m0 3v.2',
   scan: 'M3 8V3h5m8 0h5v5M3 16v5h5m8 0h5v-5M5 15l5-5 4 4 5-6',
   movie: 'M2 5h20v15H2zM3 10h18M7 5l-3 5M14 5l-3 5M21 5l-3 5',
@@ -78,6 +86,7 @@ const labels = Array.from(document.querySelectorAll('[data-en]'), (i) => [i, i.t
 const query = new URLSearchParams(location.search);
 const state = {
   lang: query.get('lang') === 'zh' ? 'zh' : 'en',
+  presentation: query.get('style') === 'chart' ? 'chart' : 'story',
   event: 0,
   count: 10,
   through: 0,
@@ -92,6 +101,7 @@ const tr = (zh, en) => (state.lang === 'zh' ? zh : en);
 const race = () => library[state.event];
 const edits = new Map();
 let look = { ...defaultLook };
+if (state.presentation === 'story') look.palette = featuredLook;
 if (Object.hasOwn(looks, query.get('palette'))) look.palette = query.get('palette');
 let logoImage = null;
 let view,
@@ -124,6 +134,7 @@ function filename(v = view) {
     r.b,
     'L' + a.start.lap + '-' + a.end.lap,
     copy.kind,
+    v.presentation,
     lang,
     portrait ? '9x16' : '16x9',
   ].join('-');
@@ -201,10 +212,21 @@ function method(r) {
   );
 }
 function copyKey(r, a, s) {
-  return [r.key, state.lang, a.count, a.end.lap, s.kind].join('/');
+  return [
+    r.key,
+    state.lang,
+    a.count,
+    a.end.lap,
+    s.kind,
+    state.presentation,
+    state.presentation === 'story' ? look.palette : '',
+  ].join('/');
 }
 function makeCopy(r, a, s) {
-  const copy = writeStory(r, a, s, state.lang);
+  const copy =
+    state.presentation === 'story'
+      ? raceStory(r, a, s, state.lang, look.palette)
+      : writeStory(r, a, s, state.lang);
   if (r.mode === 'estimate') {
     const prefix = tr('据赛果反推，', 'Estimated from results. ');
     copy.cues[0] = prefix + copy.cues[0];
@@ -215,15 +237,22 @@ function makeCopy(r, a, s) {
 function reviewCopy(id, copy) {
   const missing = factCheck(copy, view.analysis, view.story);
   const box = $(id);
-  box.hidden = !missing.length;
-  box.textContent = missing.length
-    ? tr(
-        '以下秒数未出现在图中，请核对原文和单位。',
-        'Check these times against the source. They do not appear in this chart.'
-      ) +
-      ' ' +
-      missing.map((n) => n + 's').join(' · ')
-    : '';
+  const outside = unmatchedLaps(copy, view.analysis);
+  const warnings = [];
+  if (missing.length)
+    warnings.push(
+      tr('以下秒数未出现在所选数据中，请核对。', 'Check these times against the selected readings.') +
+        ' ' +
+        missing.map((n) => n + 's').join(' · ')
+    );
+  if (outside.length)
+    warnings.push(
+      tr('以下圈号超出当前区间，请核对。', 'These lap numbers are outside the selected window.') +
+        ' ' +
+        outside.map((n) => 'L' + n).join(' · ')
+    );
+  box.hidden = !warnings.length;
+  box.textContent = warnings.join(' ');
   return box.textContent;
 }
 function draw() {
@@ -385,6 +414,7 @@ function render() {
     race: r,
     analysis: a,
     story: a.stories[state.story],
+    presentation: state.presentation,
     copy: allCopy[state.story],
     lang,
     portrait,
@@ -401,6 +431,10 @@ function render() {
   canvas.width = w;
   canvas.height = h;
   canvas.setAttribute('aria-label', view.copy.news);
+  const illustrated = view.presentation === 'story';
+  pressed('cinematic', illustrated);
+  pressed('technical', !illustrated);
+  $('preview').classList.toggle('illustrated', illustrated);
   pressed('wide', !portrait);
   pressed('tall', portrait);
   $('theme').replaceChildren(icon(theme === 'night' ? 'sun' : 'moon'));
@@ -420,7 +454,7 @@ function select(index, angle = 0) {
 function inspectPoint(e) {
   const tip = $('tooltip');
   tip.hidden = true;
-  if (raf) return;
+  if (raf || state.presentation === 'story') return;
   const box = canvas.getBoundingClientRect(),
     container = $('preview').getBoundingClientRect();
   const x = ((e.clientX - box.left) * canvas.width) / box.width,
@@ -453,7 +487,16 @@ function inspectPoint(e) {
   tip.style.top = Math.max(8, e.clientY - container.top - tip.offsetHeight - 18) + 'px';
 }
 canvas.onpointermove = inspectPoint;
-canvas.onclick = inspectPoint;
+canvas.onclick = (e) => (state.presentation === 'story' ? $('play').click() : inspectPoint(e));
+for (const [id, style] of [
+  ['cinematic', 'story'],
+  ['technical', 'chart'],
+]) {
+  $(id).onclick = () => {
+    state.presentation = style;
+    render();
+  };
+}
 canvas.onpointerleave = () => ($('tooltip').hidden = true);
 $('endLap').onchange = () => {
   state.through = Number($('endLap').value);
@@ -513,6 +556,7 @@ const escapeMd = (s) => s.replace(/[\\\x60*_<>[\]()#!|~$]/g, '\\$&');
 function notesFile(v) {
   const { race: r, analysis: a, copy, story } = v;
   const flags = factCheck(copy, a, story);
+  const outside = unmatchedLaps(copy, a);
   const lines = [
     '# ' + escapeMd(r[v.lang]) + ' · ' + escapeMd(copy.title),
     '',
@@ -534,10 +578,38 @@ function notesFile(v) {
     '',
     method(r),
     '',
+    ...(v.presentation === 'story'
+      ? [
+          tr(
+            '车距仅示意过线顺序，不能换算为实际距离。',
+            'Car spacing illustrates the order of the two crossings. It does not measure physical distance.'
+          ),
+          ...(teamPairs[v.look.palette]
+            ? [
+                tr(
+                  '涂装为独立绘制的示意，不能据此判断参赛车队。',
+                  'Liveries are independent illustrations. They do not identify the participating teams.'
+                ),
+                ...teamPairs[v.look.palette].map(
+                  (team, i) => (i ? r.b : r.a) + ' · ' + teams[team][v.lang]
+                ),
+              ]
+            : []),
+          '',
+        ]
+      : []),
     notes(r),
     '',
     ...(flags.length
       ? [tr('待核对的秒数', 'Unmatched times') + ' · ' + flags.map((n) => n + 's').join(', '), '']
+      : []),
+    ...(outside.length
+      ? [
+          tr('区间外的圈号', 'Laps outside this window') +
+            ' · ' +
+            outside.map((n) => 'L' + n).join(', '),
+          '',
+        ]
       : []),
     '## ' + tr('所选过线差', 'Selected crossings'),
     '',
@@ -675,7 +747,7 @@ async function exportCut(kit) {
     progress(video ? 0.98 : 0.12);
     if (kit) {
       const files = {
-        'chart.png': await downloadCanvas(paint(v)),
+        [v.presentation === 'story' ? 'poster.png' : 'chart.png']: await downloadCanvas(paint(v)),
         'overlay.png': await downloadCanvas(paint(v, true)),
         'captions.srt': subtitle(v.copy.cues),
         'notes.md': notesFile(v),
@@ -749,6 +821,36 @@ function renderStyle() {
     arctic: tr('极光', 'Aurora'),
   };
   const colors = looks[look.palette][state.theme];
+  const pair = teamPairs[look.palette];
+  for (const i of [0, 1]) {
+    const id = i ? 'B' : 'A',
+      code = i ? view.race.b : view.race.a;
+    const select = $('team' + id);
+    $('code' + id).textContent = code;
+    select.replaceChildren(
+      new Option(tr('自选配色', 'Custom palette'), ''),
+      ...Object.keys(teams).map((k) => new Option(teams[k][state.lang], k))
+    );
+    select.value = pair?.[i] || '';
+    const img = $('thumb' + id);
+    img.hidden = !pair;
+    if (pair) img.src = carPreview(pair[i]);
+    else img.removeAttribute('src');
+    select.onchange = () => {
+      const k = select.value;
+      if (!k) {
+        look = { ...look, palette: 'signal' };
+      } else {
+        const other = pair?.[1 - i];
+        const next =
+          other && other !== k ? other : pair?.[i] || Object.keys(teams).find((n) => n !== k);
+        look = { ...look, palette: (i ? [next, k] : [k, next]).join('-') };
+      }
+      render();
+      select.focus({ preventScroll: true });
+    };
+  }
+  $('swapCars').disabled = !pair;
   $('pair').style.setProperty('--a', colors[0]);
   $('pair').style.setProperty('--b', colors[1]);
   if (document.activeElement !== $('channel')) $('channel').value = look.channel;
@@ -756,26 +858,34 @@ function renderStyle() {
   $('dropLogo').hidden = !logoImage;
   $('burn').checked = look.captions;
   $('palettes').replaceChildren(
-    ...Object.entries(looks).map(([key, colors]) => {
-      const b = el('button');
-      b.dataset.palette = key;
-      b.setAttribute('aria-pressed', String(key === look.palette));
-      const swatch = el('i', undefined, 'swatch');
-      for (const color of colors[state.theme]) {
-        const chip = el('span');
-        chip.style.background = color;
-        swatch.append(chip);
-      }
-      b.append(swatch, el('span', names[key]));
-      b.onclick = () => {
-        look = { ...look, palette: key };
-        render();
-        $('palettes').querySelector('[aria-pressed=true]').focus({ preventScroll: true });
-      };
-      return b;
-    })
+    ...Object.entries(looks)
+      .filter(([key]) => !teamPairs[key])
+      .map(([key, colors]) => {
+        const b = el('button');
+        b.dataset.palette = key;
+        b.setAttribute('aria-pressed', String(key === look.palette));
+        const swatch = el('i', undefined, 'swatch');
+        for (const color of colors[state.theme]) {
+          const chip = el('span');
+          chip.style.background = color;
+          swatch.append(chip);
+        }
+        b.append(swatch, el('span', names[key]));
+        b.onclick = () => {
+          look = { ...look, palette: key };
+          render();
+          $('palettes').querySelector('[aria-pressed=true]').focus({ preventScroll: true });
+        };
+        return b;
+      })
   );
 }
+$('swapCars').onclick = () => {
+  const cars = teamPairs[look.palette];
+  if (!cars) return;
+  look = { ...look, palette: [...cars].reverse().join('-') };
+  render();
+};
 $('channel').oninput = () => {
   stop();
   look = { ...look, channel: cleanLine($('channel').value, 22) || defaultLook.channel };
@@ -792,7 +902,7 @@ function clearLogo() {
 }
 $('resetLook').onclick = () => {
   clearLogo();
-  look = { ...defaultLook };
+  look = { ...defaultLook, palette: state.presentation === 'story' ? featuredLook : 'signal' };
   render();
 };
 $('dropLogo').onclick = () => {
@@ -944,6 +1054,7 @@ function openProject(data) {
   look = saved.look;
   Object.assign(state, {
     event: index,
+    presentation: saved.presentation,
     story,
     count,
     lang,
@@ -1024,4 +1135,12 @@ $('importForm').onsubmit = async (e) => {
   }
 };
 const demoId = library.findIndex((t) => t.key === query.get('sample'));
-select(Math.max(demoId, 0));
+loadCars().then(
+  () => select(Math.max(demoId, 0)),
+  () => {
+    state.presentation = 'chart';
+    $('cinematic').disabled = true;
+    select(Math.max(demoId, 0));
+    toast(tr('赛车图像加载失败，已切换到数据图表。', 'Car artwork unavailable. Lap chart selected.'));
+  }
+);
