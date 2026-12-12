@@ -1,0 +1,30 @@
+# Engineering notes
+
+The brief for Gapframe was a single browser file that a creator could take into an edit suite and a reporter could use to check a figure. OpenAI Codex assisted with implementation, test generation, browser exercises and review. The shipped application makes its editorial choices with [explicit rules](../src/model.mjs). It does not call a language model.
+
+## One signed quantity, several outputs
+
+The chart, narration, formula and highlighted table rows share the same analysis. The model keeps values as integer milliseconds and treats the reference car as A. Swapping A and B must negate a signed movement while preserving its magnitude. That property is a [test](../test/analysis.test.mjs).
+
+The editor stores overrides by event, language, window length, end lap and angle. A saved project contains only the selected crossings, copy, style and source metadata. On import, the app re-derives the selected angle and its numerical fields. A supplied metric cannot replace the calculation. Text is still editorial input. A number appearing in the data does not validate the wording around it.
+
+## A false red flag
+
+A first version searched race-control messages for `RED FLAG` anywhere in a string. The final letters of `CHEQUERED FLAG` also match. A normal finish could therefore remove every eligible window.
+
+The [screening code](../src/quality.mjs) now checks a structured flag or a message prefix with a word boundary. One regression case expects eleven usable crossings after a normal finish. A companion inserts a red flag or virtual safety car late in the window and expects a shorter interval or no recommendation. A separate case covers a multi-car penalty without mistaking a lap number for a car.
+
+## A warning lost between steps
+
+A scan flagged a deleted lap time, but its shortlist initially passed on only the selected pair and analysis. The reporting note lost the warning. A failing synthetic test now injects a stop and deletion, scans the event, saves the project and reopens it. Both the shortened-window and deleted-lap flags must survive. The [browser suite](../tools/browser-check.cjs) also downloads the Markdown file and looks for the warning there.
+
+## From preview to file
+
+- [Canvas rendering](../src/graphics.mjs) takes a time in seconds. The preview, final PNG and 360 encoded video frames use the same chart geometry. A separate full-size transparent canvas draws the lower third.
+- [MP4 writer](../src/mp4.mjs) takes AVC output from WebCodecs and writes a fixed-rate, single-track file. It rejects missing codec metadata and reordered frames. The browser determines encoder availability.
+- [ZIP writer](../src/archive.mjs) packages already-compressed PNG and MP4 bytes in store mode. It computes a CRC-32 per entry and uses fixed, flat file names.
+- [Build](../tools/build.mjs) inlines local modules, styles and an explicit list of fictional fixtures. A checked-in file can be compared byte for byte after a rebuild. Playwright is a development dependency only.
+
+## Review a change
+
+Start with the smallest invented counterexample. Identify which output would mislead an editor, write the failing assertion, change the model, and exercise the rendered file. [AGENTS.md](../AGENTS.md) records these conventions for future Codex sessions. [Verification](evaluation.md) separates model checks, browser checks and independent decoding.
