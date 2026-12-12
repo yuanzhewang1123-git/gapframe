@@ -1,0 +1,51 @@
+import { readFileSync, writeFileSync } from 'node:fs';
+import { resolve, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { parseCSV } from '../src/model.mjs';
+import { studioRace } from '../src/desk.mjs';
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const read = (part) => readFileSync(resolve(root, part), 'utf8');
+const cases = [
+  ['bay', '海湾夜赛', 'Bay Circuit', 'SOL', 'RIV', '2026.09.26'],
+  ['ridge', '北岭大奖赛', 'North Ridge', 'KAI', 'AZU', '2026.06.21'],
+  ['cape', '海角挑战赛', 'Cape Circuit', 'AVA', 'REN', '2026.05.17'],
+].map(([key, zh, en, a, b, date]) => ({
+  key,
+  zh,
+  en,
+  a,
+  b,
+  date,
+  mode: 'demo',
+  source: 'Gapframe  /  Demo',
+  rows: parseCSV(read('samples/' + key + '.csv')),
+}));
+const sample = JSON.parse(read('samples/race.json'));
+if (!studioRace(sample, 1, true).length)
+  throw Error('The synthetic race needs at least one eligible story.');
+const jsLiteral = (d) => JSON.stringify(d).replaceAll('<', '\\u003c');
+const js = ['model', 'window', 'quality', 'desk', 'archive', 'graphics', 'mp4', 'app']
+  .map((part) => {
+    const source = read('src/' + part + '.mjs');
+    return source
+      .replace(/^import\s+\{[^}]+\}\s+from ['"][^'"]+['"];$/gm, '')
+      .replace(/^export /gm, '');
+  })
+  .join('\n')
+  .replace(/\/\* LIBRARY \*\/\s*\[\]/, () => jsLiteral(cases))
+  .replace(/\/\* EVENT \*\/\s*\{\}/, () => jsLiteral(sample))
+  .replace(/\/\* EXAMPLE \*\/\s*''/, () => jsLiteral(read('samples/bay.csv')));
+const html = read('src/index.html')
+  .replace('/* CSS */', () => read('src/style.css'))
+  .replace('/* APP */', () => "'use strict';\n" + js);
+if (
+  /\/\* (APP|LIBRARY|EVENT|EXAMPLE|CSS) \*\//.test(html) ||
+  !html.includes('const library = [{') ||
+  /^import /m.test(html)
+)
+  throw Error('Incomplete inline bundle.');
+// All code is first party, the only inputs are fixtures under samples/.
+new Function(js);
+writeFileSync(resolve(root, 'index.html'), html);
+console.log('Built standalone index.html with three pairs and one synthetic race.');
