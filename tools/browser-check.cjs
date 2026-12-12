@@ -44,7 +44,91 @@ async function check(browser) {
     await result.delete();
     return body;
   };
-  await goto('?style=chart');
+  const featured = 'https://yuanzhewang1123-git.github.io/gapframe/docs/one-lap.html';
+  // A full local checkout carries all four clips beside the editor.
+  // A standalone copy must still point to the hosted film.
+  const offline = new URL('docs/one-lap.html?lang=zh&view=portrait', app).href;
+  const cold = await browser.newPage();
+  await cold.addInitScript(() => {
+    // Hold car decoding so the first navigation can be inspected independently.
+    HTMLImageElement.prototype.decode = () => new Promise(() => {});
+  });
+  await cold.goto(app + '?lang=zh&film=local&view=portrait', { waitUntil: 'domcontentloaded' });
+  assert.equal(await cold.locator('#trailer').evaluate((el) => el.href), offline);
+  await cold.close();
+  await goto('?lang=zh&film=local&view=portrait');
+  for (const link of ['#trailer', '#filmLink'])
+    assert.equal(await $(link).evaluate((el) => el.href), offline);
+  assert.doesNotMatch(await text('#filmLink'), /在线/);
+  const [film] = await Promise.all([page.waitForEvent('popup'), click('#trailer')]);
+  film.on('request', (r) => {
+    if (!/^(file|data|blob):/.test(r.url())) requests.push(r.url());
+  });
+  await film.locator('#tall[aria-pressed="true"]').waitFor({ timeout: 6500 });
+  await film.locator('#studio').click();
+  await film.locator('.story').first().waitFor({ timeout: 6500 });
+  assert.equal(await film.locator('#trailer').evaluate((el) => el.href), offline);
+  await film.close();
+  await goto('?lang=zh&sound=on');
+  assert.equal(await $('#trailer').isVisible(), true, 'The desktop header links to the film');
+  assert.equal(await $('#trailer').getAttribute('href'), featured + '?lang=zh');
+  await page.setViewportSize({ width: 365, height: 770 });
+  assert.equal(await $('#trailer').isVisible(), false);
+  assert.equal(await $('#filmLink').isVisible(), true);
+  assert.ok((await $('#scrub').boundingBox()).width > 160, 'Phone timeline remains practical to drag');
+  assert.equal(await $('#mixToggle span').isVisible(), true);
+  assert.match(await text('#mixToggle'), /有声/);
+  await noOverflow();
+  await page.setViewportSize({ width: 1400, height: 910 });
+  assert.equal(await $('#mixToggle').count(), 1, 'Choose an original sound mix for the whole story');
+  assert.equal(await $('#mixToggle').getAttribute('aria-pressed'), 'true');
+  assert.match(await text('#clipType'), /^(MOV|MP4)$/);
+  assert.match(await text('#format'), /有声/);
+  assert.equal(await $('#scrub').inputValue(), '15');
+  await click('#play');
+  await page.waitForFunction(() => {
+    const t = +document.querySelector('#scrub').value;
+    return t > 0.03 && t < 10;
+  });
+  await click('#play');
+  await click('#pack');
+  assert.match(await text('#kitVideoName'), /有声 MOV/);
+  await $('#withVideo').uncheck();
+  const audioKit = await getFile('#getPack', /\.zip$/);
+  for (const file of ['mix.wav', 'timing.wav', 'backing.wav', 'captions.srt', 'notes.md'])
+    assert.ok(audioKit.includes(file), file);
+  assert.ok(!audioKit.includes('clip.mov'));
+  const musicalDraft = await getFile('#saveDraft', /\.gapframe\.json$/);
+  assert.equal(JSON.parse(musicalDraft).style.sound, true);
+  await click('#technical');
+  assert.equal(await $('#mixToggle').isVisible(), false);
+  assert.equal(await text('#clipType'), 'MP4');
+  await click('#cinematic');
+  assert.match(await text('#clipType'), /^(MOV|MP4)$/);
+  await click('#mixToggle');
+  assert.equal(await text('#clipType'), 'MP4');
+  await click('#openImport');
+  await click('#kindCut');
+  await upload('#csv', 'score.json', 'application/json', musicalDraft);
+  await click('#load');
+  await $('#import').waitFor({ state: 'hidden' });
+  assert.equal(await $('#mixToggle').getAttribute('aria-pressed'), 'true');
+  assert.match(await text('#clipType'), /^(MOV|MP4)$/);
+  await goto('?lang=en&sound=on&sample=ridge');
+  assert.equal(await $('#trailer').getAttribute('href'), featured + '?lang=en');
+  assert.match((await getFile('#brief', /\.md$/)).toString(), /tones omitted/i);
+  await click('#mixToggle');
+  assert.equal(await $('#mixToggle').getAttribute('aria-pressed'), 'false');
+  await goto('?lang=zh&replay=47');
+  assert.equal(await $('#filmLink').count(), 1, 'A public example is reachable from the editor');
+  assert.equal(await $('#filmLink').getAttribute('href'), featured + '?lang=zh');
+  assert.equal(await $('#replay').isVisible(), true, 'The linked lap opens in the replay dialog');
+  assert.equal(await $('#gateLap').inputValue(), '47');
+  assert.equal(await $('#gatePlay').getAttribute('aria-pressed'), 'false');
+  await click('#gateDismiss');
+  await goto('?style=chart&replay=9999');
+  assert.equal(await $('#filmLink').getAttribute('href'), featured + '?lang=en');
+  assert.equal(await $('#replay').isVisible(), false);
   assert.equal(await $('#technical').getAttribute('aria-pressed'), 'true');
   assert.equal(await $('#races option').count(), 3);
   assert.match(await text('#mode'), /Fictional/);
@@ -53,6 +137,29 @@ async function check(browser) {
   assert.equal(await $('#records tr.selected').count(), 2);
   assert.equal(await $('#records tr').count(), 11);
   await click('#raw summary');
+  // Exercise a chart's source crossings too. The replay has its own short
+  // timeline and uses the same uncompressed audio as the WAV download.
+  assert.equal(await $('#replayLaunch').count(), 1, 'Hear the gap action');
+  await click('#replayLaunch');
+  assert.equal(await $('#gateLap').inputValue(), '46');
+  assert.match(await text('#gateRead'), /RIV.*0\.376/);
+  const audio = await getFile('#gateWave', /L46-376ms\.wav$/);
+  assert.equal(audio.toString('ascii', 0, 4), 'RIFF');
+  assert.equal(audio.readUInt32LE(24), 48000);
+  assert(audio.subarray(44, 44 + 48000 * 2).every((x) => !x));
+  assert(audio.subarray(44 + 48000 * 2, 44 + 48002 * 2).some((x) => x));
+  assert(audio.subarray(44 + 66048 * 2, 44 + 66050 * 2).some((x) => x));
+  await click('#gateNext');
+  assert.equal(await $('#gateLap').inputValue(), '47');
+  assert.match(await text('#gateRead'), /SOL.*0\.812/);
+  await click('#gatePlay');
+  await page.waitForFunction(
+    () => document.querySelector('#gatePlay').getAttribute('aria-pressed') === 'true'
+  );
+  await click('#gateBack');
+  assert.equal(await $('#gatePlay').getAttribute('aria-pressed'), 'false');
+  await click('#gateDismiss');
+  assert.equal(await $('#replay').isVisible(), false);
   await click('#play');
   await page.waitForFunction(() => Number(document.querySelector('#scrub').value) < 3);
   await click('#play');
@@ -271,7 +378,26 @@ async function check(browser) {
   await $('#import').waitFor({ state: 'hidden' });
   assert.match(await text('#lines'), /计时相同/);
   assert.doesNotMatch(await text('#lines'), /反超/);
-  console.log('Story export, car selection, cut restoration, camera changes and ties passed.');
+  await click('#replayLaunch');
+  assert.match(await text('#gateRead'), /计时相同/);
+  assert.match(await text('#gateNote'), /同时/);
+  await click('#gateDismiss');
+  await click('#openImport');
+  await upload('#csv', 'spread.csv', 'text/csv', 'lap,gap_s\n1,-60.001\n2,-0.001\n3,0.001');
+  await click('#load');
+  await $('#import').waitFor({ state: 'hidden' });
+  await click('#replayLaunch');
+  await $('#gateLap').selectOption('1');
+  assert.match(await text('#gateNote'), /超过 60 秒/);
+  assert.ok((await $('#gateMovie').isDisabled()) && (await $('#gateWave').isDisabled()));
+  await $('#gateLap').selectOption('2');
+  assert.match(await text('#gateNote'), /听起来可能只有一声/);
+  assert.ok(await $('#gateWave').isEnabled());
+  assert.equal(await $('#gateCanvas').isVisible(), true);
+  await click('#gateDismiss');
+  console.log(
+    'Story export, car selection, cut restoration, camera changes, timing audio, long gaps and ties passed.'
+  );
   await goto();
   let views = 0;
   for (const style of ['#technical', '#cinematic']) {
@@ -307,6 +433,12 @@ async function check(browser) {
       await click('#storyTab');
       await click('#tall');
       await noOverflow();
+      if (width === 320 || width === 820) {
+        await click('#replayLaunch');
+        assert(await $('#replay').evaluate((e) => e.scrollWidth <= e.clientWidth + 1));
+        assert.equal(await $('#gateCanvas').getAttribute('width'), '1080');
+        await click('#gateDismiss');
+      }
       await click('#wide');
     }
   }
@@ -320,7 +452,7 @@ async function check(browser) {
   const { elapsed } = await softwarePoster(resolve(__dirname, '../index.html'));
   console.log('Software Canvas poster visible in ' + elapsed + ' ms.');
   assert.ok(elapsed < 4000, 'Software Canvas first frame blocked the UI for ' + elapsed + ' ms');
-  const browser = await chromium.launch({ channel: 'chrome', headless: true });
+  const browser = await chromium.launch({ channel: 'chrome', headless: true, args: ['--mute-audio'] });
   try {
     await check(browser);
   } finally {
