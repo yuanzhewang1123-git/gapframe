@@ -1,12 +1,13 @@
 {
   "name": "gapframe-studio",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Bilingual post-race reporting and video graphics in one offline HTML file.",
   "private": true,
   "scripts": {
     "build": "node tools/build.mjs",
     "test": "node --test",
     "test:browser": "node tools/browser-check.cjs",
+    "test:media": "node tools/sound-check.cjs && node tools/replay-check.cjs && node tools/film-check.cjs",
     "check": "node --test && node tools/build.mjs && git diff --exit-code -- index.html"
   },
   "engines": {
