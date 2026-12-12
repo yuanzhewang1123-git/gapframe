@@ -1,6 +1,7 @@
 // Optional integration suite. Requires the Playwright dev tool and desktop Chrome.
 // All pages and files are local. No HTTP server or live data source is involved.
 const { chromium } = require('playwright');
+const { softwarePoster } = require('./poster-benchmark.cjs');
 const { pathToFileURL } = require('node:url');
 const { readFile } = require('node:fs/promises');
 const { resolve } = require('node:path');
@@ -316,6 +317,9 @@ async function check(browser) {
   );
 }
 (async () => {
+  const { elapsed } = await softwarePoster(resolve(__dirname, '../index.html'));
+  console.log('Software Canvas poster visible in ' + elapsed + ' ms.');
+  assert.ok(elapsed < 4000, 'Software Canvas first frame blocked the UI for ' + elapsed + ' ms');
   const browser = await chromium.launch({ channel: 'chrome', headless: true });
   try {
     await check(browser);
