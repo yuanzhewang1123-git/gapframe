@@ -43,7 +43,8 @@ async function check(browser) {
     await result.delete();
     return body;
   };
-  await goto();
+  await goto('?style=chart');
+  assert.equal(await $('#technical').getAttribute('aria-pressed'), 'true');
   assert.equal(await $('#races option').count(), 3);
   assert.match(await text('#mode'), /Fictional/);
   assert.match(await text('#formula'), /\(\+0\.812\) − \(−0\.376\) = \+1\.188/);
@@ -175,28 +176,126 @@ async function check(browser) {
   console.log(
     'Local file imports, story edits, chart, overlay, captions, source notes, kit and project round trip passed.'
   );
+  await goto('?lang=zh');
+  assert.equal(await $('#cinematic').getAttribute('aria-pressed'), 'true');
+  assert.match(await text('#lines'), /银车领先红车 0.376 秒/);
+  assert.equal(await $('#teamA').inputValue(), 'sf26');
+  assert.equal(await $('#teamB').inputValue(), 'w17');
+  await click('#chart');
+  await page.waitForFunction(() => +document.querySelector('#scrub').value < 3);
+  await click('#play');
+  await click('#edit');
+  await fill('#headline', '第 10 圈，红车来到前面');
+  assert.match(await text('#editWarning'), /L10/);
+  await fill('#headline', '只用一圈，红车来到前面');
+  assert.equal(await $('#editWarning').isVisible(), false);
+  await click('#editForm [type=submit]');
+  await click('#technical');
+  assert.doesNotMatch(await text('#stories'), /来到前面/);
+  assert.match(await text('#lines'), /SOL/);
+  await click('#cinematic');
+  assert.match(await text('#stories'), /来到前面/);
+  await click('#designTab');
+  await $('#teamA').selectOption('mcl40');
+  await click('#swapCars');
+  assert.equal(await $('#teamA').inputValue(), 'w17');
+  assert.equal(await $('#teamB').inputValue(), 'mcl40');
+  await $('#teamA').selectOption('mcl40');
+  assert.equal(await $('#teamB').inputValue(), 'w17');
+  await click('#storyTab');
+  assert.doesNotMatch(await text('#stories'), /来到前面/);
+  assert.match(await text('#lines'), /橙车比银车快了 1.188 秒/);
+  await click('#designTab');
+  await click('[data-palette=signal]');
+  assert.ok(await $('#swapCars').isDisabled());
+  await click('#storyTab');
+  assert.match(await text('#lines'), /绿车比蓝车快了/);
+  await click('#designTab');
+  await click('#resetLook');
+  await click('#storyTab');
+  assert.match(await text('#stories'), /来到前面/);
+  await click('#tall');
+  const currentCut = await getFile('#saveDraft', /story.*9x16\.gapframe\.json$/);
+  assert.equal(JSON.parse(currentCut).style.presentation, 'story');
+  assert.equal(JSON.parse(currentCut).style.palette, 'sf26-w17');
+  await goto('?style=chart');
+  await click('#openImport');
+  await click('#kindCut');
+  await upload('#csv', 'story.json', 'application/json', currentCut);
+  await click('#load');
+  await $('#import').waitFor({ state: 'hidden' });
+  assert.equal(await $('#cinematic').getAttribute('aria-pressed'), 'true');
+  assert.match(await text('#stories'), /来到前面/);
+  assert.equal(await $('#tall').getAttribute('aria-pressed'), 'true');
+  await click('#pack');
+  await $('#withVideo').uncheck();
+  const storyKit = await getFile('#getPack', /\.zip$/);
+  for (const name of ['poster.png', 'overlay.png', 'captions.srt', 'notes.md'])
+    assert.ok(storyKit.includes(name));
+  assert.ok(!storyKit.includes('chart.png'));
+  const audienceNotes = (await getFile('#brief', /\.md$/)).toString();
+  assert.match(audienceNotes, /车距仅示意/);
+  assert.match(audienceNotes, /SF-26/);
+  assert.match(audienceNotes, /0.376/);
+  // Exercise each camera in both orientations, including rendered captions.
+  await click('#designTab');
+  await click('#burn');
+  const frameId = () =>
+    $('#chart').evaluate((canvas) => {
+      const small = document.createElement('canvas');
+      small.width = 42;
+      small.height = 24;
+      small.getContext('2d').drawImage(canvas, 0, 0, 42, 24);
+      return small.toDataURL();
+    });
+  for (const id of ['#wide', '#tall']) {
+    await click(id);
+    const before = await frameId();
+    const shots = new Set();
+    for (const seconds of [2, 7.5, 12, 15]) {
+      await $('#scrub').evaluate((range, t) => {
+        range.value = String(t);
+        range.dispatchEvent(new Event('input'));
+      }, seconds);
+      shots.add(await frameId());
+    }
+    assert.equal(shots.size, 4);
+    assert.equal(await frameId(), before);
+  }
+  await click('#theme');
+  await click('#storyTab');
+  await click('#openImport');
+  await upload('#csv', 'tie.csv', 'text/csv', 'lap,gap_s\n1,0\n2,0\n3,0');
+  await click('#load');
+  await $('#import').waitFor({ state: 'hidden' });
+  assert.match(await text('#lines'), /计时相同/);
+  assert.doesNotMatch(await text('#lines'), /反超/);
+  console.log('Story export, car selection, cut restoration, camera changes and ties passed.');
   await goto();
   let views = 0;
-  for (let i = 0; i < 3; i++) {
-    await $('#races').selectOption(String(i));
-    for (let l = 0; l < 2; l++) {
-      await click('#lang');
-      for (const n of [0, 1, 2]) {
-        await $('#intervals button').nth(n).click();
-        for (const m of [0, 1, 2]) {
-          await $('#stories button').nth(m).click();
-          for (const format of ['#tall', '#wide']) {
-            await click(format);
-            assert.doesNotMatch(await text('#lines'), /undefined|NaN/);
-            assert.equal(await $('#draftStatus').isVisible(), false);
-            assert.equal(await $('.cue').count(), 3);
-            views++;
+  for (const style of ['#technical', '#cinematic']) {
+    await click(style);
+    for (let i = 0; i < 3; i++) {
+      await $('#races').selectOption(String(i));
+      for (let l = 0; l < 2; l++) {
+        await click('#lang');
+        for (const n of [0, 1, 2]) {
+          await $('#intervals button').nth(n).click();
+          for (const m of [0, 1, 2]) {
+            await $('#stories button').nth(m).click();
+            for (const format of ['#tall', '#wide']) {
+              await click(format);
+              assert.doesNotMatch(await text('#lines'), /undefined|NaN/);
+              assert.equal(await $('#draftStatus').isVisible(), false);
+              assert.equal(await $('.cue').count(), 3);
+              views++;
+            }
           }
         }
       }
     }
   }
-  assert.equal(views, 108);
+  assert.equal(views, 216);
   for (const width of [1540, 1200, 1050, 940, 820, 720, 580, 435, 390, 360, 320]) {
     await page.setViewportSize({ width, height: 840 });
     for (const lang of [1, 2]) {
@@ -213,7 +312,7 @@ async function check(browser) {
   assert.deepEqual(requests, []);
   assert.deepEqual(errors, []);
   console.log(
-    'Checked 108 story views, 11 viewport widths and both languages with no external requests or page errors.'
+    'Checked 216 story and chart views, 11 viewport widths and both languages with no external requests or page errors.'
   );
 }
 (async () => {

@@ -2,7 +2,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseCSV } from '../src/model.mjs';
-import { studioRace } from '../src/desk.mjs';
+import { studioRace, teams } from '../src/desk.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (part) => readFileSync(resolve(root, part), 'utf8');
@@ -25,7 +25,29 @@ const sample = JSON.parse(read('samples/race.json'));
 if (!studioRace(sample, 1, true).length)
   throw Error('The synthetic race needs at least one eligible story.');
 const jsLiteral = (d) => JSON.stringify(d).replaceAll('<', '\\u003c');
-const js = ['model', 'window', 'quality', 'desk', 'archive', 'graphics', 'mp4', 'app']
+const paintKeys = ['', ...Object.keys(teams).map((k) => k + '-')].flatMap((prefix) =>
+  ['top', 'hero', 'side'].map((k) => prefix + k)
+);
+const cars = Object.fromEntries(
+  paintKeys.map((key) => {
+    const data = readFileSync(resolve(root, 'src', key + '.webp'));
+    if (data.subarray(8, 12).toString() !== 'WEBP') throw Error('Expected WebP artwork');
+    return [key, 'data:image/webp;base64,' + data.toString('base64')];
+  })
+);
+const js = [
+  'model',
+  'window',
+  'quality',
+  'desk',
+  'archive',
+  'story',
+  'brand',
+  'cinema',
+  'graphics',
+  'mp4',
+  'app',
+]
   .map((part) => {
     const source = read('src/' + part + '.mjs');
     return source
@@ -33,6 +55,7 @@ const js = ['model', 'window', 'quality', 'desk', 'archive', 'graphics', 'mp4', 
       .replace(/^export /gm, '');
   })
   .join('\n')
+  .replace(/\/\* CARS \*\/\s*\{\}/, () => jsLiteral(cars))
   .replace(/\/\* LIBRARY \*\/\s*\[\]/, () => jsLiteral(cases))
   .replace(/\/\* EVENT \*\/\s*\{\}/, () => jsLiteral(sample))
   .replace(/\/\* EXAMPLE \*\/\s*''/, () => jsLiteral(read('samples/bay.csv')));
@@ -40,12 +63,12 @@ const html = read('src/index.html')
   .replace('/* CSS */', () => read('src/style.css'))
   .replace('/* APP */', () => "'use strict';\n" + js);
 if (
-  /\/\* (APP|LIBRARY|EVENT|EXAMPLE|CSS) \*\//.test(html) ||
+  /\/\* (APP|CARS|LIBRARY|EVENT|EXAMPLE|CSS) \*\//.test(html) ||
   !html.includes('const library = [{') ||
   /^import /m.test(html)
 )
   throw Error('Incomplete inline bundle.');
-// All code is first party, the only inputs are fixtures under samples/.
+// Check the final bundle after inlining the original artwork and timing fixtures.
 new Function(js);
 writeFileSync(resolve(root, 'index.html'), html);
 console.log('Built standalone index.html with three pairs and one synthetic race.');
