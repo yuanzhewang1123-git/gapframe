@@ -1,14 +1,14 @@
 # Gapframe
 
-**Turn lap timing into a 15-second race graphic and a reporting note you can check.** Choose a battle, edit the copy, and export in English or Simplified Chinese. The studio runs in a single HTML file.
+**Turn lap times into a 15-second race story.** Make a video for viewers who have never read a timing chart. Switch to the chart to check every number, then export a poster, captions and reporting notes from the same cut.
 
-[**Open the studio**](https://yuanzhewang1123-git.github.io/gapframe/) · [中文界面](https://yuanzhewang1123-git.github.io/gapframe/?lang=zh) · [Portrait example](https://yuanzhewang1123-git.github.io/gapframe/?view=portrait&palette=sunset) · [中文指南](docs/zh.md)
+[**Watch the 15s example**](https://yuanzhewang1123-git.github.io/gapframe/docs/watch.html?lang=en) · [Open the editor](https://yuanzhewang1123-git.github.io/gapframe/) · [看中文成片](https://yuanzhewang1123-git.github.io/gapframe/docs/watch.html?lang=zh) · [中文编辑器](https://yuanzhewang1123-git.github.io/gapframe/?lang=zh) · [中文指南](docs/zh.md)
 
-[![A recorded walk through the fictional Harbor Sprint, from picking a pair and checking the times to producing a media kit](docs/walkthrough.gif)](docs/walkthrough.mp4)
+[![Two illustrated racing cars in the Bay Circuit sample. Red goes from 0.376 seconds behind to 0.812 seconds ahead in one lap.](docs/demo.webp)](https://yuanzhewang1123-git.github.io/gapframe/docs/watch.html?lang=en)
 
-[Full walkthrough · 34s](docs/walkthrough.mp4) · [Exported clip · 15s](docs/demo.mp4) · [Caption track](docs/demo.srt) · [Source note](docs/example.md) · [Still preview](docs/studio.png)
+[Portrait video](https://yuanzhewang1123-git.github.io/gapframe/docs/watch.html?lang=en&view=portrait) · [Lap chart](https://yuanzhewang1123-git.github.io/gapframe/?style=chart) · [15s MP4](https://yuanzhewang1123-git.github.io/gapframe/docs/demo.mp4) · [Caption track](docs/demo.srt) · [Source note](docs/example.md)
 
-All bundled events, drivers and timings are fictional. This is an independent post-race tool. It has no live feed, tracking scripts or account requirement.
+The events, drivers and timing samples are fictional. The studio runs in one offline HTML file with no account, live feed or analytics. The three 2026 launch liveries are independent illustrations on an original model. Team and sponsor marks belong to their respective owners. Gapframe is independent of the series and teams.
 
 ## Was it a 0.812-second lead or a 1.188-second gain?
 
@@ -16,22 +16,40 @@ Both. In the [Bay Circuit sample](samples/bay.csv), SOL starts lap 47 **0.376 se
 
 A headline, chart and caption can easily mix up these numbers. Gapframe computes them once in integer milliseconds. The source panel highlights both observations and shows the equation. A change of order at the line cannot tell you where or why it happened.
 
+## Choose a presentation
+
+| Race story | Lap chart |
+| --- | --- |
+| Color names, an overhead view of the line, a side view and a cover frame | Signed gaps, a zero line and selectable lap-end readings |
+| [Red and Silver](https://yuanzhewang1123-git.github.io/gapframe/?style=story) · [Orange and Silver](https://yuanzhewang1123-git.github.io/gapframe/?style=story&palette=mcl40-w17&sample=ridge) | [Inspect the same example](https://yuanzhewang1123-git.github.io/gapframe/?style=chart&palette=sf26-w17) |
+
+The cars keep their lanes when the order changes. Their spacing is illustrative. **Design** includes [three launch liveries](docs/artwork.md), six ordered pairings and four original color palettes. You can swap the paint assignments without changing a single reading. Story text follows the chosen colors. Each palette keeps its own edits during the session.
+
 ## Try a cut
 
 1. **Find stories** scans the fictional four-car Harbor Sprint. Pick the leaders or look at the 0.179-second margin between KAI and AZU. To work offline, save [index.html](index.html) locally and open it in a browser.
-2. Set the window length and change the end lap beside **Story angles**. Hover or tap a crossing. Open **Source check** to inspect the signed gaps and verify a claim.
-3. **Edit** the headline, three timed cues and news lead. Times missing from the selected data trigger a review notice. **Design** changes the channel credit, local logo, palette and burned-in captions.
+2. Set the window length and change the end lap beside **Story angles**. Choose **Lap chart** to hover or tap a crossing. Open **Source check** to inspect the signed gaps and verify a claim.
+3. **Edit** the headline, three timed cues and news lead. Unmatched times and explicit lap numbers outside the selected window trigger a review notice. **Design** changes the channel credit, local logo, palette and burned-in captions.
 4. **Media kit** puts the selected outputs in one ZIP. **Save project** keeps the current angle, crossings, language and design for later. Reopen it through **Import → Project** and reselect your logo.
 
 | File | In the edit |
 | --- | --- |
 | `clip.mp4` | Optional 15-second silent H.264 clip at 24 fps, 1920 × 1080 or 1080 × 1920 |
-| `chart.png` | Full-resolution chart with the two relevant crossings or closest margin |
+| `poster.png` or `chart.png` | Full-resolution race cover or lap chart in the selected orientation |
 | `overlay.png` | Transparent lower third that fits the selected video frame |
 | `captions.srt` | Three five-second cues using the same text as the narration |
 | `notes.md` | News lead, script, equation, selected readings, caveats and supplied source |
 
 Desktop Chrome was used for video verification. MP4 requires browser H.264 encoding support. If unavailable, leave video unchecked and export the rest of the kit. The narration is editable text, with no recorded voice or music.
+
+<details>
+<summary>Watch the workflow in the editor</summary>
+
+[![Edited walkthrough of the Harbor Sprint, including the source check and livery picker](docs/walkthrough.gif)](https://yuanzhewang1123-git.github.io/gapframe/docs/walkthrough.mp4)
+
+[Full walkthrough · 44s](https://yuanzhewang1123-git.github.io/gapframe/docs/walkthrough.mp4) · [Studio screenshot](docs/studio.png)
+
+</details>
 
 ## Bring a timing sheet
 
@@ -62,6 +80,7 @@ node tools/scan.mjs samples/race.json
 
 For the optional browser suite, install desktop Chrome and run `npm ci --ignore-scripts` followed by `npm run test:browser`. The [workflow](.github/workflows/check.yml) checks the model, reproducible build and browser behavior on pushes and pull requests.
 
+- [How the artwork is built](docs/artwork.md) covers the Blender model, launch references and runtime rendering.
 - [Engineering notes](docs/engineering.md) explain how Codex-assisted development surfaced a false red flag and a lost source warning.
-- [Reproduce the checks](docs/evaluation.md) covers seeded timing traces, 108 rendered combinations and independent MP4 decoding.
+- [Reproduce the checks](docs/evaluation.md) covers seeded timing traces, 216 rendered combinations and independent MP4 decoding.
 - [Try the reporting exercise](docs/pilot.md) if you make race videos or write recaps.
