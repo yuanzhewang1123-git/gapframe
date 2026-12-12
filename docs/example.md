@@ -12,6 +12,12 @@ Bay Circuit · SOL in red and RIV in silver. After lap 46, Silver led Red by 0.3
 - 5–10s  Red was 1.188s faster than Silver on lap 47.
 - 10–15s  At the end of lap 47, Red was ahead by 0.812s.
 
+## Sound cue sheet
+
+A is the lower tone and B the higher one. Times start at the first video frame. Music and engines are synthesized.
+- Lap 46 · A 2.126s / B 1.750s
+- Lap 47 · A 10.750s / B 11.562s
+
 ## Calculation and limits
 
 Silver by 0.376s   →   Red by 0.812s
