@@ -1,0 +1,31 @@
+name: Creator or reporter feedback
+description: Tell us how the fictional cut worked in your edit or reporting workflow.
+body:
+  - type: markdown
+    attributes:
+      value: Please describe the demo only. Leave out private timing records, unpublished footage and identifying details.
+  - type: dropdown
+    id: output
+    attributes:
+      label: What did you try to make?
+      options:
+        - A short vertical clip
+        - A horizontal video or transparent graphic
+        - A written recap with figures
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: What could you use directly and what did you have to redo?
+    validations:
+      required: true
+  - type: textarea
+    id: trust
+    attributes:
+      label: Which number or claim was hardest to verify?
+  - type: input
+    id: editor
+    attributes:
+      label: Editing or publishing tool, if relevant

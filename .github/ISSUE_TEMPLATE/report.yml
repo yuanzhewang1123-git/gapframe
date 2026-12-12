@@ -1,0 +1,36 @@
+name: Report a bug or an unclear claim
+description: Help reproduce a calculation, caption, import or export problem.
+body:
+  - type: markdown
+    attributes:
+      value: Please use a fictional example. Issues are public. Keep timing feeds, links with tokens and unpublished work private.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where did the issue appear?
+      options:
+        - Event scan or CSV import
+        - Numbers or wording
+        - Chart and captions
+        - Media or project export
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we reproduce it?
+      description: Give the demo, window, end lap, angle, language and steps. A few invented CSV rows also work.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What happened and what did you expect?
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Browser and platform
+      placeholder: Chrome on macOS, saved HTML file
