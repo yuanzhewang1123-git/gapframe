@@ -197,15 +197,21 @@ function backdrop(stage, side) {
     streak(g, start, y, -start, y, day ? '#333e5015' : '#03060c78', 21);
     streak(g, start, y + 9, -start, y + 9, '#d2ecff25', 1.5);
   }
-  g.save();
-  g.filter = 'blur(2px)';
+  // Batch the out-of-focus lights before applying a single blur. Filtering
+  // hundreds of strokes individually can stall CPU-backed Canvas for seconds.
+  const lights = surface(w + 320, 360);
+  const originX = lights.canvas.width / 2;
+  lights.translate(originX, 344);
   for (let i = 0; i < 690; i++) {
     const x = (r() - 0.5) * 1.9 * w,
       y = -r() * r() * 310 - 22;
     const tint = ['#daedff', '#e0f7ff', '#ffddb3', '#4795fe', light][Math.floor(r() * 5)];
-    g.globalAlpha = (day ? 0.23 : 0.67) * r() * (1 + y / 350);
-    streak(g, x, y, x + 3 + r() * 28, y, tint, 1 + r() * 6);
+    lights.globalAlpha = (day ? 0.23 : 0.67) * r() * (1 + y / 350);
+    streak(lights, x, y, x + 3 + r() * 28, y, tint, 1 + r() * 6);
   }
+  g.save();
+  g.filter = 'blur(2px)';
+  g.drawImage(lights.canvas, -originX, -344);
   g.restore();
   for (let i = 0; i < 24; i++) {
     let y = -32 - r() * 280;
