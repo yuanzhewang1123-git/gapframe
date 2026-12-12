@@ -1,0 +1,24 @@
+name: Check
+
+on: [push, pull_request]
+permissions:
+  contents: read
+
+jobs:
+  studio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Verify timing model, exports and checked-in build
+        run: npm run check
+      - name: Install pinned browser test tools
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Exercise the offline studio in Chrome
+        run: npm run test:browser
