@@ -28,11 +28,27 @@ Chrome on the CI runner timed out when switching from the lap chart to the illus
 
 In five paired local runs the median time from opening a file to reading the first poster went from **5,938 ms to 208 ms**. The [method, raw timings and reproducible command](evaluation.md#software-canvas) describe this particular machine and build.
 
+## When a codec adds 44 milliseconds
+
+The [isolated crossing](../src/replay.mjs) puts both tones into one 48 kHz PCM buffer. Every millisecond is 48 samples. The preview follows the audio element’s clock. A slow animation callback can drop a picture without moving the second tone. The MOV writer uses [QuickTime audio sample descriptions](https://developer.apple.com/documentation/quicktime-file-format/sound_sample_descriptions) and retains the signed little-endian samples. A browser with only a 24 fps AVC profile initially added an extra 1,000 samples to the silent tail of some MOVs. Rounding the tail to the common 24 fps frame grid made the WAV and both MOV profiles agree.
+
+For a shared MP4 the browser can encode a different audio format. In one local run with the macOS AAC-LC encoder, the first packet had a timestamp of zero. The waveform began 2,112 samples later than expected. That is **44 ms**, enough to detach the bell from the line by over one frame of the 24 fps story. Hard-coding 2,112 would bake this machine’s behavior into other devices.
+
+The [AAC path](../src/aac.mjs) encodes the actual story mix, decodes the packets and compares three short sections with the original waveform. First differences emphasize the transients. The three estimates must agree within two samples. The [MP4 writer](../src/mp4.mjs) represents the measured delay with an edit list and marks the packet dependency with a roll group. It keeps movie time and audio time in their own units. The [WebCodecs AAC registration](https://www.w3.org/TR/webcodecs-aac-codec-registration/) and Apple’s [worked example of encoder delay](https://developer.apple.com/documentation/quicktime-file-format/example_representing_encoder_delay_explicitly) describe the underlying formats.
+
+If AAC is unavailable, the browser rejects the configuration, or the offset is uncertain, the editor downloads the full PCM MOV. The [release check](../tools/sound-check.cjs) exercises both an unavailable encoder and one that promises support then throws. In a separate check, FFmpeg decoded the shared Chinese landscape and English portrait MP4s. Both measured a residual offset of zero samples at the test windows. This is a synchronization result on the tested system. AAC remains a lossy format.
+
+## A time gap can be longer than the shot
+
+A fixed 15-second cut has limited room for a long duel. The [story clock](../src/soundtrack.mjs) reads the two actual overhead shots. This matters when the highlighted story is the nearest approach and the middle graphic shows a third lap. Both timing tones in a shot must fit, with room left for the viewer to read the result. Above 2.5 seconds, the shot keeps its numeric label, the cue sheet records the omission and neither tone plays. The interval is never accelerated. The independent insert offers up to 60 seconds of uncompressed time.
+
+The [3D production](../film/README.md) uses a separate shot list, stereo stems and a higher frame rate. It loads the saved Bay Circuit project. The [fixture test](../test/film.test.mjs) links it to the same CSV and signed readings as the web editor.
+
 ## From preview to file
 
 - [Canvas rendering](../src/graphics.mjs) takes a time in seconds. The preview, final PNG and 360 encoded video frames use the same renderer. The [audience script](../src/story.mjs) selects the two readings and the gain for the [illustrated scenes](../src/cinema.mjs). A separate full-size transparent canvas draws the lower third.
-- [MP4 writer](../src/mp4.mjs) takes AVC output from WebCodecs and writes a fixed-rate, single-track file. It places the index before the media samples for progressive playback. A test locates the first chunk after the variable-size index. The writer rejects missing codec metadata and reordered frames. The browser determines encoder availability.
-- [ZIP writer](../src/archive.mjs) packages already-compressed PNG and MP4 bytes in store mode. It computes a CRC-32 per entry and uses fixed, flat file names.
+- [Container writer](../src/mp4.mjs) packages fixed-rate H.264, optionally paired with AAC in MP4 or PCM in MOV. It places the index before the media samples for progressive playback. A test locates the first chunk after the variable-size index. The writer rejects missing codec metadata and reordered frames. The browser determines encoder availability.
+- [ZIP writer](../src/archive.mjs) packages graphics, media, text and audio bytes in store mode. It computes a CRC-32 per entry and uses fixed, flat file names.
 - [Build](../tools/build.mjs) inlines local modules, styles and an explicit list of fictional fixtures, plus the [original car renders](artwork.md). A checked-in file can be compared byte for byte after a rebuild. Playwright is a development dependency only.
 
 ## Review a change

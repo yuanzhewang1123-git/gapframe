@@ -8,7 +8,7 @@
     <meta name="referrer" content="no-referrer" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; media-src 'self' data:; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; media-src 'self' file: data:; img-src 'self' file: data:; base-uri 'none'; form-action 'none'"
     />
     <title>One lap. Red ahead. · Gapframe</title>
     <meta
@@ -280,6 +280,85 @@
         }
       }
 
+      #start {
+        display: flex;
+        position: absolute;
+        align-items: center;
+        justify-content: center;
+        gap: 11px;
+        left: 50%;
+        bottom: 8.5%;
+        padding: 13px 21px;
+        border: 1px solid #f5f6f8;
+        border-radius: 100px;
+        background: #fafcff;
+        color: #12151b;
+        box-shadow: 0 2px 26px #06091288;
+        font-size: clamp(12px, 1.12vw, 17px);
+        font-weight: 730;
+        transform: translateX(-50%);
+      }
+      #start[hidden] {
+        display: none;
+      }
+      #start svg {
+        width: 14px;
+        fill: currentColor;
+      }
+      #start:hover {
+        background: #e6ecf7;
+        text-decoration: none;
+      }
+      .tall #start {
+        bottom: 9%;
+      }
+      #cc {
+        font:
+          700 13px/1 -apple-system,
+          Arial,
+          sans-serif;
+      }
+      #cc span {
+        border: 1.5px solid currentColor;
+        border-radius: 4px;
+        padding: 2px 3px;
+      }
+      #cc[aria-pressed='true'] span {
+        background: #fff;
+        color: #12151b;
+      }
+      video::cue {
+        font-family: -apple-system, 'Helvetica Neue', Arial, 'PingFang SC', sans-serif;
+        background: #080a13df;
+        font-weight: 600;
+      }
+      @media (max-width: 650px) {
+        #start {
+          padding: 9px 14px;
+          gap: 8px;
+          bottom: 6%;
+        }
+        #start svg {
+          width: 11px;
+        }
+        .tall #start {
+          padding: 12px 16px;
+        }
+        #controls #cc {
+          font-size: 11px;
+        }
+      }
+      @media (max-width: 380px) {
+        body #controls {
+          gap: 5px;
+        }
+        body #controls button {
+          min-width: 23px;
+        }
+        body #clock {
+          font-size: 10px;
+        }
+      }
       #controls {
         display: flex;
         align-items: center;
@@ -365,19 +444,36 @@
     </header>
     <main>
       <div class="layout">
-        <h1><b id="event">Bay Circuit</b><span id="time">15s · Silent</span></h1>
+        <h1><b id="event">Bay Circuit</b><span id="time">15s · Sound</span></h1>
         <div class="toggle" role="group" aria-label="Aspect ratio / 画幅">
           <button id="wide" aria-pressed="true">16:9</button>
           <button id="tall" aria-pressed="false">9:16</button>
         </div>
       </div>
       <div class="screen">
-        <video playsinline muted preload="metadata" poster="demo.webp"></video>
+        <video playsinline preload="none" poster="demo.webp"></video>
+        <button id="start" hidden>
+          <svg viewBox="0 0 18 20" aria-hidden="true"><path d="M1 1v18L17 10Z" /></svg>
+          <span id="startText">Play with sound</span>
+        </button>
         <noscript><a href="demo.mp4">Watch MP4</a></noscript>
       </div>
       <div id="controls" hidden>
         <button id="play" aria-label="Play / 播放">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path id="glyph" d="M5 2l16 10L5 22z" /></svg>
+        </button>
+        <button id="mute" aria-label="Mute / 静音">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M2 9h5l6-5v16l-6-5H2z" />
+            <path
+              id="volume"
+              fill="none"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-width="1.9"
+              d="M16 8a5 5 0 0 1 0 8m3-11a10 10 0 0 1 0 14"
+            />
+          </svg>
         </button>
         <input
           id="seek"
@@ -389,6 +485,7 @@
           aria-label="Seek / 播放进度"
         />
         <span id="clock">0:00 / 0:15</span>
+        <button id="cc" aria-pressed="false" aria-label="Captions / 字幕"><span>CC</span></button>
         <button id="full" aria-label="Full screen / 全屏">
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M3 10V3h7v2H5v5zm11-7h7v7h-2V5h-5zM3 14h2v5h5v2H3zm16 0h2v7h-7v-2h5z" />
@@ -398,7 +495,8 @@
       <p id="error" hidden></p>
       <footer>
         <span id="note">Fictional event · Illustrative car spacing</span
-        ><a id="file" href="demo.mp4" download>Download MP4 ↓</a>
+        ><a id="feature" href="one-lap.html">3D film with sound ↗</a>
+        <a id="file" href="demo.mp4" download>Download MP4 ↓</a>
       </footer>
     </main>
     <script>
@@ -410,8 +508,65 @@
         ? params.get('view') === 'portrait'
         : matchMedia('(max-width:660px) and (orientation:portrait)').matches;
       const captions = (cn, en) => (zh ? cn : en);
+      const subtitles = {
+        zh: [
+          '第 46 圈结束时，银车领先红车 0.376 秒。',
+          '第 47 圈，红车比银车快了 1.188 秒。',
+          '第 47 圈结束，红车反超了！现在领先 0.812 秒。',
+        ],
+        en: [
+          'After lap 46, Silver led Red by 0.376s.',
+          'Red was 1.188s faster than Silver on lap 47.',
+          'At the end of lap 47, Red was ahead by 0.812s.',
+        ],
+      };
+      const cues = video.addTextTrack('captions', 'Gapframe');
+      let showCues = false;
+      function syncCaptions() {
+        cues.mode = 'hidden';
+        for (const cue of Array.from(cues.cues || [])) cues.removeCue(cue);
+        const text = captions(subtitles.zh, subtitles.en);
+        text.forEach((body, i) => {
+          const mark = captions(['，', '，', '！'], [' led', ' faster', ','])[i];
+          const after = body.indexOf(mark) + mark.length;
+          const text = tall ? body.slice(0, after) + '\n' + body.slice(after).trimStart() : body;
+          const cue = new VTTCue(i * 5, (i + 1) * 5, text);
+          cue.snapToLines = false;
+          cue.line = tall ? 77 : 81;
+          cue.size = 89;
+          cues.addCue(cue);
+        });
+        cues.mode = showCues ? 'showing' : 'disabled';
+        byId('cc').setAttribute('aria-pressed', String(showCues));
+        const title = captions('字幕', 'Captions');
+        byId('cc').title = title;
+        byId('cc').setAttribute('aria-label', title);
+      }
+      function syncSound() {
+        const quiet = video.muted;
+        const label = quiet ? captions('取消静音', 'Unmute') : captions('静音', 'Mute');
+        byId('volume').setAttribute(
+          'd',
+          quiet ? 'M16 9l6 6m0-6-6 6' : 'M16 8a5 5 0 0 1 0 8m3-11a10 10 0 0 1 0 14'
+        );
+        byId('mute').title = label;
+        byId('mute').setAttribute('aria-label', label);
+        byId('startText').textContent = quiet
+          ? captions('静音播放', 'Play muted')
+          : captions('播放有声成片', 'Play with sound');
+      }
+      byId('mute').onclick = () => {
+        video.muted = !video.muted;
+        syncSound();
+      };
+      byId('cc').onclick = () => {
+        showCues = !showCues;
+        syncCaptions();
+      };
+      video.onvolumechange = syncSound;
       function syncPlay() {
         const ended = video.ended;
+        byId('start').hidden = !video.paused || video.currentTime > 0;
         byId('glyph').setAttribute(
           'd',
           ended
@@ -434,7 +589,7 @@
       };
       const seek = byId('seek');
       byId('controls').hidden = false;
-      byId('play').onclick = video.onclick = toggle;
+      byId('start').onclick = byId('play').onclick = video.onclick = toggle;
       video.ontimeupdate = () => {
         seek.value = video.currentTime;
         byId('clock').textContent =
@@ -442,6 +597,7 @@
       };
       seek.oninput = () => {
         video.currentTime = Number(seek.value);
+        syncPlay();
       };
       for (const event of ['pause', 'play', 'ended', 'loadedmetadata'])
         video.addEventListener(event, syncPlay);
@@ -463,7 +619,7 @@
       function show(first = false) {
         const tr = (cn, en) => (zh ? cn : en);
         const pos = first || video.ended ? 0 : video.currentTime;
-        const resume = first ? !matchMedia('(prefers-reduced-motion: reduce)').matches : !video.paused;
+        const resume = !first && !video.paused;
         const file = tall ? tr('portrait-zh', 'portrait') : tr('story-zh', 'demo');
         const url = '?lang=' + tr('zh', 'en') + '&view=' + (tall ? 'portrait' : 'landscape');
         document.documentElement.lang = tr('zh-CN', 'en');
@@ -471,15 +627,21 @@
         document.querySelector('main').classList.toggle('tall', tall);
         byId('lang').textContent = tr('EN', '中文');
         byId('event').textContent = tr('海湾夜赛', 'Bay Circuit');
-        byId('time').textContent = tr('15 秒 · 无声', '15s · Silent');
+        byId('time').textContent = tr('15 秒 · 有声', '15s · Sound');
         byId('note').textContent = tr(
           '虚构赛事 · 车距仅示意过线顺序',
           'Fictional event · Illustrative car spacing'
         );
         byId('studio').textContent = tr('编辑这条短片 ↗', 'Edit this story ↗');
-        byId('studio').href = '../index.html' + url + '&style=story';
+        byId('studio').href =
+          '../index.html' +
+          url +
+          '&style=story&sound=on' +
+          (location.protocol === 'file:' ? '&film=local' : '');
         byId('file').textContent = tr('下载 MP4 ↓', 'Download MP4 ↓');
         byId('file').href = file + '.mp4';
+        byId('feature').textContent = tr('3D 有声短片 ↗', '3D film with sound ↗');
+        byId('feature').href = 'one-lap.html' + url;
         byId('wide').setAttribute('aria-pressed', String(!tall));
         byId('tall').setAttribute('aria-pressed', String(tall));
         byId('error').hidden = true;
@@ -499,7 +661,12 @@
         };
         video.poster = file + '.webp';
         if (video.getAttribute('src') !== file + '.mp4') video.src = file + '.mp4';
-        if (pos > 0) video.currentTime = pos;
+        if (pos > 0) {
+          video.preload = 'metadata';
+          video.currentTime = pos;
+        }
+        syncCaptions();
+        syncSound();
         if (resume) video.play().catch(() => {});
         syncPlay();
         if (location.protocol.startsWith('http')) history.replaceState(null, '', url);
@@ -520,6 +687,9 @@
           show();
         }
       };
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) video.pause();
+      });
       show(true);
     </script>
   </body>

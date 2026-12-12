@@ -1,0 +1,1369 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#080b10" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; media-src 'self' file:; img-src 'self' data: file:; form-action 'none'; base-uri 'none'"
+    />
+    <title>One lap · Gapframe</title>
+    <meta
+      name="description"
+      content="Two cars, two tones and a one-lap reversal. A 15-second animated timing story with synthetic data."
+    />
+    <meta property="og:title" content="One lap · Hear the gap" />
+    <meta
+      property="og:description"
+      content="Watch a 15-second fictional race story, listen to the timing gaps and inspect each crossing."
+    />
+    <meta property="og:image" content="https://yuanzhewang1123-git.github.io/gapframe/docs/share.jpg" />
+    <meta
+      property="og:image:alt"
+      content="An independent illustration of two single-seater racing cars at night."
+    />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 38 30'%3E%3Cpath fill='%23ff515d' d='M9 2h8L9 28H1zm11 0h8l-5 17h-8zm11 0h7l-2.5 9h-7z'/%3E%3C/svg%3E"
+    />
+    <style>
+      :root {
+        --bg: #090c11;
+        --soft: #adb7c8;
+        --line: #2a303b;
+        --silver: #62e4d8;
+        --red: #ff5966;
+        font:
+          16px/1.48 -apple-system,
+          BlinkMacSystemFont,
+          'Helvetica Neue',
+          'Segoe UI',
+          'PingFang SC',
+          sans-serif;
+        background: var(--bg);
+        color: #f5f7fb;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: radial-gradient(ellipse 64% 770px at 31% -24%, #1f2837 0%, transparent 85%);
+      }
+      [hidden] {
+        display: none !important;
+      }
+      a,
+      button {
+        color: inherit;
+        font: inherit;
+        cursor: pointer;
+        outline-offset: 5px;
+        text-decoration: none;
+      }
+      button {
+        padding: 0;
+        border: 0;
+        background: none;
+      }
+      button:focus-visible,
+      a:focus-visible {
+        outline: 3px solid var(--silver);
+      }
+      a:hover {
+        color: white;
+        text-decoration: underline;
+        text-underline-offset: 4px;
+      }
+      h1,
+      h2,
+      p {
+        margin: 0;
+      }
+      .frame {
+        width: min(92%, 1460px);
+        margin: 0 auto;
+      }
+      header {
+        border-bottom: 1px solid var(--line);
+        background: #0b0f15b3;
+      }
+      nav,
+      .left,
+      .tools,
+      .word,
+      .action,
+      .top,
+      .playLabel,
+      .rib,
+      .ahead,
+      .cliplinks,
+      .playerfoot,
+      footer,
+      .more {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+      nav,
+      .top,
+      .rib,
+      .playerfoot,
+      footer {
+        justify-content: space-between;
+      }
+      nav {
+        height: 80px;
+      }
+      .word {
+        gap: 9px;
+        font-size: 28px;
+        font-weight: 810;
+        letter-spacing: -1.2px;
+      }
+      .word svg {
+        width: 33px;
+        color: var(--red);
+      }
+      .word:hover {
+        text-decoration: none;
+      }
+      .left {
+        gap: 21px;
+      }
+      .series {
+        font-size: 12px;
+        letter-spacing: 2px;
+        color: #a6b0bd;
+        border-left: 1px solid #363c46;
+        padding: 3px 0 3px 22px;
+        font-weight: 680;
+      }
+      .tools {
+        gap: 23px;
+      }
+      #language {
+        font-size: 15px;
+        min-width: 35px;
+        min-height: 42px;
+        font-weight: 660;
+      }
+      .action {
+        font-size: 15px;
+        font-weight: 670;
+        color: #11151b;
+        padding: 12px 17px;
+        gap: 9px;
+        border-radius: 9px;
+        background: #f1f4f9;
+      }
+      .action:hover {
+        color: #0b1016;
+        background: #fff;
+        text-decoration: none;
+      }
+      svg {
+        display: block;
+        flex: none;
+      }
+      .action svg {
+        width: 15px;
+        height: 15px;
+      }
+      .stage {
+        display: grid;
+        grid-template-columns: minmax(0, 2.24fr) minmax(335px, 1fr);
+        align-items: center;
+        gap: clamp(28px, 4.3vw, 75px);
+        padding: clamp(37px, 5.1vw, 73px) 0 36px;
+      }
+      .viewer {
+        min-width: 0;
+      }
+      .screen {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 16/9;
+        overflow: hidden;
+        border-radius: 16px;
+        isolation: isolate;
+        background: #080a11;
+        box-shadow: 0 16px 48px #0003;
+      }
+      .screen:after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        box-shadow: inset 0 0 0 1px #cfdcff1a;
+        pointer-events: none;
+      }
+      html[lang='en'] .portrait video:not(:fullscreen)::cue {
+        font-size: clamp(13px, 4.32cqw, 19px);
+      }
+      video::cue {
+        font-family: -apple-system, 'Helvetica Neue', Arial, 'PingFang SC', sans-serif;
+        background-color: #080a13ed;
+      }
+      @media (max-width: 530px) {
+        main:not(.portrait) video:not(:fullscreen)::cue {
+          font-size: 13px;
+        }
+      }
+      video {
+        width: 100%;
+        height: 100%;
+        display: block;
+        background: #080c15;
+        object-fit: cover;
+      }
+      #intro {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        justify-content: space-between;
+        overflow: hidden;
+        padding: 5.7% 5.5%;
+        width: 100%;
+        text-align: left;
+        border-radius: inherit;
+        background:
+          linear-gradient(
+            180deg,
+            #030815e8,
+            #04081370 29%,
+            transparent 47%,
+            #05081718 65%,
+            #030610b3 100%
+          ),
+          linear-gradient(95deg, #03051042, transparent 60%);
+      }
+      .smallcap {
+        display: block;
+        font-size: clamp(13px, 1.08vw, 17px);
+        font-weight: 670;
+        letter-spacing: 0.11em;
+        color: #e3e9f4;
+      }
+      .smallcap:before {
+        content: '';
+        display: inline-block;
+        width: 0.19em;
+        height: 0.84em;
+        margin: 0 12px 0 4px;
+        background: var(--red);
+        box-shadow: 5px 0 var(--red);
+        transform: skew(-17deg);
+      }
+      .hook {
+        display: block;
+        max-width: 100%;
+        white-space: nowrap;
+        line-height: 1.08;
+        font-size: clamp(33px, 4.45vw, 75px);
+        font-weight: 850;
+        margin-top: 2%;
+        letter-spacing: -0.046em;
+        transform: skew(-8deg);
+        transform-origin: bottom left;
+        text-shadow: 0 2px 16px #0d0c1456;
+      }
+      .hook b {
+        color: var(--red);
+      }
+      .playLabel {
+        gap: 14px;
+        text-shadow: 0 2px 6px #000;
+        font-size: 16px;
+        font-weight: 720;
+      }
+      .playDot {
+        width: 56px;
+        height: 56px;
+        display: grid;
+        place-items: center;
+        flex: none;
+        border-radius: 50%;
+        background: #fff;
+        box-shadow: 0 2px 27px #0a101966;
+        transition: transform 0.24s;
+      }
+      .playDot svg {
+        width: 23px;
+        color: #121720;
+      }
+      #intro:hover .playDot {
+        transform: scale(1.07);
+      }
+      .duration {
+        font-variant-numeric: tabular-nums;
+        color: #ebedf5bf;
+        font-size: 14px;
+      }
+      .playerfoot {
+        margin-top: 16px;
+        font-size: 14px;
+        font-weight: 540;
+        color: var(--soft);
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+      .cliplinks {
+        gap: 18px;
+        color: #e3e7f2;
+      }
+      .cliplinks a {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+      }
+      .cliplinks svg {
+        width: 15px;
+      }
+      .listening {
+        padding-bottom: 4px;
+      }
+      .label {
+        font-size: 13px;
+        letter-spacing: 0.145em;
+        color: var(--silver);
+        font-weight: 720;
+      }
+      h1 {
+        margin: 9px 0 15px;
+        font-size: clamp(36px, 3.76vw, 61px);
+        line-height: 1.11;
+        font-weight: 780;
+        letter-spacing: -0.045em;
+      }
+      .sub {
+        font-size: clamp(15px, 1.2vw, 18px);
+        line-height: 1.62;
+        color: #c0c9d8;
+        max-width: 35em;
+      }
+      .clips {
+        display: grid;
+        gap: 11px;
+        margin: 26px 0 18px;
+      }
+      .clip {
+        display: block;
+        min-width: 0;
+        padding: 15px 19px 14px;
+        text-align: left;
+        width: 100%;
+        border: 1px solid #313846;
+        background: linear-gradient(114deg, #1b222eaa, #151a22a1);
+        border-radius: 12px;
+        transition:
+          background-color 0.2s,
+          border-color 0.2s;
+      }
+      .clip:hover,
+      .clip[aria-pressed='true'] {
+        border-color: var(--tint);
+        background-color: #27303e;
+      }
+      #lap46 {
+        --tint: var(--silver);
+        --next: var(--red);
+        --end: 38.96%;
+      }
+      #lap47 {
+        --tint: var(--red);
+        --next: var(--silver);
+        --end: 78.2%;
+      }
+      .clipIcon {
+        width: 33px;
+        height: 33px;
+        display: grid;
+        place-items: center;
+        border: 1px solid #56617193;
+        border-radius: 99px;
+        background: #0f131bed;
+      }
+      .clipIcon svg {
+        width: 14px;
+      }
+      .clip[aria-pressed='true'] .clipIcon {
+        background: var(--tint);
+        color: #101721;
+        border-color: transparent;
+      }
+      .clip[aria-pressed='false'] .stop,
+      .clip[aria-pressed='true'] .tri {
+        display: none;
+      }
+      .ahead {
+        gap: 11px;
+        font-size: 15px;
+        font-weight: 600;
+        line-height: 1.35;
+      }
+      .ahead strong {
+        display: block;
+        color: #e8edf8;
+        font-size: 16px;
+      }
+      .ahead small {
+        display: block;
+        font-size: 13px;
+        margin-top: 4px;
+        color: var(--soft);
+        font-weight: 480;
+      }
+      .figure {
+        font-size: clamp(30px, 2.56vw, 43px);
+        font-weight: 770;
+        color: var(--tint);
+        letter-spacing: -0.05em;
+        line-height: 1.12;
+        font-variant-numeric: tabular-nums;
+        transform: skew(-7deg);
+      }
+      .figure em {
+        font-size: 0.49em;
+        letter-spacing: 0;
+        font-style: normal;
+        margin-left: 0.15em;
+      }
+      .axis {
+        display: block;
+        margin: 15px 0 0;
+        position: relative;
+        height: 14px;
+      }
+      .axis:before,
+      .axis:after,
+      .axis b {
+        content: '';
+        display: block;
+        position: absolute;
+        top: 6px;
+        height: 2px;
+        left: 0;
+        right: 0;
+        background: #363f4e;
+      }
+      .axis:after {
+        right: auto;
+        left: 5.12%;
+        width: calc(var(--end) - 5.12%);
+        background: var(--tint);
+      }
+      .axis i {
+        position: absolute;
+        left: 5.12%;
+        top: 1px;
+        transform: translateX(-50%);
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: var(--tint);
+        border: 2px solid #111722;
+        z-index: 2;
+      }
+      .axis i + i {
+        left: var(--end);
+        background: var(--next);
+      }
+      .axis b {
+        left: var(--pos, 0);
+        right: auto;
+        width: 3px;
+        top: -4px;
+        height: 22px;
+        z-index: 3;
+        opacity: 0;
+        background: white;
+        border-radius: 8px;
+        box-shadow: 0 0 10px #fff;
+      }
+      .clip[aria-pressed='true'] .axis b {
+        opacity: 1;
+      }
+      .clip[data-lit='1'] .axis i:first-child {
+        box-shadow:
+          0 0 0 5px #fff2,
+          0 0 18px var(--tint);
+      }
+      .clip[data-lit='2'] .axis i + i {
+        box-shadow:
+          0 0 0 5px #fff2,
+          0 0 18px var(--next);
+      }
+      #editSignal {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-weight: 610;
+        font-size: 15px;
+        padding: 4px 0;
+      }
+      #editSignal svg {
+        width: 16px;
+      }
+      #notice {
+        color: #ffd59b;
+        font-size: 14px;
+        padding: 0 0 18px;
+      }
+      .explanation {
+        display: grid;
+        grid-template-columns: 1fr 1.65fr;
+        gap: 48px;
+        align-items: center;
+        border-top: 1px solid var(--line);
+        padding: 32px 0 36px;
+      }
+      .explanation h2 {
+        font-size: clamp(24px, 2.35vw, 38px);
+        font-weight: 740;
+        line-height: 1.24;
+        letter-spacing: -0.029em;
+      }
+      .explanation p {
+        margin-top: 10px;
+        font-size: 15px;
+        color: #b7c0cd;
+        line-height: 1.65;
+        max-width: 36em;
+      }
+      .equation {
+        display: flex;
+        justify-content: space-evenly;
+        align-items: center;
+        gap: 10px;
+      }
+      .term span {
+        display: block;
+        font-size: 14px;
+        color: #b5becd;
+        white-space: nowrap;
+      }
+      .term strong {
+        font-size: clamp(30px, 3.15vw, 53px);
+        line-height: 1.3;
+        letter-spacing: -0.056em;
+        white-space: nowrap;
+        font-weight: 760;
+        font-variant-numeric: tabular-nums;
+      }
+      .term em {
+        font-size: 0.54em;
+        font-style: normal;
+        letter-spacing: 0;
+        margin-left: 3px;
+      }
+      .term:first-child strong {
+        color: var(--silver);
+      }
+      .term:nth-child(3) strong {
+        color: var(--red);
+      }
+      .op {
+        font-weight: 400;
+        color: #8995a9;
+        font-size: clamp(25px, 2.4vw, 45px);
+        padding-top: 17px;
+      }
+      footer {
+        font-size: 13px;
+        padding: 23px 0 32px;
+        border-top: 1px solid var(--line);
+        color: #929fb1;
+        flex-wrap: wrap;
+        gap: 12px 30px;
+      }
+      .more {
+        display: flex;
+        gap: 22px;
+        flex-wrap: wrap;
+        color: #b3bfd1;
+      }
+      @media (max-width: 1150px) {
+        .stage {
+          gap: 28px;
+          padding: 30px 0;
+          grid-template-columns: minmax(0, 2.1fr) minmax(318px, 1fr);
+        }
+        .clips {
+          margin: 17px 0 12px;
+        }
+        .clip {
+          padding: 12px 15px 10px;
+        }
+        .label {
+          font-size: 12px;
+        }
+        h1 {
+          margin: 7px 0 10px;
+        }
+        .sub {
+          font-size: 15px;
+        }
+      }
+      @media (max-width: 950px) {
+        .frame {
+          width: min(92%, 790px);
+        }
+        .stage {
+          grid-template-columns: 1fr;
+          padding-top: 23px;
+          gap: 35px;
+        }
+        .listening {
+          padding: 0;
+        }
+        .clips {
+          grid-template-columns: 1fr 1fr;
+        }
+        .explanation {
+          grid-template-columns: 1fr;
+          gap: 21px;
+        }
+        .equation {
+          justify-content: space-between;
+        }
+        nav {
+          height: 69px;
+        }
+        .hook {
+          font-size: 6.4vw;
+        }
+        .smallcap {
+          font-size: 1.65vw;
+        }
+        .sub {
+          max-width: 100%;
+        }
+        .explanation p {
+          max-width: 100%;
+        }
+      }
+      @media (max-width: 650px) {
+        .word {
+          font-size: 23px;
+          gap: 6px;
+        }
+        .word svg {
+          width: 25px;
+        }
+        .series {
+          display: none;
+        }
+        .action {
+          padding: 10px 12px;
+          font-size: 14px;
+        }
+        .tools {
+          gap: 10px;
+        }
+        nav {
+          height: 61px;
+        }
+        .stage {
+          padding: 18px 0 26px;
+          gap: 28px;
+        }
+        .screen {
+          border-radius: 11px;
+        }
+        .hook {
+          font-size: 6.45vw;
+          margin-top: 3.5%;
+        }
+        .smallcap {
+          font-size: 2.35vw;
+        }
+        .playDot {
+          width: 39px;
+          height: 39px;
+        }
+        .playDot svg {
+          width: 17px;
+        }
+        .playLabel {
+          gap: 10px;
+          font-size: 14px;
+        }
+        .duration {
+          font-size: 12px;
+        }
+        .playerfoot {
+          margin-top: 12px;
+          font-size: 12px;
+        }
+        .cliplinks {
+          gap: 11px;
+        }
+        .clips {
+          grid-template-columns: 1fr;
+          gap: 10px;
+        }
+        .clip {
+          padding: 13px 17px 12px;
+        }
+        .figure {
+          font-size: 33px;
+        }
+        .axis {
+          margin-top: 10px;
+        }
+        h1 {
+          font-size: 36px;
+        }
+        .explanation {
+          padding: 26px 0;
+        }
+        .term span {
+          font-size: 12px;
+        }
+        .term strong {
+          font-size: clamp(23px, 6.5vw, 34px);
+        }
+        .op {
+          font-size: 21px;
+        }
+        .equation {
+          gap: 5px;
+        }
+        .more {
+          gap: 12px 18px;
+          font-size: 13px;
+        }
+        footer {
+          padding-top: 18px;
+        }
+      }
+      @media (max-width: 420px) {
+        .tools {
+          gap: 5px;
+        }
+        .action svg {
+          display: none;
+        }
+        .word {
+          font-size: 21px;
+        }
+        .action {
+          font-size: 13px;
+          padding: 10px;
+        }
+        .frame {
+          width: 92%;
+        }
+        nav {
+          gap: 5px;
+        }
+        .cliplinks a svg {
+          display: none;
+        }
+        .smallcap {
+          font-size: 10px;
+        }
+        .explanation h2 {
+          font-size: 23px;
+        }
+        .explanation p {
+          font-size: 14px;
+        }
+        .term span {
+          font-size: 11px;
+        }
+        .term strong {
+          font-size: 6.3vw;
+        }
+        .op {
+          font-size: 18px;
+        }
+        .playDot {
+          width: 33px;
+          height: 33px;
+        }
+        .playLabel {
+          font-size: 12px;
+        }
+        .duration {
+          font-size: 11px;
+        }
+        #language {
+          font-size: 13px;
+        }
+        .ahead strong {
+          font-size: 15px;
+        }
+      }
+      .formats {
+        display: flex;
+        padding: 3px;
+        border: 1px solid #333b49;
+        border-radius: 10px;
+        background: #090d14;
+      }
+      .formats button {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 32px;
+        min-width: 77px;
+        padding: 4px 10px;
+        gap: 8px;
+        color: #a1adbd;
+        font-size: 13px;
+        font-weight: 650;
+        border-radius: 7px;
+        font-variant-numeric: tabular-nums;
+      }
+      .formats button::before {
+        content: '';
+        width: 14px;
+        height: 8px;
+        border: 1.6px solid currentColor;
+        border-radius: 2px;
+      }
+      .formats #tall::before {
+        width: 8px;
+        height: 14px;
+      }
+      .formats button[aria-pressed='true'] {
+        background: #273141;
+        color: #fff;
+      }
+      .formats button:hover {
+        color: white;
+      }
+      .portrait .viewer {
+        width: min(100%, clamp(292px, calc((100svh - 197px) * 9 / 16), 458px));
+        justify-self: center;
+      }
+      .portrait .screen {
+        aspect-ratio: 9/16;
+        container-type: inline-size;
+      }
+      .portrait #intro {
+        padding: 17.3% 7.4% 15.8%;
+        background: linear-gradient(
+          180deg,
+          #050a14f0 1%,
+          #04071463 32%,
+          transparent 46%,
+          #04070b08 65%,
+          #030612df 100%
+        );
+      }
+      .portrait .hook {
+        font-size: 14.3cqw;
+        line-height: 1.05;
+        margin-top: 5cqw;
+        letter-spacing: -0.05em;
+      }
+      .portrait .smallcap {
+        font-size: 3.1cqw;
+        letter-spacing: 0.095em;
+      }
+      .portrait .playLabel {
+        font-size: 4.25cqw;
+        gap: 3cqw;
+      }
+      .portrait .duration {
+        font-size: 3.7cqw;
+      }
+      .portrait .playDot {
+        width: 12cqw;
+        height: 12cqw;
+      }
+      .portrait .playDot svg {
+        width: 5cqw;
+      }
+      .portrait .playerfoot {
+        font-size: 12px;
+        gap: 7px;
+        margin-top: 12px;
+      }
+      .portrait .cliplinks {
+        gap: 11px;
+      }
+      .portrait .cliplinks a svg {
+        display: none;
+      }
+      @media (min-width: 951px) {
+        .portrait .stage {
+          grid-template-columns: minmax(0, clamp(320px, calc((100svh - 197px) * 9 / 16), 458px)) minmax(
+              325px,
+              465px
+            );
+          justify-content: center;
+          padding: 32px 0 30px;
+          gap: clamp(50px, 7vw, 120px);
+        }
+      }
+      @media (max-width: 795px) {
+        .series {
+          display: none;
+        }
+        .formats button {
+          min-width: 59px;
+          font-size: 12px;
+          padding: 5px 7px;
+        }
+        .formats button::before {
+          display: none;
+        }
+        .portrait .viewer {
+          width: min(100%, clamp(286px, calc((100svh - 154px) * 9 / 16), 459px));
+        }
+      }
+      @media (max-width: 530px) {
+        .formats {
+          padding: 2px;
+          border-radius: 8px;
+        }
+        .formats button {
+          min-width: 44px;
+          min-height: 30px;
+          padding: 4px 7px;
+          font-size: 12px;
+          border-radius: 6px;
+        }
+        .tools {
+          gap: 8px;
+        }
+        .action {
+          padding: 9px 10px;
+          font-size: 13px;
+        }
+        .action svg {
+          display: none;
+        }
+        .word {
+          font-size: 21px;
+        }
+        .word svg {
+          width: 23px;
+        }
+        #language {
+          min-width: 28px;
+          font-size: 13px;
+        }
+        nav {
+          gap: 6px;
+        }
+      }
+      @media (max-width: 398px) {
+        .formats button {
+          min-width: 41px;
+          padding: 4px 5px;
+        }
+        .word {
+          font-size: 19px;
+          gap: 4px;
+        }
+        .word svg {
+          width: 21px;
+        }
+        .action {
+          font-size: 12px;
+          padding: 9px 8px;
+        }
+        .tools {
+          gap: 6px;
+        }
+      }
+      @media (max-width: 365px) {
+        .action span {
+          position: absolute;
+          width: 1px;
+          height: 1px;
+          overflow: hidden;
+          clip-path: inset(50%);
+        }
+        .action {
+          padding: 9px;
+          border-radius: 8px;
+        }
+        .action svg {
+          display: block;
+          width: 16px;
+          height: 16px;
+        }
+        .portrait .playerfoot {
+          font-size: 11px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          transition: none !important;
+        }
+        .axis b {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <nav class="frame">
+        <div class="left">
+          <a href="../index.html" class="word" id="home"
+            ><svg viewBox="0 0 38 30" aria-hidden="true">
+              <path fill="currentColor" d="M9 2h8L9 28H1zm11 0h8l-5 17h-8zm11 0h7l-2.5 9h-7z" /></svg
+            >Gapframe</a
+          >
+          <span class="series">STUDIO FILM &nbsp; 01</span>
+        </div>
+        <div class="tools">
+          <div class="formats" role="group" aria-label="Video format / 画幅">
+            <button id="wide" aria-pressed="true" aria-controls="film">16∶9</button>
+            <button id="tall" aria-pressed="false" aria-controls="film">9∶16</button>
+          </div>
+          <button id="language">中文</button>
+          <a class="action" href="../index.html" id="studio"
+            ><span data-en="Open editor">打开编辑器</span
+            ><svg viewBox="0 0 20 20" aria-hidden="true">
+              <path d="M4 16L16 4M5 4h11v11" fill="none" stroke="currentColor" stroke-width="2" /></svg
+          ></a>
+        </div>
+      </nav>
+    </header>
+    <main class="frame">
+      <div class="stage">
+        <section class="viewer" aria-label="One lap · 15s">
+          <div class="screen">
+            <video id="film" playsinline preload="none" aria-label="One lap · 15s"></video>
+            <button id="intro" aria-controls="film">
+              <span
+                ><span class="smallcap" data-en="BAY CIRCUIT  /  LAPS 46 – 47"
+                  >海湾夜赛　/　第 46 – 47 圈</span
+                ><span class="hook" id="hook"><b>红车</b>能反超吗？</span></span
+              >
+              <span class="playLabel"
+                ><span class="playDot"
+                  ><svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path fill="currentColor" d="M6 3v18l15-9z" /></svg></span
+                ><span data-en="Play with sound">播放有声短片</span
+                ><span class="duration">0:15</span></span
+              >
+            </button>
+          </div>
+          <div class="playerfoot">
+            <span data-en="3D · Fictional race">3D 动画 · 模拟比赛</span>
+            <div class="cliplinks">
+              <a id="getMovie" href="one-lap-en.mp4" download
+                ><svg viewBox="0 0 20 20" aria-hidden="true">
+                  <path
+                    d="M10 1v12m-5-5 5 5 5-5M3 12v5h14v-5"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linejoin="round"
+                  /></svg
+                ><span data-en="MP4 film">成片 MP4</span></a
+              >
+              <a id="getSrt" href="one-lap-en.srt" download
+                ><span data-en="SRT captions">字幕 SRT</span></a
+              >
+            </div>
+          </div>
+        </section>
+        <section class="listening">
+          <div class="label" data-en="TIMING LINE">过线对比</div>
+          <h1 data-en="Hear the gap">听见时间差</h1>
+          <p
+            class="sub"
+            data-en="Each car plays a tone at the line. Red sounds lower, Silver higher. Play either lap to hear the difference."
+          >
+            低音代表红车，高音代表银车。每辆车过线时响一声，两声之间就是它们的时间差。
+          </p>
+          <div class="clips">
+            <button class="clip" id="lap46" aria-pressed="false" data-lap="46" data-ms="376">
+              <span class="rib">
+                <span class="ahead"
+                  ><span class="clipIcon"
+                    ><svg viewBox="0 0 16 16" aria-hidden="true">
+                      <path class="tri" fill="currentColor" d="M3 1v14l11-7z" />
+                      <path class="stop" fill="currentColor" d="M2 2h12v12H2z" /></svg
+                  ></span>
+                  <span
+                    ><strong data-en="Lap 46">第 46 圈末</strong
+                    ><small data-en="Silver first">银车先过线</small></span
+                  ></span
+                >
+                <span class="figure">0.376<em data-en="s">秒</em></span>
+              </span>
+              <span class="axis" aria-hidden="true"><i></i><i></i><b></b></span>
+            </button>
+            <button class="clip" id="lap47" aria-pressed="false" data-lap="47" data-ms="812">
+              <span class="rib">
+                <span class="ahead"
+                  ><span class="clipIcon"
+                    ><svg viewBox="0 0 16 16" aria-hidden="true">
+                      <path class="tri" fill="currentColor" d="M3 1v14l11-7z" />
+                      <path class="stop" fill="currentColor" d="M2 2h12v12H2z" /></svg
+                  ></span>
+                  <span
+                    ><strong data-en="Lap 47">第 47 圈末</strong
+                    ><small data-en="Red first">红车先过线</small></span
+                  ></span
+                >
+                <span class="figure">0.812<em data-en="s">秒</em></span>
+              </span>
+              <span class="axis" aria-hidden="true"><i></i><i></i><b></b></span>
+            </button>
+          </div>
+          <a id="editSignal" href="../index.html?replay=46"
+            ><span></span
+            ><svg viewBox="0 0 20 20" aria-hidden="true">
+              <path d="M4 16L16 4M5 4h11v11" fill="none" stroke="currentColor" stroke-width="2" /></svg
+          ></a>
+        </section>
+      </div>
+      <p role="status" id="notice" hidden></p>
+      <section class="explanation">
+        <div>
+          <h2 data-en="How much did Red gain?">红车这一圈快了多少？</h2>
+          <p
+            data-en="Red had to make up 0.376s to draw level. Another 0.812s put it ahead. Together, that’s 1.188s gained in one lap."
+          >
+            红车这一圈快了 1.188 秒。扣掉上一圈落后的 0.376 秒，过线时就领先了 0.812 秒。
+          </p>
+        </div>
+        <div class="equation">
+          <div class="term">
+            <span data-en="To draw level">追回差距</span><strong>0.376<em data-en="s">秒</em></strong>
+          </div>
+          <div class="op">+</div>
+          <div class="term">
+            <span data-en="New lead">反超后领先</span><strong>0.812<em data-en="s">秒</em></strong>
+          </div>
+          <div class="op">=</div>
+          <div class="term">
+            <span data-en="Lap gain">单圈快了</span><strong>1.188<em data-en="s">秒</em></strong>
+          </div>
+        </div>
+      </section>
+      <footer>
+        <p
+          data-en="The car spacing and speeds are illustrative. The readings do not tell us where the order changed."
+        >
+          速度和车距只作示意。圈末计时无法证明超车地点。
+        </p>
+        <div class="more">
+          <a id="other" href="watch.html" data-en="Studio export · 9∶16">编辑器成片 · 9∶16</a>
+          <a
+            href="https://github.com/yuanzhewang1123-git/gapframe/tree/main/film"
+            data-en="Making the film ↗"
+            >短片制作说明 ↗</a
+          >
+          <a href="https://github.com/yuanzhewang1123-git/gapframe">GitHub ↗</a>
+        </div>
+      </footer>
+    </main>
+    <script>
+      const byId = (id) => document.getElementById(id);
+      const video = byId('film');
+      const intro = byId('intro');
+      const notice = byId('notice');
+      const copy = Array.from(document.querySelectorAll('[data-en]'), (el) => [
+        el,
+        el.textContent.trim(),
+      ]);
+      const buttons = Array.from(document.querySelectorAll('.clip'));
+      const tracks = new Map(
+        buttons.map((b) => {
+          const player = new Audio();
+          player.preload = 'none';
+          player.src = 'lap-' + b.dataset.lap + '.wav';
+          return [b, player];
+        })
+      );
+      const params = new URLSearchParams(location.search);
+      let zh = params.has('lang') ? params.get('lang') === 'zh' : navigator.language.startsWith('zh');
+      let manual = params.has('view');
+      let tall = manual
+        ? params.get('view') === 'portrait'
+        : matchMedia('(max-width: 650px) and (orientation: portrait)').matches;
+      const localEdit = location.protocol === 'file:' ? '&film=local' : '';
+      const orientation = () => (tall ? '&view=portrait' : '');
+      let selected = '46',
+        current = null,
+        anim = 0;
+      const t = (cn, en) => (zh ? cn : en);
+      function updateLink() {
+        byId('editSignal').href =
+          '../index.html?lang=' + t('zh', 'en') + '&replay=' + selected + orientation() + localEdit;
+        byId('editSignal').firstElementChild.textContent = t(
+          '用第 ' + selected + ' 圈制作有声片段',
+          'Make a clip from lap ' + selected
+        );
+      }
+      function stopTone() {
+        cancelAnimationFrame(anim);
+        if (!current) return;
+        const btn = current,
+          player = tracks.get(btn);
+        current = null;
+        player.pause();
+        player.currentTime = 0;
+        btn.setAttribute('aria-pressed', 'false');
+        delete btn.dataset.lit;
+        btn.style.removeProperty('--pos');
+      }
+      function message(body) {
+        notice.hidden = !body;
+        notice.textContent = body;
+      }
+      function soundError() {
+        stopTone();
+        message(
+          t(
+            '无法播放提示音。可在编辑器里打开同一圈，试听或下载 WAV。',
+            'Audio unavailable. Open this lap in the editor to play or download the WAV.'
+          )
+        );
+      }
+      function toggle(btn) {
+        const same = current === btn;
+        stopTone();
+        if (same) return;
+        message('');
+        video.pause();
+        current = btn;
+        selected = btn.dataset.lap;
+        updateLink();
+        const player = tracks.get(btn),
+          delay = Number(btn.dataset.ms) / 1000;
+        const show = () => {
+          if (current !== btn) return;
+          const s = player.currentTime - 1;
+          const pos = s < 0 ? 5.12 * (s + 1) : 5.12 + 90 * s;
+          btn.style.setProperty('--pos', Math.min(pos, 99.2) + '%');
+          btn.dataset.lit = s >= 0 && s < 0.168 ? '1' : s >= delay && s < delay + 0.168 ? '2' : '';
+          anim = requestAnimationFrame(show);
+        };
+        btn.setAttribute('aria-pressed', 'true');
+        player.currentTime = 0;
+        player.onended = () => {
+          if (current === btn) stopTone();
+        };
+        player
+          .play()
+          .then(show)
+          .catch((error) => {
+            if (current === btn && error.name !== 'AbortError') soundError();
+          });
+      }
+      for (const b of buttons) b.onclick = () => toggle(b);
+      function resetFilm() {
+        video.pause();
+        video.controls = false;
+        intro.hidden = false;
+        const lang = t('zh', 'en'),
+          file = 'one-lap-' + lang;
+        const media = tall ? 'one-lap-portrait-' + lang : file;
+        video.poster = tall ? 'one-lap-portrait.webp' : 'one-lap.webp';
+        video.src = media + '.mp4';
+        video.replaceChildren();
+        if (location.protocol !== 'file:') {
+          const track = document.createElement('track');
+          track.kind = 'captions';
+          track.srclang = lang;
+          track.label = t('中文', 'English');
+          track.src = file + '.vtt';
+          video.append(track);
+        }
+        byId('getMovie').href = media + '.mp4';
+        byId('getSrt').href = file + '.srt';
+        video.setAttribute(
+          'aria-label',
+          t(
+            '海湾夜赛，红车和银车的模拟计时复盘',
+            'Bay Circuit. A fictional timing story about Red and Silver.'
+          )
+        );
+      }
+      function update() {
+        message('');
+        stopTone();
+        const locale = t('zh', 'en');
+        document.documentElement.lang = t('zh-CN', 'en');
+        document.title = t('一圈之差', 'One lap') + ' · Gapframe';
+        for (const [el, cn] of copy) el.textContent = t(cn, el.dataset.en);
+        byId('language').textContent = t('EN', '中文');
+        byId('language').setAttribute('aria-label', t('English', '中文'));
+        const red = document.createElement('b');
+        red.textContent = t('红车', 'Red');
+        byId('hook').replaceChildren(
+          t('', 'Can '),
+          red,
+          tall ? document.createElement('br') : '',
+          t('能反超吗？', ' get ahead?')
+        );
+        document.querySelector('main').classList.toggle('portrait', tall);
+        byId('wide').setAttribute('aria-pressed', String(!tall));
+        byId('tall').setAttribute('aria-pressed', String(tall));
+        byId('wide').setAttribute('aria-label', t('横屏 16∶9', 'Landscape 16∶9'));
+        byId('tall').setAttribute('aria-label', t('竖屏 9∶16', 'Portrait 9∶16'));
+        byId('home').href = byId('studio').href =
+          '../index.html?lang=' + locale + '&style=story&sound=on' + orientation() + localEdit;
+        byId('other').href = 'watch.html?lang=' + locale + '&view=portrait';
+        updateLink();
+        resetFilm();
+        if (location.protocol.startsWith('http')) {
+          const view = manual ? '&view=' + (tall ? 'portrait' : 'landscape') : '';
+          history.replaceState(null, '', '?lang=' + locale + view);
+        }
+      }
+      function videoError() {
+        intro.hidden = false;
+        video.controls = false;
+        message(
+          t(
+            '影片暂时无法播放。可以下载 MP4，或单独试听两圈的过线声。',
+            'Playback unavailable. Download the MP4 or listen to each lap separately.'
+          )
+        );
+      }
+      intro.onclick = () => {
+        stopTone();
+        message('');
+        intro.hidden = true;
+        video.controls = true;
+        video.play().catch((e) => {
+          if (e.name !== 'AbortError') videoError();
+        });
+      };
+      video.onplay = stopTone;
+      video.onerror = videoError;
+      function setFormat(portrait) {
+        if (portrait === tall) return;
+        tall = portrait;
+        manual = true;
+        update();
+      }
+      byId('wide').onclick = () => setFormat(false);
+      byId('tall').onclick = () => setFormat(true);
+      byId('language').onclick = () => {
+        zh = !zh;
+        update();
+      };
+      function quiet() {
+        stopTone();
+        video.pause();
+      }
+      window.addEventListener('pagehide', quiet);
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) quiet();
+      });
+      update();
+    </script>
+  </body>
+</html>
