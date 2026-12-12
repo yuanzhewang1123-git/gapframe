@@ -1,0 +1,72 @@
+[
+  {
+    "driver_number": 3,
+    "session_key": 99,
+    "lap_number": 16,
+    "lap_duration": 75,
+    "is_pit_out_lap": false
+  },
+  {
+    "driver_number": 3,
+    "session_key": 99,
+    "lap_number": 17,
+    "lap_duration": 75,
+    "is_pit_out_lap": false
+  },
+  {
+    "driver_number": 3,
+    "session_key": 99,
+    "lap_number": 18,
+    "lap_duration": 75,
+    "is_pit_out_lap": false
+  },
+  {
+    "driver_number": 3,
+    "session_key": 99,
+    "lap_number": 19,
+    "lap_duration": 75,
+    "is_pit_out_lap": false
+  },
+  {
+    "driver_number": 3,
+    "session_key": 99,
+    "lap_number": 20,
+    "lap_duration": 75,
+    "is_pit_out_lap": false
+  },
+  {
+    "driver_number": 17,
+    "session_key": 99,
+    "lap_number": 16,
+    "lap_duration": 74.77,
+    "is_pit_out_lap": false
+  },
+  {
+    "driver_number": 17,
+    "session_key": 99,
+    "lap_number": 17,
+    "lap_duration": 75.21,
+    "is_pit_out_lap": false
+  },
+  {
+    "driver_number": 17,
+    "session_key": 99,
+    "lap_number": 18,
+    "lap_duration": 75.46,
+    "is_pit_out_lap": false
+  },
+  {
+    "driver_number": 17,
+    "session_key": 99,
+    "lap_number": 19,
+    "lap_duration": 74.85,
+    "is_pit_out_lap": false
+  },
+  {
+    "driver_number": 17,
+    "session_key": 99,
+    "lap_number": 20,
+    "lap_duration": 75.13,
+    "is_pit_out_lap": false
+  }
+]
