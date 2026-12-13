@@ -122,8 +122,9 @@ async function fictional() {
         await capture('gallery');
         await press('#japanLink');
       } else await p.goto(url + '?lang=' + lang + '&open=japan', { timeout: 65000 });
-      await $('#loading').waitFor({ state: 'hidden' });
-      assert(await $('#storyLoad').isVisible(), 'Feature opens from the public entry');
+      // A streamed response can briefly contain neither the loading indicator
+      // nor the player. Wait for the destination control after gallery navigation.
+      await $('#storyLoad').waitFor({ state: 'visible', timeout: 65000 });
       assert.equal(calls.length, 0);
       await capture('cover');
       const load = async () => {
