@@ -1,3 +1,4 @@
+import { battleBeat } from './broadcast.mjs';
 import { clamp, finishPlan, fps, isPit, strategic } from './events.mjs';
 export const mix = (a, b, p) => a + (b - a) * p;
 export function ease(s, e, t) {
@@ -44,14 +45,25 @@ export function stages(s, lang = 'zh') {
         [0.79, ui('定格对比', 'Hold')],
       ],
     };
+  if (s.trace?.group === 'exchange') {
+    return Array.from({ length: s.trace.turns }, (_, i) => {
+      const driver = s.names[i % 2],
+        lap = s.trace.turnLaps?.[i] ?? s.lap;
+      return [
+        i / s.trace.turns,
+        'L' + lap + ' ' + driver + (i ? ui(' 回击', ' replies') : ui(' 进攻', ' attacks')),
+      ];
+    });
+  }
   if (isPit(s)) {
     let r = strategic(s);
     return [
       [0, ui('进站前', 'Before')],
       [0.14, r.first ? ui('前车先进站', 'Leader pits') : ui('后车先进站', 'Chaser pits')],
       [0.39, ui('停站窗口', 'Pit window')],
-      [0.6, r.first ? ui('后车进站', 'Chaser pits') : ui('前车进站', 'Leader pits')],
-      [0.903, ui('重新汇合', 'Rejoin')],
+      [0.58, r.first ? ui('后车进站', 'Chaser pits') : ui('前车进站', 'Leader pits')],
+      [0.77, ui('重新汇合', 'Rejoin')],
+      [0.88, ui('换位结果', 'Outcome')],
     ];
   }
   return sets[s.kind];
@@ -143,10 +155,13 @@ export function animState(s, p) {
     }
   } else {
     scroll = t * 48;
-    const gap = mix(s.initial, s.closing, ease(0, 0.96, p));
+    const timing = battleBeat(s, p);
+    const gap = timing
+      ? 6.4 + 4.1 * clamp(timing.spacing / 1000)
+      : mix(s.initial, s.closing, ease(0, 0.96, p));
     A.x = -gap / 2;
     B.x = gap / 2;
-    A.z = 0.3 + q * 1.8 * ease(0.57, 1, p);
+    A.z = timing ? 0.35 + q * 0.7 * Math.sin(p * 2.8) ** 2 : 0.3 + q * 1.8 * ease(0.57, 1, p);
     B.z = -0.21;
   }
   for (const [i, o] of cars.entries()) {
@@ -185,6 +200,7 @@ export function camAt(s, p, st, tall) {
                 : 'front';
     else if (s.kind === 'bend') mode = p < 0.45 ? 'crane' : 'bend';
     else if (s.kind === 'start') mode = p < 0.54 ? 'front' : 'lift';
+    else if (s.trace?.group === 'duel') mode = p < 0.34 ? 'follow' : p < 0.73 ? 'side' : 'top';
     else mode = p < 0.53 ? 'follow' : 'hero';
   }
   const orient = tall ? 1 : 0,
@@ -213,11 +229,13 @@ export function camAt(s, p, st, tall) {
         mode,
       };
     }
+    const evidence = tall && ['pass', 'duel'].includes(s.trace?.group);
+    const center = evidence ? -2.15 : 0;
     return {
-      eye: [0, 25, 0],
-      look: [0, 0, 0],
+      eye: [center, 25, 0],
+      look: [center, 0, 0],
       up: tall ? [1, 0, 0] : [0, 0, -1],
-      ortho: Math.max(22.4, Math.abs(a.x - b.x) + 8.2),
+      ortho: Math.max(evidence ? 32 : 22.4, Math.abs(a.x - b.x) + 8.2),
       mode,
     };
   }

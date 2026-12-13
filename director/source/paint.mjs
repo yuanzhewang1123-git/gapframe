@@ -1,3 +1,5 @@
+import { pitGraphics } from './pit-graphics.mjs';
+import { exchangeView, battleBeat } from './broadcast.mjs';
 import { subtitleAt } from './director.mjs';
 import { makeWorld } from './world.mjs';
 import { drawStrategy, diagram, loadPrints } from './strategy.mjs';
@@ -50,7 +52,8 @@ function startLights(g, s, p, W, H) {
   }
   return n;
 }
-function trackText(g, s, p, W, H, cn, world) {
+function trackText(g, s, p, W, H, cn, world, caption) {
+  const timing = battleBeat(s, p);
   const tall = H > W,
     ink = s.style === 'ink' || !world,
     fg = ink ? '#0d181f' : '#fcfcfa',
@@ -98,9 +101,18 @@ function trackText(g, s, p, W, H, cn, world) {
         ? '解说示意'
         : 'ILLUSTRATION'
       : cn
-        ? '第 ' + s.lap + ' 圈'
-        : 'LAP ' + s.lap;
-  const kicker = cn ? types[s.kind][1].toUpperCase() : 'RACE REPLAY';
+        ? '第 ' + (timing?.lap ?? s.lap) + ' 圈'
+        : 'LAP ' + (timing?.lap ?? s.lap);
+  const kicker =
+    s.trace?.group === 'exchange'
+      ? 'POSITION EXCHANGE'
+      : s.trace?.group === 'duel'
+        ? 'CLOSE BATTLE'
+        : s.trace?.group === 'pass'
+          ? 'POSITION GAIN'
+          : cn
+            ? types[s.kind][1].toUpperCase()
+            : 'RACE REPLAY';
   rect(g, pad, 55, 40, 6, main);
   txt(g, kicker + '   /   ' + lap, pad + 56, 67, 23, soft, 600, 'left', cn ? sans : mono, 0.45, 608);
   let title = cap,
@@ -206,6 +218,42 @@ function trackText(g, s, p, W, H, cn, world) {
   if (s.kind === 'chase' || s.kind === 'bend') {
     title = s.kind === 'chase' && id === 0 ? (cn ? '锁定前车' : 'In the slipstream') : cap;
   }
+  if (timing) {
+    title = cn ? names[0] + ' 紧追 ' + names[1] : names[0] + ' follows ' + names[1];
+    value = sec(timing.margin) + ' s';
+    small = cn ? '本圈过线差' : 'GAP AT THE LINE';
+    gapRibbon(g, s, timing, W, H, caption);
+  } else if (s.trace?.group === 'pass') {
+    title =
+      p < 0.54
+        ? cn
+          ? names[0] + ' 紧跟 ' + names[1]
+          : names[0] + ' follows ' + names[1]
+        : cn
+          ? names[0] + ' 已在前面'
+          : names[0] + ' moves ahead';
+    if (p < 0.36) {
+      value = sec(s.deficit) + ' s';
+      small = cn ? '上一圈末落后' : 'PREVIOUS DEFICIT';
+    }
+    if (p > 0.72) {
+      value = sec(s.observed) + ' s';
+      small = cn ? '本圈末领先' : 'LEAD AT THE LINE';
+      const held = s.trace.held;
+      if (held && p > 0.79) {
+        const note = cn
+          ? '随后 ' + held + ' 圈仍在前面'
+          : 'Still ahead ' + held + (held === 1 ? ' lap later' : ' laps later');
+        const y = tall ? (caption ? 1210 : 1330) : caption ? 651 : 760;
+        rect(g, pad, y - 42, Math.min(495, W - pad * 2), 61, '#080c13dd');
+        rect(g, pad, y - 42, 6, 61, main);
+        txt(g, note, pad + 25, y, 30, '#f5f6f8', 650, 'left', sans, 0, 440);
+      }
+    }
+  } else if (s.trace?.group === 'exchange') {
+    title = cn ? names[0] + ' 向 ' + names[1] + ' 发起进攻' : names[0] + ' challenges ' + names[1];
+    if (p > 0.68) title = cn ? names[0] + ' 超到前面' : names[0] + ' takes the place';
+  }
   txt(g, title, pad, 145, fs, fg, 700, 'left', sans, cn ? -0.7 : -1.8, tall ? W - 2 * pad : 753);
   if (value) {
     if (tall) {
@@ -279,21 +327,33 @@ export async function makePainter() {
     g.setTransform(w / W, 0, 0, h / H, 0, 0);
     g.imageSmoothingEnabled = true;
     g.imageSmoothingQuality = 'high';
+    const fullShot = s,
+      fullTime = p;
+    if (s.trace?.group === 'exchange') {
+      const part = exchangeView(s, p);
+      s = part.shot;
+      p = part.p;
+    }
     const paper = s.style === 'ink' || (!world && !isPit(s));
     let v = null;
-    if (isPit(s)) drawStrategy(g, s, p, W, H, cn, label);
-    else {
+    if (isPit(s)) {
+      if (world && !paper) {
+        v = world.drawPit(s, p, w, h);
+        g.drawImage(v.canvas, 0, 0, W, H);
+      } else v = drawStrategy(g, s, p, W, H, cn, false);
+      if (label) pitGraphics(g, s, p, W, H, cn, v, opt.caption);
+    } else {
       if (paper) diagram(g, s, p, W, H, animState(s, p), label);
       else {
         v = world.draw(s, p, w, h);
         g.drawImage(v.canvas, 0, 0, W, H);
       }
-      if (label) trackText(g, s, p, W, H, cn, v);
+      if (label) trackText(g, s, p, W, H, cn, v, opt.caption);
       else if (s.kind === 'start') startLights(g, s, p, W, H);
     }
     if (opt.caption) {
-      const cue = subtitleAt(s, p, cn ? 'zh' : 'en');
-      if (cue.text && isPit(s) && label) {
+      const cue = subtitleAt(fullShot, fullTime, cn ? 'zh' : 'en');
+      if (cue.text && isPit(s) && label && !v) {
         rect(
           g,
           25,
@@ -305,7 +365,7 @@ export async function makePainter() {
       }
       subtitle(g, cue.text, W, H, cue.p, tall);
     }
-    if (label || opt.stamp) clockLabel(g, s, W, H, cn, paper);
+    if (label || opt.stamp) clockLabel(g, s, W, H, cn, paper && (!label || !isPit(s)));
     g.restore();
   };
   return {
@@ -322,4 +382,52 @@ export async function makePainter() {
       return o;
     },
   };
+}
+
+function gapRibbon(g, s, timing, W, H, caption) {
+  const tall = H > W,
+    rows = s.trace.proof;
+  const columns = Math.min(tall ? 4 : 6, rows.length);
+  const first = clamp(timing.at - columns + 1, 0, rows.length - columns);
+  const pad = tall ? 49 : 67,
+    y = tall ? (caption ? 1140 : 1250) : caption ? 606 : 699;
+  const length = Math.min(W - 2 * pad, columns * 240),
+    unit = length / columns;
+  const base = (W - length) / 2;
+  const hue = accent(s, 0, false);
+  for (let k = 0; k < columns; k++) {
+    const n = first + k,
+      [lap, a, b] = rows[n],
+      x = base + k * unit;
+    const on = n === timing.at,
+      reached = n <= timing.at;
+    rect(g, x + 2, y, unit - 4, 106, on ? '#1c2532ed' : '#090d14d9');
+    rect(g, x + 2, y, unit - 4, on ? 6 : 3, reached ? hue : '#505866');
+    txt(
+      g,
+      'L' + lap,
+      x + unit * 0.5,
+      y + 40,
+      25,
+      on ? '#fff' : '#b3bdca',
+      650,
+      'center',
+      mono,
+      0,
+      unit - 22
+    );
+    txt(
+      g,
+      reached ? sec(a - b) + ' s' : '· · ·',
+      x + unit * 0.5,
+      y + 83,
+      33,
+      on ? '#ffffff' : '#adb9c1',
+      690,
+      'center',
+      mono,
+      -1,
+      unit - 18
+    );
+  }
 }

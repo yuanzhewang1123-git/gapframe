@@ -1,19 +1,20 @@
 {
   "name": "gapframe-director",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "description": "Offline motorsport script-to-animation studio using original Blender assets",
   "scripts": {
     "build": "node build.mjs",
-    "test": "node --test source/*.test.mjs",
-    "test:browser": "node source/browser-check.cjs && node source/workflow-check.cjs && node source/regression.cjs && node source/batch-browser.cjs",
+    "test": "node --test source/*.test.mjs scripts/*.test.mjs",
+    "test:browser": "node source/browser-check.cjs && node source/workflow-check.cjs && node source/regression.cjs && node source/batch-browser.cjs && node scripts/check-field.cjs",
     "test:flat": "FLAT=1 QUICK=1 PROOF=tmp/flat node source/browser-check.cjs",
     "render:examples": "node scripts/render-examples.cjs",
     "test:exports": "RECORD=1 node source/browser-check.cjs && RECORD=1 node source/workflow-check.cjs && RECORD=1 node source/batch-browser.cjs",
     "test:gallery": "node scripts/check-gallery.cjs",
     "test:media": "python3 scripts/verify-media.py",
-    "check": "npm run build && npm test && npm run test:browser && npm run test:flat"
+    "check": "npm run build && npm test && npm run test:browser && npm run test:flat",
+    "render:comparison": "node scripts/compare-preview.cjs"
   },
   "devDependencies": {
     "esbuild": "0.25.11",

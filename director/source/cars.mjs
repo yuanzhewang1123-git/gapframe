@@ -2,8 +2,11 @@ import * as T from 'three';
 import SF from './models/sf26.car.gz';
 import W from './models/w17.car.gz';
 import MC from './models/mcl40.car.gz';
-const files = { sf26: SF, w17: W, mcl40: MC };
+import Neutral from './models/neutral.car.gz';
+const files = { sf26: SF, w17: W, mcl40: MC, neutral0: Neutral, neutral1: Neutral };
 const palette = {
+  'Livery / editable': [0x387db9, 0.27, 0.26],
+  'Livery / secondary': [0x143c67, 0.48, 0.28],
   'Glazed carbon': [0x23242b, 0.42, 0.24],
   Titanium: [0x808894, 0.8, 0.21],
   Cavity: [0x050607, 0.08, 0.64],
@@ -170,5 +173,21 @@ export function pose(car, pos, R) {
   for (const wheel of car.wheels) {
     wheel.rotation.z = -pos.travel / 0.361;
     wheel.rotation.y = wheel.position.x > 0 ? -(pos.yaw * 1.28 + (R ? 3.44 / R : 0)) : 0;
+  }
+}
+
+// Neutral geometry is shared across teams, with an independent material
+// palette per car. It carries no team branding from the three example cars.
+export function teamPaint(cars, s) {
+  for (const i of [0, 1]) {
+    if (!s.neutral?.[i] || !s.colors?.[i]) continue;
+    const model = cars['neutral' + i],
+      shade = s.colors[i];
+    if (!model || model.teamShade === shade) continue;
+    model.teamShade = shade;
+    for (const m of model.items) {
+      if (m.name === 'Livery / editable') m.color.set(shade);
+      if (m.name === 'Livery / secondary') m.color.set(shade).multiplyScalar(0.38);
+    }
   }
 }

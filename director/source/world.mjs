@@ -1,7 +1,9 @@
 import * as T from 'three';
-import { loadCars, pose } from './cars.mjs';
+import { loadCars, pose, teamPaint } from './cars.mjs';
 import { makeTrack, environment } from './track.mjs';
 import { animState, camAt } from './motion.mjs';
+import { pitState, pitLens } from './pit-motion.mjs';
+import { makePitLane, makePitCars } from './pit-scene.mjs';
 // Keep both cars in the safe area when switching aspect ratios. Reframe
 // the same 3D projection instead of stretching the landscape output.
 function compose(camera, st, lens, tall) {
@@ -13,11 +15,12 @@ function compose(camera, st, lens, tall) {
     x1 = -Infinity,
     y0 = Infinity,
     y1 = -Infinity;
+  const bay = st.service?.focus || 0;
   for (const c of objects) {
     const co = Math.cos(c.angle),
       si = Math.sin(c.angle);
-    for (const x of [-2.56, 2.78])
-      for (const z of [-1.02, 1.02])
+    for (const x of [-2.56 - 0.52 * bay, 2.78 + 0.2 * bay])
+      for (const z of [-1.02 - 0.98 * bay, 1.02 + 0.98 * bay])
         for (const y of [0.07, 1.06]) {
           v.set(c.wx + co * x - si * z, y, c.wz + si * x + co * z).project(camera);
           x0 = Math.min(v.x, x0);
@@ -26,12 +29,11 @@ function compose(camera, st, lens, tall) {
           y1 = Math.max(v.y, y1);
         }
   }
-  const safeX = tall ? 0.878 : 0.906,
-    safeY = tall ? 0.65 : 0.654;
+  const [cx, cy, safeX, safeY] = lens.frame || [0.5, 0.5, tall ? 0.878 : 0.906, tall ? 0.65 : 0.654];
   const zoom = Math.min(1, (2 * safeX) / (x1 - x0), (2 * safeY) / (y1 - y0));
   const trim = (a, b, r) => Math.min(a * zoom + r, Math.max(b * zoom - r, 0));
-  const dx = trim(x0, x1, safeX),
-    dy = trim(y0, y1, safeY);
+  const dx = lens.frame ? ((x0 + x1) * zoom) / 2 - (2 * cx - 1) : trim(x0, x1, safeX),
+    dy = lens.frame ? ((y0 + y1) * zoom) / 2 - (1 - 2 * cy) : trim(y0, y1, safeY);
   const m = camera.projectionMatrix.elements;
   m[0] *= zoom;
   m[5] *= zoom;
@@ -80,7 +82,8 @@ export async function makeWorld() {
     tracks = {};
   scene.background = bg;
   scene.fog = new T.FogExp2(0x343d50, 0.017);
-  let current = null;
+  let current = null,
+    pitCars;
   const target = new T.WebGLRenderTarget(4, 4, {
     type: T.HalfFloatType,
     samples: 4,
@@ -94,18 +97,20 @@ export async function makeWorld() {
       picture: { value: target.texture },
       pan: { value: 0 },
       side: { value: 0 },
+      dolly: { value: new T.Vector4(0, 0, 0, 0) },
       lighting: { value: 0 },
     },
     vertexShader: 'varying vec2 coord; void main(){coord=uv;gl_Position=vec4(position.xy,0.,1.);}',
     fragmentShader: `
     varying vec2 coord;
-    uniform sampler2D picture;uniform float pan,side,lighting;
+    uniform sampler2D picture;uniform float pan,side,lighting;uniform vec4 dolly;
     void main(){
      vec2 uv=coord;
      vec4 field=texture2D(picture,uv);
      vec3 col=field.rgb;
      float sideScale=side*(.57+abs(uv.y-.53));
      vec2 vel=mix((uv-vec2(.48,.62))*vec2(.031,.033),vec2(.029*sideScale,.0004),side)*pan;
+     if(dolly.w>0.) vel=(dolly.xy-(2.*uv-1.)*dolly.z)*dolly.w*pan;
      if (field.a>.73&&pan>.02){
       vec3 blur=col;float w=1.;
       for(int i=-6;i<=6;i++){
@@ -127,14 +132,21 @@ export async function makeWorld() {
   const quad = new T.Mesh(new T.PlaneGeometry(2, 2), shader);
   quad.frustumCulled = false;
   postScene.add(quad);
-  function draw(s, p, w, h) {
+  const projection = new T.Matrix4();
+  function render(s, p, w, h, pit) {
+    teamPaint(cars, s);
+    if (s.colors && s.neutral?.some(Boolean)) {
+      s = { ...s, skins: s.skins.map((key, i) => (s.neutral[i] ? 'neutral' + i : key)) };
+    }
     if (renderer.domElement.width !== w || renderer.domElement.height !== h)
       renderer.setSize(w, h, false);
     const day = s.style === 'day',
-      st = animState(s, p),
-      key = (day ? 'day' : 'night') + st.R;
-    if (current !== key) {
-      if (!tracks[key]) tracks[key] = makeTrack(scene, st.R, day);
+      st = pit ? pitState(s, p) : animState(s, p),
+      lane = pit && st.phase !== 'lap',
+      key = lane ? 'pits' : (day ? 'day' : 'night') + st.R;
+    const setup = lane ? key + day : key;
+    if (current !== setup) {
+      if (!tracks[key]) tracks[key] = lane ? makePitLane(scene) : makeTrack(scene, st.R, day);
       for (let [k, v] of Object.entries(tracks)) v.root.visible = key === k;
       scene.environment = day ? dayEnv : nightEnv;
       scene.environmentIntensity = day ? 0.63 : 0.62;
@@ -147,12 +159,20 @@ export async function makeWorld() {
       scene.fog.color.copy(bg);
       scene.fog.density = day ? 0.0145 : 0.016;
       renderer.toneMappingExposure = day ? 0.965 : 0.93;
-      current = key;
+      current = setup;
     }
 
     for (const c of Object.values(cars)) c.root.visible = false;
-    st.cars.forEach((state, i) => pose(cars[s.skins[i]], state, st.R));
-    const lens = camAt(s, p, st, h > w);
+    if (pit) pitCars ??= makePitCars(scene, cars);
+    if (pitCars) pitCars.root.visible = pit;
+    const models = pit ? pitCars.cars : cars;
+    if (pit) pitCars.update(st, s);
+    st.cars.forEach((state, i) => {
+      const model = models[s.skins[state.i ?? i]];
+      pose(model, state, st.R);
+      if (st.service) model.root.position.y += st.service.lift;
+    });
+    const lens = pit ? pitLens(st, h > w) : camAt(s, p, st, h > w);
     tracks[key].update(st, s, lens);
     const camera = lens.ortho ? oc : pc;
     if (lens.ortho) {
@@ -168,9 +188,21 @@ export async function makeWorld() {
     if (lens.roll) camera.rotateZ(lens.roll);
     camera.updateProjectionMatrix();
     compose(camera, st, lens, h > w);
+    // Project motion along the track through the active lens. In portrait
+    // the same pan travels up the image instead of across the tyres.
+    const dolly = shader.uniforms.dolly.value;
+    if (pit) {
+      const m = projection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse).elements;
+      dolly.set(m[0], m[1], m[3], 0.155 / Math.hypot(...lens.eye.map((v, i) => v - lens.look[i])));
+    } else dolly.w = 0;
     target.setSize(w, h);
-    shader.uniforms.pan.value =
-      s.kind === 'finish' ? 0 : s.kind === 'start' ? Math.min(1, st.scroll * 0.11) : 1;
+    shader.uniforms.pan.value = pit
+      ? lens.pan
+      : s.kind === 'finish'
+        ? 0
+        : s.kind === 'start'
+          ? Math.min(1, st.scroll * 0.11)
+          : 1;
     shader.uniforms.side.value =
       { side: 1, hero: 0.98, bend: 0.8, crane: 0.7, top: 0.96, front: 0.24 }[lens.mode] || 0.12;
     shader.uniforms.lighting.value = day ? 1 : 0;
@@ -184,5 +216,7 @@ export async function makeWorld() {
     }
     return { canvas: renderer.domElement, st, lens, project };
   }
-  return { draw, renderer, scene };
+  const draw = (s, p, w, h) => render(s, p, w, h, false);
+  const drawPit = (s, p, w, h) => render(s, p, w, h, true);
+  return { draw, drawPit, renderer, scene };
 }

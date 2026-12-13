@@ -1390,6 +1390,10 @@ progress {
     flex: 1 !important;
     padding: 0 1px;
     font-size: 10px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    line-height: 1.15;
+    min-width: 0;
   }
   .segments button[aria-current='true'] {
     box-shadow: inset 0 2px var(--accent);
@@ -1587,4 +1591,817 @@ progress {
   width: 100%;
   accent-color: var(--accent);
   margin-top: 9px;
+}
+
+/* Strategy clocks and race evidence */
+.pitLab {
+  margin: 14px 0 10px;
+  border: 1px solid #363c43;
+  background: #14171b;
+  padding: 13px;
+  border-radius: 10px;
+}
+.pitLab .labTitle,
+.labChoice,
+.fieldBanner,
+.fieldSelectors,
+.fieldBottom,
+.fieldTools,
+.fieldBottom > div,
+.fieldActions,
+.fieldTabs,
+.eventKicker,
+.fieldRowFirst,
+.fieldRaceNames,
+.pairNames,
+.traceBox > div,
+.pitLabHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.pitLab .labTitle,
+.fieldBanner,
+.fieldBottom,
+.eventKicker,
+.fieldRowFirst,
+.traceBox > div,
+.pitLabHead {
+  justify-content: space-between;
+}
+.pitLab .labTitle {
+  font-size: 12px;
+  font-weight: 650;
+}
+.pitLab .labTitle button,
+.labChoice button,
+.fieldTools button,
+.fieldSelectors button,
+.fieldBottom button:not(.primary),
+.fieldActions button:not(.primary),
+.fieldHelp button,
+#study,
+.pitLabHead button {
+  background: #262a30;
+  color: #edeff3;
+  font-size: 12px;
+  font-weight: 580;
+  border: 1px solid #3c4148;
+  border-radius: 6px;
+  padding: 8px 11px;
+  line-height: 1.25;
+  min-height: 32px;
+}
+.labChoice {
+  margin-top: 12px;
+  gap: 6px;
+}
+.labChoice button {
+  flex: auto;
+  padding: 7px;
+}
+.labChoice button[aria-pressed='true'] {
+  color: #ffae8f;
+  border-color: #986149;
+  background: #35271e;
+}
+.pitLab small,
+.clockHelp {
+  display: block;
+  color: #a8b0ba;
+  font-size: 11px;
+  line-height: 1.55;
+  margin: 8px 0 0;
+}
+#pitClocks {
+  display: grid;
+  grid-template-columns: minmax(56px, 1fr) 1.2fr 1.2fr;
+  gap: 6px;
+  margin-top: 10px;
+  align-items: center;
+  font: 580 12px var(--mono);
+  text-align: right;
+}
+#pitClocks :nth-child(3n + 1) {
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#pitClocks > span {
+  font: 500 11px var(--font);
+  color: #a9afb7;
+}
+.clockEdit {
+  display: grid;
+  grid-template-columns: minmax(62px, 0.64fr) repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  align-items: center;
+  margin: 20px 0;
+}
+.clockEdit label {
+  font-size: 12px;
+  display: grid;
+  gap: 6px;
+  line-height: 1.5;
+  color: var(--mute);
+}
+.clockEdit input {
+  background: #101318;
+  color: white;
+  width: 100%;
+  height: 40px;
+  border: 1px solid #3c444c;
+  border-radius: 7px;
+  padding: 4px 9px;
+  font: 600 15px var(--mono);
+}
+.clockEdit b {
+  font: 620 15px var(--mono);
+  overflow-wrap: anywhere;
+}
+.clockEditPreview {
+  padding: 16px 14px;
+  border-radius: 8px;
+  background: #111519;
+  line-height: 1.75;
+  font-size: 14px;
+}
+#study {
+  font-size: 13px;
+  padding: 10px 14px;
+  color: #ffa688;
+  border: 1px solid #805543;
+  background: #29201f;
+}
+.pitLabHead {
+  margin-bottom: 12px;
+}
+.pitLabHead > span {
+  font-size: 12px;
+  color: #a5a9b2;
+}
+#pop:has(#fieldDesk) {
+  width: min(1130px, 96vw);
+  background: #15171b;
+  border-color: #35393e;
+}
+#pop:has(#fieldDesk) .modalhead {
+  padding: 13px 24px;
+  background: #15171b;
+}
+#pop:has(#fieldDesk) .modalhead h2 {
+  font-size: 20px;
+  margin-top: 0;
+}
+#pop:has(#fieldDesk) .modalhead .eyebrow {
+  display: none;
+}
+#pop:has(#fieldDesk) #body {
+  padding: 18px 24px 20px;
+}
+#fieldDesk {
+  font-family: var(--font);
+  min-width: 0;
+}
+#fieldDesk :is(button, a, select, input) {
+  touch-action: manipulation;
+}
+#fieldDesk button:not(:disabled):hover,
+.labChoice button:hover,
+.pitLab button:hover {
+  filter: brightness(1.18);
+  border-color: #75808b;
+}
+.fieldBanner {
+  gap: 12px;
+}
+#body .fieldBanner h3 {
+  margin: 0 0 4px;
+  font-size: clamp(18px, 1.85vw, 25px);
+  letter-spacing: -0.65px;
+  overflow-wrap: anywhere;
+}
+.fieldBanner span {
+  font-size: 12px;
+  color: #a8aeb6;
+}
+.fieldTabs {
+  margin: 18px 0 0;
+  gap: 7px;
+}
+.fieldTabs button {
+  color: #c3c7cf;
+  border: 1px solid #373c43;
+  background: #1d2126;
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: 550;
+  padding: 9px 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.fieldTabs button span {
+  font: 550 12px var(--mono);
+  color: #aaaeb4;
+}
+.fieldTabs button[aria-pressed='true'] {
+  background: #fa704b;
+  color: #101216;
+  border-color: #fa704b;
+  font-weight: 700;
+}
+.fieldTabs button[aria-pressed='true'] span {
+  color: #261a12;
+}
+.fieldSelectors {
+  margin: 13px 0;
+  gap: 7px;
+}
+.fieldSelectors select {
+  background: #23272d;
+  color: #dde2eb;
+  border: 1px solid #394047;
+  min-width: 93px;
+  height: 33px;
+  padding: 0 11px;
+  font-size: 12px;
+  max-width: 48%;
+  border-radius: 6px;
+  width: auto;
+}
+#compareStops {
+  margin-left: auto;
+  border-color: #3e655c;
+  color: #89e6c8;
+  background: #172d28;
+}
+.fieldSelectors button[hidden] {
+  display: none;
+}
+.fieldColumns {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  gap: 15px;
+  align-items: start;
+}
+.fieldIndex {
+  min-width: 0;
+  position: sticky;
+  top: 62px;
+}
+.fieldRows {
+  max-height: min(488px, 53vh);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #525863 transparent;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.fieldItem {
+  position: relative;
+  flex-shrink: 0;
+}
+.fieldItem input {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 15px;
+  height: 15px;
+  accent-color: var(--accent);
+  z-index: 1;
+  cursor: pointer;
+  margin: 0;
+}
+.fieldItem button {
+  background: #1e2227;
+  color: #eef0f2;
+  border-radius: 9px;
+  border: 1px solid #343942;
+  display: block;
+  width: 100%;
+  padding: 12px 13px 12px 43px;
+  text-align: left;
+}
+.fieldItem button[aria-pressed='true'] {
+  background: #2c2b2b;
+  border-color: #b47258;
+  box-shadow: inset 3px 0 #ff764e;
+}
+.fieldRowFirst {
+  gap: 5px;
+  font: 525 11px var(--mono);
+  color: #bec5ce;
+}
+.fieldRowFirst i,
+.clockGrid i,
+.pairNames i,
+.fieldRaceNames em {
+  font-style: normal;
+  color: #959daa;
+}
+.fieldRowFirst b {
+  font: 500 12px var(--font);
+}
+.fieldRaceNames {
+  margin-top: 7px;
+  font: 680 17px var(--mono);
+  gap: 7px;
+}
+.fieldRaceNames strong {
+  margin-left: auto;
+  font-size: 14px;
+  color: #d7dde5;
+}
+.win .fieldRaceNames strong,
+.win .fieldRowFirst b,
+.resultCell.ahead b {
+  color: #68e5bd;
+}
+.loss .fieldRaceNames strong,
+.loss .fieldRowFirst b,
+.resultCell.behind b {
+  color: #ff946c;
+}
+#fieldProof {
+  border: 1px solid #393e45;
+  border-radius: 10px;
+  background: #1d2126;
+  padding: 17px 19px;
+  min-width: 0;
+}
+.eventKicker {
+  font: 600 13px var(--font);
+  color: #ccd1d5;
+}
+.eventKicker span {
+  color: #f0bc88;
+  font: 560 11px var(--mono);
+}
+.pairNames {
+  margin: 11px 0;
+  font: 700 25px var(--mono);
+  letter-spacing: -0.8px;
+  gap: 13px;
+}
+.pairNames strong,
+.clockGrid strong {
+  border-left: 4px solid var(--mark);
+  padding-left: 10px;
+  min-width: 0;
+}
+#body #fieldProof p {
+  font-size: 13px;
+  line-height: 1.56;
+  margin: 6px 0 10px;
+  color: #d8dee3;
+  overflow-wrap: anywhere;
+}
+.swingGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1px;
+  background: #30353a;
+  border-radius: 7px;
+  overflow: hidden;
+}
+.swingGrid div {
+  background: #111419;
+  padding: 12px;
+  display: grid;
+  gap: 5px;
+}
+.swingGrid span,
+.clockGrid > span {
+  font-size: 11px;
+  color: #adb4be;
+}
+.swingGrid b {
+  font: 650 clamp(16px, 1.46vw, 23px) var(--mono);
+  letter-spacing: -0.7px;
+}
+.swingGrid > div:nth-child(2) b {
+  color: #dabc83;
+}
+#body #fieldProof .clockMeta {
+  font-size: 11.5px;
+  color: #adb4be;
+  margin: 7px 0;
+  line-height: 1.45;
+}
+.clockGrid {
+  display: grid;
+  grid-template-columns: 1.1fr 0.92fr 1fr;
+  gap: 9px 5px;
+  text-align: right;
+  align-items: center;
+  border-top: 1px solid #343b42;
+  padding: 10px 0 6px;
+  margin-top: 10px;
+}
+.clockGrid strong,
+.clockGrid b {
+  font: 650 15px var(--mono);
+}
+.clockGrid strong,
+.clockGrid span:first-child {
+  text-align: left;
+}
+.clockGrid i {
+  font-size: 11px;
+}
+.clockFooter {
+  font-weight: 580;
+  color: #8de0cc;
+  font-size: 12px;
+  margin: 7px 0;
+  line-height: 1.45;
+}
+#body #fieldProof .fieldReason {
+  color: #aeb4bc;
+  font-size: 12px;
+  margin: 10px 0 6px;
+}
+.fieldActions {
+  margin: 14px 0 12px;
+}
+.fieldActions .primary {
+  min-width: 140px;
+}
+.traceBox {
+  padding: 11px;
+  background: #11151b;
+  border-radius: 7px;
+}
+.traceBox > div {
+  color: #bfc8d2;
+  font-size: 11px;
+}
+.traceBox svg {
+  display: block;
+  margin: 6px auto;
+  max-height: 173px;
+  width: 100%;
+  font: 530 12px var(--mono);
+  text-anchor: middle;
+}
+.fieldReceipts summary,
+.fieldHelp summary {
+  color: #dce2eb;
+  font-size: 12px;
+  cursor: pointer;
+  list-style: revert;
+}
+.fieldReceipts table {
+  width: 100%;
+  font: 500 12px var(--mono);
+  border-collapse: collapse;
+  text-align: right;
+}
+.fieldReceipts th,
+.fieldReceipts td {
+  border-bottom: 1px solid #393f44;
+  padding: 7px 2px;
+}
+.fieldReceipts th:first-child {
+  text-align: left;
+}
+.fieldHelp {
+  margin: 9px 0;
+}
+.fieldHelp[open] summary {
+  margin-bottom: 10px;
+}
+.fieldBottom {
+  position: sticky;
+  bottom: 0;
+  background: #15171bf5;
+  margin: 13px 0 3px;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+  z-index: 2;
+}
+.fieldBottom > span {
+  font-size: 14px;
+  font-weight: 630;
+}
+.moreField {
+  margin-top: 14px;
+}
+.fieldTools a {
+  font-size: 12px;
+  color: #ff9877;
+  text-decoration: none;
+}
+@media (max-width: 800px) {
+  #pop:has(#fieldDesk) #body {
+    padding: 12px;
+  }
+  #pop:has(#fieldDesk) .modalhead {
+    padding: 11px 14px;
+  }
+  .fieldColumns {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  .fieldIndex {
+    position: static;
+  }
+  .fieldRows {
+    max-height: 185px;
+  }
+  .fieldTabs {
+    margin-top: 12px;
+    gap: 5px;
+  }
+  .fieldTabs button,
+  .fieldTools button,
+  .fieldSelectors button {
+    padding: 7px 8px;
+    gap: 5px;
+    font-size: 12px;
+  }
+  .fieldTabs button span {
+    font-size: 11px;
+  }
+  .fieldSelectors {
+    gap: 5px;
+    margin: 10px 0;
+  }
+  .fieldSelectors select {
+    flex: 1 1 calc(50% - 4px);
+    max-width: 100%;
+    min-width: 0;
+  }
+  #compareStops {
+    margin-left: 0;
+    flex: auto;
+  }
+  .fieldTools {
+    gap: 5px;
+  }
+  #fieldProof {
+    padding: 14px 11px;
+  }
+  .fieldBottom {
+    gap: 8px;
+    z-index: 2;
+    padding: 8px 0 12px;
+  }
+  .fieldBottom > span {
+    font-size: 12px;
+  }
+  .fieldBottom > div {
+    flex: auto;
+    justify-content: flex-end;
+  }
+  .fieldBottom button {
+    padding: 8px 10px;
+  }
+  .fieldRaceNames {
+    font-size: 16px;
+  }
+  .swingGrid div {
+    padding: 9px 6px;
+  }
+  .swingGrid span {
+    font-size: 10px;
+  }
+  .clockGrid strong,
+  .clockGrid b {
+    font-size: 13px;
+  }
+  .clockGrid strong {
+    padding-left: 6px;
+  }
+  .fieldReceipts table {
+    font-size: 10.5px;
+  }
+}
+@media (max-width: 388px) {
+  .clockEdit {
+    gap: 6px;
+  }
+  .clockGrid i {
+    display: block;
+  }
+  .swingGrid b {
+    font-size: 14px;
+  }
+  .fieldItem button {
+    padding: 10px 9px 10px 35px;
+  }
+  .fieldItem input {
+    left: 10px;
+  }
+  #body .fieldBottom .primary {
+    padding: 8px 10px;
+    font-size: 12px;
+  }
+}
+
+.fieldItem button {
+  height: auto;
+  min-height: 75px;
+  line-height: 1.18;
+  white-space: normal;
+}
+.fieldItem input:focus-visible {
+  outline-color: #e4eceb;
+}
+#fieldPreview {
+  border: 1px solid #373e45;
+  border-radius: 8px;
+  background: #101217;
+  overflow: hidden;
+  margin-bottom: 11px;
+}
+#fieldPreview[hidden] {
+  display: none;
+}
+#fieldPreview canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+}
+#fieldPreview > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px 5px;
+}
+#fieldPreview button {
+  background: transparent;
+  padding: 0 5px;
+  min-width: 70px;
+  height: 26px;
+  font-size: 12px;
+  border: 0;
+  color: #e9e9e5;
+}
+#fieldPreview input {
+  min-width: 0;
+  flex: 1;
+  background: transparent;
+  height: 16px;
+  accent-color: #ff744b;
+}
+#fieldPreview:not([hidden]) + .fieldRows {
+  max-height: clamp(155px, 31vh, 278px);
+}
+#pop:has(#stopDesk) {
+  width: min(764px, 95vw);
+}
+#pitSummary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin: 10px 0;
+}
+#pitSummary > div {
+  background: #12151a;
+  border-radius: 7px;
+  padding: 11px;
+  flex: auto;
+  display: grid;
+  gap: 6px;
+}
+#pitSummary span {
+  font-size: 12px;
+  color: #a6afba;
+}
+#pitSummary b {
+  font: 640 16px var(--mono);
+  color: #79e3c5;
+}
+.stopTable {
+  max-height: 48vh;
+  overflow: auto;
+  margin-bottom: 14px;
+}
+.stopTable table {
+  width: 100%;
+  text-align: right;
+  table-layout: fixed;
+  border-spacing: 0;
+  font: 550 14px var(--mono);
+}
+.stopTable th:first-child {
+  text-align: left;
+  width: 20%;
+}
+.stopTable td,
+.stopTable th {
+  border-bottom: 1px solid #353a40;
+  padding: 11px 5px;
+}
+.stopTable th i {
+  font-size: 11px;
+  font-weight: 450;
+  font-style: normal;
+  color: #b1b9bf;
+}
+.stopTable thead {
+  position: sticky;
+  top: 0;
+  background: #23272e;
+  font: 530 12px var(--font);
+}
+.stopTable small {
+  display: block;
+  margin-top: 3px;
+  color: #b2b9c0;
+  font: 500 10px var(--font);
+  overflow-wrap: anywhere;
+}
+.stopTable .quick {
+  color: #77dfbc;
+}
+.stopTable .slow {
+  color: #ff906d;
+}
+@media (max-width: 800px) {
+  .fieldItem button {
+    min-height: 70px;
+  }
+  #fieldPreview:not([hidden]) + .fieldRows {
+    max-height: 154px;
+  }
+  #fieldDesk .fieldIndex {
+    display: flex;
+    flex-direction: column;
+  }
+  #fieldPreview {
+    order: 1;
+    max-width: 480px;
+    width: 100%;
+    margin: 8px auto 0;
+  }
+  .stopTable table {
+    font-size: 11px;
+  }
+  .stopTable thead {
+    font-size: 10px;
+  }
+  .stopTable td,
+  .stopTable th {
+    padding: 9px 1px;
+  }
+  .stopTable th i {
+    display: none;
+  }
+  .stopTable th:first-child {
+    width: 15%;
+  }
+}
+
+.splitSummary {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 7px;
+  padding: 8px 0;
+  border-top: 1px solid #393e45;
+  margin: 4px 0;
+}
+.splitSummary span {
+  display: grid;
+  gap: 5px;
+  font: 500 11px var(--font);
+  color: #acb5bf;
+}
+.splitSummary b {
+  font: 600 clamp(11px, 1.4vw, 14px) var(--mono);
+  color: #edf1f6;
+  overflow-wrap: anywhere;
+}
+.fieldReceipts td small {
+  display: block;
+  color: #a6b0bb;
+  font: 500 10.5px var(--font);
+  margin-top: 4px;
+}
+#stopDesk .clockMeta {
+  overflow-wrap: anywhere;
+}
+
+.cycleGrid small {
+  display: block;
+  margin: 5px 0 0;
+  color: #cbd0d7;
+  font: 500 12px var(--mono);
+}
+.cycleGrid b {
+  font-size: clamp(12px, 1.68vw, 21px);
+}
+@media (max-width: 580px) {
+  .cycleGrid small {
+    font-size: 10px;
+  }
+  .cycleGrid span {
+    white-space: normal;
+  }
 }

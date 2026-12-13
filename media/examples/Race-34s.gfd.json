@@ -71,7 +71,23 @@
       "observed": 600,
       "confirmed": false,
       "rawFirst": -21200,
-      "imported": false
+      "imported": false,
+      "stops": [
+        {
+          "box": 2300,
+          "lane": 24300,
+          "before": "MEDIUM",
+          "after": "HARD",
+          "source": "sample"
+        },
+        {
+          "box": 2300,
+          "lane": 24300,
+          "before": "MEDIUM",
+          "after": "HARD",
+          "source": "sample"
+        }
+      ]
     },
     {
       "kind": "over",
@@ -108,7 +124,23 @@
       "observed": 450,
       "confirmed": false,
       "rawFirst": 19100,
-      "imported": false
+      "imported": false,
+      "stops": [
+        {
+          "box": 2300,
+          "lane": 24300,
+          "before": "MEDIUM",
+          "after": "HARD",
+          "source": "sample"
+        },
+        {
+          "box": 2300,
+          "lane": 24300,
+          "before": "MEDIUM",
+          "after": "HARD",
+          "source": "sample"
+        }
+      ]
     },
     {
       "kind": "finish",

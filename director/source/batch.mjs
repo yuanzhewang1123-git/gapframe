@@ -1,4 +1,6 @@
 import { fps, framesAt, readRace, scanRace } from './events.mjs';
+import { demoStopClocks } from './service.mjs';
+import { parseField, detectField } from './field.mjs';
 import { formatCaptions, makeReel, shortlist, sourceNotes } from './director.mjs';
 import { movie, save } from './encode.mjs';
 import { zipFiles } from './archive.mjs';
@@ -15,12 +17,15 @@ const stemOf = (race) =>
 export function prepareBatch(library) {
   const drivers = new Set();
   const races = library.map((entry) => {
-    const rows = readRace(entry.csv);
+    const field = entry.csv.trimStart().startsWith('{') ? parseField(entry.csv) : null;
+    const rows = field?.rows || readRace(entry.csv);
     const race = rows[0].race;
     const complete = entry.complete === true;
     const imported = entry.imported !== false;
     rows.forEach((row) => drivers.add(row.car));
-    const candidates = scanRace(rows, { complete }).filter((s) => s.kind !== 'review');
+    const candidates = (field ? detectField(field, { complete }) : scanRace(rows, { complete })).filter(
+      (s) => s.kind !== 'review'
+    );
     return { race, complete, imported, candidates, stem: stemOf(race) };
   });
   const reserved = new Set(races.map((r) => r.stem.toUpperCase()));
@@ -40,15 +45,20 @@ export function prepareBatch(library) {
     const sessions = races.map((r, index) => {
       const complete = r.complete || allComplete;
       if (complete && !r.complete && !r.full) {
-        r.full = scanRace(readRace(library[index].csv), { complete: true }).filter(
-          (s) => s.kind !== 'review'
-        );
+        const raw = library[index].csv;
+        r.full = (
+          raw.trimStart().startsWith('{')
+            ? detectField(parseField(raw), { complete: true })
+            : scanRace(readRace(raw), { complete: true })
+        ).filter((s) => s.kind !== 'review');
       }
       const candidates = (complete && !r.complete ? r.full : r.candidates).filter(
         (s) => (!driver || s.names.includes(driver)) && (!onlyConfirmed || s.confirmed)
       );
       const selected = shortlist(candidates, { seconds });
-      const list = makeReel(selected, seconds).map((s) => ({ ...s, imported: r.imported }));
+      const list = makeReel(selected, seconds).map((s) =>
+        demoStopClocks({ ...s, imported: r.imported })
+      );
       return {
         race: r.race,
         stem: r.stem,

@@ -71,7 +71,25 @@ export function identity(g, x, y, sz, c = '#fff') {
   for (let i = 0; i < 3; i++) rect(g, sz * i * 0.395, 0, 0.27 * sz, sz * (1 - i * 0.32), c);
   g.restore();
 }
-export const accent = (s, i, paper = false) => cars[s.skins[i]][paper ? 'dark' : 'color'];
+export const accent = (s, i, paper = false) => {
+  const hex = s.colors?.[i];
+  if (hex && /^#[0-9a-f]{6}$/i.test(hex)) {
+    const rgb = [1, 3, 5].map((k) => parseInt(hex.slice(k, k + 2), 16));
+    if (paper || rgb[0] * 0.3 + rgb[1] * 0.6 + rgb[2] * 0.1 < 117)
+      return (
+        '#' +
+        rgb
+          .map((v) =>
+            Math.round(paper ? v * 0.61 : Math.min(255, v * 1.06 + 46))
+              .toString(16)
+              .padStart(2, '0')
+          )
+          .join('')
+      );
+    return hex;
+  }
+  return cars[s.skins[i]][paper ? 'dark' : 'color'];
+};
 export function splitCaption(g, str, max, fs) {
   g.font = '550 ' + fs + 'px ' + sans;
   const bits = str.match(/[A-Za-z\d]+(?:[.,'’]\d+)*[sS]?|[^\s]/gu) || [];

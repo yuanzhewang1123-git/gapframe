@@ -29,6 +29,21 @@ All example races, car codes and times are fictional. The editor has no live dat
 - **Sound and captions** use a shared 24 fps timeline. Bring a local recording, fit shot lengths to it, and export separate SRT or burn captions into the picture. Edited settings can update export subtitles without replacing the source text. Voice synthesis is external to the studio.
 - **Delivery** includes 720p or 1080p video, 16:9 or 9:16 composition, full-HD PNG stills, a JSON project and a ZIP edit kit. Browser H.264 support is needed for movie export. The encoder can use PCM audio in MOV if AAC is unavailable. Without WebGL 2, the editor falls back to a tactical view.
 
+## Race analysis
+
+[Scan Dusk Circuit](https://yuanzhewang1123-git.github.io/gapframe/director/?lang=en&open=analysis) or [prepare a completed race locally](IMPORT.md). **Stops** sorts the whole field by service or lane duration. Select a driver to see every visit. **Export findings** saves the evidence as CSV. **Show crossings** provides cumulative times, position, pit markers and signed gaps. Positive means the first named driver is ahead.
+
+| Finding | Evidence and limits |
+| --- | --- |
+| Pit battle | Start within 4 s and stop 1–6 laps apart. Prefer adjacent rivals. Wider gaps in position require a direct exchange near pit exit and a reversal. An early stop may end ahead, level or behind. |
+| Net swap | A change in crossing order, a matching exchange message and two subsequent comparable crossings still ahead. A pass explicitly marked in a CSV can qualify with shorter follow-up. |
+| Exchange | Combine a pair's reverse moves within two laps. Two opposing signals on one lap need at least 5 s of separation and a sector crossing between them that confirms the intermediate order. |
+| Battle | Adjacent cars, equal stop counts and a gap no larger than 1 s for three or more consecutive crossings. The overlay reports actual gaps. Passing intent and the paths through corners remain unknown. |
+| Off-cycle | Show completed stop counts and the order before, during and after the cycle. A pass can restore the previous order. Missing comparable endpoints leave the cycle open. |
+| Review | Keep unresolved signals, possible team orders, unusual delays and conflicting pit and track evidence out of automatic edits. Check local cautions and later rulings against independent evidence. |
+
+A race JSON file marks the **in-lap**. Compare at the first shared completed lap after the later car exits. An exchange near that exit belongs to the same window. A pass before pit entry can move the baseline to sector two if both timestamps corroborate it. A tie has no winner. The close-finish filter in this view requires the whole field and a margin up to 120 ms.
+
 ## Timing and editorial limits
 
 [The sample CSV](source/samples/harbor.csv) has one row per driver per lap. Supply a single session per file with this exact header. Use simple unquoted fields and decimal seconds with up to three digits after the decimal point.
@@ -44,9 +59,13 @@ BAY,1,RIV,87.697,0,,G,
 | `session` and `driver` | Alphanumeric identifiers. Driver codes use 2–8 characters and begin with a letter. |
 | `lap` and `elapsed_s` | Positive lap number and elapsed time from the same start to this crossing. Each driver's elapsed time increases. |
 | `pit` | Use 1 on the first crossing that includes the stop, otherwise 0. |
-| `pit_loss_s` | Optional total loss through the pit lane. A missing value prevents a separate estimate of pace gain. |
+| `pit_loss_s` | Optional loss relative to continuing on track. Supply this estimate separately from lane duration. |
 | `flag` | G, Y, SC, VSC, RED, PEN or UNK. The scanner uses comparable green-flag windows. |
 | `pass_on` | Code of the rival passed, when independently recorded. Leave this empty if only the crossing order is known. |
+
+Append both columns `stationary_s,pit_lane_s` to give the CSV explicit stop clocks. Use seconds on pit rows and leave unavailable readings empty. Stationary service can include repairs. A lane total measures entry through exit and already includes stationary work. The built-in fictional CSV demos add illustrative service clocks. Importing an ordinary eight-column file leaves both readings unknown.
+
+For a script with explicit clocks, [load the two-car example](https://yuanzhewang1123-git.github.io/gapframe/director/?lang=en&open=script&input=clocks). Label the stationary and lane values for each car in the same cue. Distinguish time gained on track from a net gain that already includes the pits.
 
 An earlier stop by the car that started behind is an undercut candidate. A later stop is an overcut candidate. The app compares the gap before the first stop to the gap after both stops. It checks adjacent rivals, a maximum six-lap interval, missing crossings and competing pass evidence. Confirm the explanation against footage and timing before using it in reporting. The [strategy reference](https://www.formula1.com/en/latest/article/jolyon-palmers-analysis-singapore-and-the-art-of-undercutting.1NgVyVsZnHTDEA9wi0s5lW) gives background on real race conditions.
 
@@ -90,10 +109,13 @@ The sample assembly expects Chrome's MP4/AAC path. As with any browser encoder, 
 | [events.mjs](source/events.mjs) | Timing validation, event inference, bilingual script rules, SRT and the crossing clock |
 | [director.mjs](source/director.mjs) | Highlight selection, frame allocation, caption timing and source notes |
 | [motion.mjs](source/motion.mjs) and [world.mjs](source/world.mjs) | Vehicle paths, wheel motion, camera selection, projection and procedural lighting |
-| [strategy.mjs](source/strategy.mjs) | Animated pit entrance, service, rejoin, net change and plan-view fallback |
+| [field.mjs](source/field.mjs) and [findings.mjs](source/findings.mjs) | Pairing, timing evidence, pit-cycle context and replay validation |
+| [service.mjs](source/service.mjs) and [pit-motion.mjs](source/pit-motion.mjs) | Nested clocks, illustrative service timing, mechanical tyre carriers and rejoin order |
+| [pit-scene.mjs](source/pit-scene.mjs) and [strategy.mjs](source/strategy.mjs) | 3D pit lane and tactical plan view |
+| [import-race.mjs](scripts/import-race.mjs) | Archive lookup, local cache, conversion and offline HTML creation |
 | [batch.mjs](source/batch.mjs) | Independent selection per race, serial video encoding and cancellable ZIP export |
 | [aac.mjs](source/aac.mjs) and [mp4.mjs](source/mp4.mjs) | AAC delay measurement, PCM fallback, frame ordering and MP4/MOV assembly |
-| [Blender source](source/blender/chassis.py) and [exporter](source/export_cars.py) | Procedural shared open-wheel car, three illustrative liveries, indexed geometry and four independently rotating wheels |
+| [Blender source](source/blender/chassis.py) and [exporter](source/export_cars.py) | Procedural shared open-wheel car, three illustrative liveries, indexed geometry plus a neutral paint option, and four independently rotating wheels |
 
 ## Scope and attribution
 

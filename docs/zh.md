@@ -2,12 +2,37 @@
 
 [**看 17 秒解说成片**](https://yuanzhewang1123-git.github.io/gapframe/?lang=zh) · [自己改写解说](https://yuanzhewang1123-git.github.io/gapframe/director/?lang=zh&open=script) · [一场比赛自动选片](https://yuanzhewang1123-git.github.io/gapframe/director/?lang=zh&open=scan) · [两场一起剪](https://yuanzhewang1123-git.github.io/gapframe/director/?lang=zh&open=batch)
 
-[![最后一弯、抽头超车和俯视冲线的连续动画](../media/previews/Director.gif)](https://yuanzhewang1123-git.github.io/gapframe/?lang=zh)
+[![同一进站策略的两种结果，红车换胎分别用时 2.30 秒和 3.30 秒](../media/previews/Pit-duel.gif)](https://yuanzhewang1123-git.github.io/gapframe/strategy.html?lang=zh)
+
+## 换胎慢一秒，会丢掉一个位置吗？
+
+红车落后银车 1.200 秒，提前一圈换胎，在赛道上追回 1.800 秒。两车在维修区内行驶都花了 22 秒，银车换胎花了 2.30 秒。打开[早停对比](https://yuanzhewang1123-git.github.io/gapframe/strategy.html?lang=zh)，停在第 4 秒附近切换两段动画。
+
+| 红车换胎 | 红车过站总用时 | 银车过站总用时 | 两车停完后 |
+| ---: | ---: | ---: | --- |
+| 2.30 秒 | 24.300 秒 | 24.300 秒 | 红车领先 0.600 秒 |
+| 3.30 秒 | 25.300 秒 | 24.300 秒 | 红车落后 0.400 秒 |
+
+过站是从驶入维修区到驶出的总用时，已包含静止作业。静止期间可能还进行了维修。进站损失则要与继续跑在赛道上的用时比较。[修改计时](https://yuanzhewang1123-git.github.io/gapframe/director/?lang=zh&open=pit&outcome=loss&clocks=1)时，改变换胎时长会同步改变过站总计，其他通行时间保持不变。
+
+## 从整场比赛挑镜头
+
+进入[赛况识别](https://yuanzhewang1123-git.github.io/gapframe/director/?lang=zh&open=analysis)，载入[模拟比赛包](../media/examples/Dusk.race.json)或按[历史赛事导入说明](../director/IMPORT.md)在本机生成自己的文件。点击「停车表」可看全场所有停站，再按车手筛选或按换胎、过站用时排序。点击「查逐圈依据」查看原始累计计时和停站标记。
+
+- **进站攻防**会在后停车完成出站圈后比较。提前停站可能领先、持平或仍落后。窗口净收益扣除过站差值后的部分还可能受交通和失误影响。
+- **持续换位**要求过线顺序与换位信号一致，后续两个可比圈仍保持位置。CSV 已核实的超车可单独标记。
+- **来回交锋**把同一对车手两圈内的回击合成一段。同圈的两条反向信号还需要中间计时点支持。
+- **缠斗**根据相邻车手连续三圈以上的过线差判断，要求停站次数相同且每圈差距不超过一秒。
+- **停站错位**比较上次对齐、错位和再次对齐的次序。有人在赛道上超回了对手，一轮停站下来却可能只是回到原位。
+- **待核实**保留队友换位、信号冲突、异常慢停等线索。多个类别可能描述同一件事，数量不能相加当作超车总数。
+
+## 从解说生成分镜
 
 输入「最后一个弯，红车紧咬银车。红车从右侧超车。红车以 38 毫秒的优势冲线。」编辑器会给出三段可修改的镜头。最后 38 毫秒在 24 帧视频里还不到一帧，换成俯视慢放后，两车过线相隔约 0.61 秒。屏幕上的计时仍是 0.038 秒。
 
 | 你手里有 | 怎么做 |
 | --- | --- |
+| 带进站用时的解说 | [试改中文示例](https://yuanzhewang1123-git.github.io/gapframe/director/?lang=zh&open=script&input=clocks)，给每台车分别标明换胎时间和过站总用时。 |
 | 一段文字或 SRT | [生成分镜](https://yuanzhewang1123-git.github.io/gapframe/director/?lang=zh&open=script)，核对车辆、方向和结果，必要时替换镜头。 |
 | 一个早停或晚停的例子 | [打开早停示例](https://yuanzhewang1123-git.github.io/gapframe/director/?lang=zh&example=Undercut)，改一下进站前的落后时间和追回的时间，观察谁先回到赛道。 |
 | 一场比赛的计时表 | [载入示例](https://yuanzhewang1123-git.github.io/gapframe/director/?lang=zh&open=scan)，查看四个入选片段。第 39 圈只有名次变化，缺少原因，留给编辑复核。 |
@@ -15,7 +40,7 @@
 
 可以直接[下载示例计时表](../media/examples/harbor.csv)。[字段说明和计算方法](../director/README.md)列出了输入格式和限制。编辑器支持横竖屏、720p 或 1080p、单帧 PNG、字幕和导入个人配音。建议使用桌面版 Chrome。浏览器需要支持 H.264 编码才能导出视频，无法开启 WebGL 2 时会切换到战术俯视图。
 
-公开数据全部虚构，车辆路线、距离和涂装为示意。解说分镜按中英文规则匹配，进站换位属于有待核实的策略推测。没有接入官方直播。导入文件只在浏览器里处理。首页 17 秒演示使用独立合成的普通话旁白，编辑器不自动配音。
+公开数据全部虚构，车辆路线、距离和涂装为示意。解说分镜按中英文规则匹配，进站换位属于有待核实的策略推测。没有接入官方直播。导入文件只在浏览器里处理。首页 17 秒演示及早停对比使用单独合成的普通话旁白。编辑器支持导入你自己的配音。
 
 ---
 

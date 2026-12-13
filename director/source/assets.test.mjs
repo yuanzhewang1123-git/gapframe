@@ -63,3 +63,14 @@ test('the two-race batch and the local showcase use the checked fixtures', () =>
   assert.equal(shots[2].winner, 0);
   assert.equal(framesAt(shots), fps * 17);
 });
+
+test('the neutral imported-team chassis has independent wheel pivots and no sponsor paint layer', () => {
+  const blob = gunzipSync(readFileSync(new URL('./models/neutral.car.gz', import.meta.url)));
+  const head = JSON.parse(blob.subarray(4, 4 + blob.readUInt32LE(0)).toString());
+  assert.equal(head.key, 'neutral');
+  assert.equal(head.batches.length, 5);
+  assert(head.paints.includes('Livery / editable'));
+  assert(!head.paints.some((n) => /Brackley|Scuderia|Woking/.test(n)));
+  assert.equal(head.nose, 2.775);
+  assert(head.width > 2 && head.width <= 2.04);
+});

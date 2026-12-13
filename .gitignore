@@ -12,6 +12,11 @@ local-data/
 exports/
 selected.csv
 *.gapframe.json
+*.race.json
+*.gfd.json
+!media/examples/*.gfd.json
+!media/examples/Dusk.race.json
+*.private.html
 *.zip
 *.mp4
 *.mov

@@ -1,35 +1,51 @@
 # Gapframe Director
 
-**Turn race commentary into editable animation.** Paste a script, pick a moment or scan a timing sheet. Make a clip with your own voice, captions and camera angles, directly in your browser.
+**Turn race commentary and timing sheets into editable racing animations.** Pick a battle, check the numbers, and export a clip with your own narration. The editor runs in your browser.
 
-[**Watch the 17-second demo**](https://yuanzhewang1123-git.github.io/gapframe/?lang=en) · [**Edit the script**](https://yuanzhewang1123-git.github.io/gapframe/director/?lang=en&open=script) · [**Scan a race**](https://yuanzhewang1123-git.github.io/gapframe/director/?lang=en&open=scan) · [中文演示](https://yuanzhewang1123-git.github.io/gapframe/?lang=zh) · [中文说明](docs/zh.md)
+[**Compare two pit stops**](https://yuanzhewang1123-git.github.io/gapframe/strategy.html?lang=en) · [**Analyse a race**](https://yuanzhewang1123-git.github.io/gapframe/director/?lang=en&open=analysis) · [**Script to video**](https://yuanzhewang1123-git.github.io/gapframe/?lang=en) · [中文演示](https://yuanzhewang1123-git.github.io/gapframe/strategy.html?lang=zh) · [中文说明](docs/zh.md)
 
-[![Red chases Silver out of a corner, pulls alongside and crosses the finish line in an overhead shot. Click to watch with sound.](media/previews/Director.gif)](https://yuanzhewang1123-git.github.io/gapframe/?lang=en)
+[![Two synchronized 3D pit stops. The car released in 2.30 seconds takes the position. One extra second of tyre service costs the other car the move.](media/previews/Pit-duel.gif)](https://yuanzhewang1123-git.github.io/gapframe/strategy.html?lang=en)
 
-> Red follows Silver through the final corner. Red pulls out on the right and gets ahead. At the line, just 38 milliseconds separate them.
+## Can one second cost a place?
 
-At 24 frames per second, that finish would take less than one frame. Director switches to an overhead camera and slows the crossing to 1/16 speed. Viewers get about 0.61 seconds to see the two noses cross. The timing label still reads **0.038 s**.
+Red trails Silver by 1.200 seconds, pits one lap earlier and gains 1.800 seconds on track. Both cars spend 22 seconds driving through the pit lane. Silver's crew takes 2.30 seconds. Change just Red's stationary time and watch the release lights, tyres and order at the rejoin.
 
-## Try a story
+| Red's tyre change | Red's entire pit visit | Silver's entire pit visit | Red after both stops |
+| ---: | ---: | ---: | --- |
+| [2.30 s](https://yuanzhewang1123-git.github.io/gapframe/strategy.html?lang=en&outcome=win) | 24.300 s | 24.300 s | **0.600 s ahead** |
+| [3.30 s](https://yuanzhewang1123-git.github.io/gapframe/strategy.html?lang=en&outcome=loss) | 25.300 s | 24.300 s | **0.400 s behind** |
 
-| Start with | Try this in your browser | What to look for |
-| --- | --- | --- |
-| [Three lines of commentary](media/examples/last-lap.txt) | [Build a sequence](https://yuanzhewang1123-git.github.io/gapframe/director/?lang=en&open=script) | The script becomes a corner, a pass and a close finish. Change the winner or the margin. |
-| A pit strategy | [Edit an undercut](https://yuanzhewang1123-git.github.io/gapframe/director/?lang=en&example=Undercut) or [an overcut](https://yuanzhewang1123-git.github.io/gapframe/director/?lang=en&example=Overcut) | Change the gain or pit loss and see which car rejoins ahead. |
-| [520 rows of timing](media/examples/harbor.csv) | [Watch the full cut](https://yuanzhewang1123-git.github.io/gapframe/?lang=en&demo=race) or [make a 15-second edit](https://yuanzhewang1123-git.github.io/gapframe/director/?lang=en&open=scan&limit=15) | The sample yields four publishable candidates. The unexplained swap on lap 39 stays out for review. |
-| Two race files | [Try batch export](https://yuanzhewang1123-git.github.io/gapframe/director/?lang=en&open=batch) · [Download the example ZIP](media/Gapframe-Two-Races.zip) | Each race gets a separate project, captions, source notes and optional video. |
+Switch clips at the same frame or [try another stop time](https://yuanzhewang1123-git.github.io/gapframe/director/?lang=en&open=pit&outcome=loss&clocks=1). The lane total includes service. A change to service updates the lane total once.
 
-The studio has seven event types, a 3D camera system and a tactical overhead view. Compose 16:9 or 9:16 clips at 720p or 1080p. Export a movie, frame, SRT, JSON project or edit kit. **Desktop Chrome is recommended.** Movie encoding needs WebCodecs with H.264 support. The plan view works without WebGL 2.
+## Find the story in a race
 
-## What the evidence supports
+[Open the 22-lap sample](https://yuanzhewang1123-git.github.io/gapframe/director/?lang=en&open=analysis) and pick **Exchanges**. FOX gets ahead on lap 4. SKY takes the position back on lap 5. They appear in one two-part replay. **Net swaps** and **Battles** answer different questions about changes that last and cars that stay close.
 
-The examples use **fictional races and timing**. Imported files are processed in the browser. There is no live feed, login or analytics. English and Chinese script rules suggest shots for the editor to review. The curves, liveries, passing side and vehicle spacing are illustrative.
+- Check the original crossings, tyre service and pit-lane time for each car. A missing clock stays blank.
+- Compare the order before, during and after a pit cycle. A driver can pass a rival on track and only regain a position they had before stopping.
+- Review close finishes, team-mate swaps, short observations and conflicting messages before publication. Unresolved events stay out of automatic edits.
+- Download the [fictional timing package](media/examples/Dusk.race.json), or [prepare a historical race locally](director/IMPORT.md). The optional importer can create a single offline HTML editor with the race already loaded.
 
-A change of order alone cannot establish an on-track pass. The scanner checks the pass field, flags, missing readings and both stops before classifying a change. Early and late stops are strategy hypotheses that still need editorial verification. See the [input format, decision rules and rendering notes](director/README.md).
+Event categories overlap. Their sum cannot be used as an overtake count. A pit window shows a change in running order. Tyre effects, strategy intent, penalties and team orders need separate evidence. See the [decision rules](director/README.md#race-analysis).
+
+## More ways to make a clip
+
+| Start with | Try it in your browser |
+| --- | --- |
+| [Three lines of commentary](media/examples/last-lap.txt) | [Build a sequence](https://yuanzhewang1123-git.github.io/gapframe/director/?lang=en&open=script). Change the corner, pass and 38 ms finish. |
+| A script with both pit clocks | [Edit the numbers](https://yuanzhewang1123-git.github.io/gapframe/director/?lang=en&open=script&input=clocks) or [watch an overcut](media/films/Overcut.mp4). |
+| [520 timing rows](media/examples/harbor.csv) | [Watch all four shots](https://yuanzhewang1123-git.github.io/gapframe/?lang=en&demo=race) or [make a 15-second cut](https://yuanzhewang1123-git.github.io/gapframe/director/?lang=en&open=scan&limit=15). An unexplained swap on lap 39 stays in review. |
+| Several races | [Run a batch export](https://yuanzhewang1123-git.github.io/gapframe/director/?lang=en&open=batch). Each race gets its own project, captions, source notes and optional video. [Inspect a sample ZIP](media/Gapframe-Two-Races.zip). |
+
+The studio offers seven shot types, a 3D camera system and a tactical overhead view. Compose 16:9 or 9:16 clips at 720p or 1080p. Export a movie, still, SRT, JSON project or edit kit. **Desktop Chrome is recommended.** Video export requires WebCodecs with H.264 support. A tactical view works without WebGL 2.
+
+## Data and artwork
+
+All public timing and sample races are **fictional**. The browser processes imports locally and has no live feed, login or analytics. Only the optional command-line importer contacts timing providers. Race paths, liveries, passing side and vehicle spacing are illustrative. The hosted films include separately synthesized Mandarin narration made with [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M). Editable projects exclude the voice track.
 
 ## Build and test
 
-Use Node.js 24. Run the following from the repository root. The first command uses only the standard library. The browser checks use desktop Chrome.
+Use Node.js 24. From the repository root run the checks below. Browser tests require desktop Chrome.
 
 ```sh
 npm run check
@@ -41,8 +57,8 @@ npm run build
 npm test
 ```
 
-The [Director source](director/source/) includes original Blender geometry, a timing scanner, an editable frame timeline and a browser video encoder. The self-contained [editor](director/index.html) also works offline. The Pages gallery uses [src/director.html](src/director.html) and the checked-in [sample media](media/). The 17-second demo uses separately synthesized Mandarin narration. Bring a recording to voice your own edit.
+The [Director source](director/source/) includes original Blender geometry, a timing scanner, a frame timeline and a browser video encoder. The self-contained [editor](director/index.html) also works offline. The gallery and comparison use [src/director.html](src/director.html) and [src/strategy.html](src/strategy.html). Run `npm run render:comparison` from `director/` with FFmpeg to recreate the side-by-side preview.
 
 [Classic studio](https://yuanzhewang1123-git.github.io/gapframe/studio.html?lang=en) · [Gap charts and timing tones](docs/classic.md) · [One Lap film](https://yuanzhewang1123-git.github.io/gapframe/docs/one-lap.html?lang=en) · [Engineering notes](docs/engineering.md) · [Artwork credits](docs/artwork.md)
 
-The creator defined the audience, scenarios and workflow. Codex assisted with implementation, testing and iteration. This is an independent project, with no affiliation to a racing series or team.
+The creator defined the audience, scenarios and workflow. Codex assisted with implementation, testing and iteration. This is an independent project with no affiliation to a racing series or team.

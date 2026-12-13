@@ -110,6 +110,46 @@ export function makeScript(s, lang = 'zh') {
     lead = s.winner ? b : a,
     tail = s.winner ? a : b,
     side = s.side > 0;
+  if (s.trace?.group === 'duel')
+    return cn
+      ? a +
+          ' 连续 ' +
+          (s.trace.to - s.trace.from + 1) +
+          ' 圈紧追 ' +
+          b +
+          '，最近只差 ' +
+          sec(s.trace.closest) +
+          ' 秒。'
+      : a +
+          ' stayed within a second of ' +
+          b +
+          ' for ' +
+          (s.trace.to - s.trace.from + 1) +
+          ' laps. The gap fell to ' +
+          sec(s.trace.closest) +
+          's.';
+  if (s.trace?.group === 'exchange')
+    return cn
+      ? a + ' 和 ' + b + ' 来回换位 ' + s.trace.turns + ' 次，最终 ' + (s.trace.net ? a : b) + ' 在前。'
+      : a +
+          ' and ' +
+          b +
+          ' exchanged places ' +
+          s.trace.turns +
+          ' times, leaving ' +
+          (s.trace.net ? a : b) +
+          ' ahead.';
+  if (s.trace?.group === 'pass' && !s.confirmed)
+    return cn
+      ? '第 ' + s.lap + ' 圈末，' + a + ' 在 ' + b + ' 前面，随后保持了 ' + s.trace.held + ' 圈。'
+      : a +
+          ' was ahead of ' +
+          b +
+          ' at the end of lap ' +
+          s.lap +
+          ' and stayed ahead for ' +
+          s.trace.held +
+          ' more laps.';
   if (isPit(s)) {
     const r = strategic(s),
       early = !r.first,
@@ -332,7 +372,11 @@ function raceValues(s) {
                       ? 'deficit'
                       : 'behind'
                     : '';
-    if (/(?:进站|停站|换胎|维修区|pit (?:stop|lane)).{0,7}(?:慢|快|slower|faster|quicker)/.test(left)) {
+    if (
+      /(?:进站|停站|换胎|过站|维修区|pit[ -](?:stop|lane)).{0,7}(?:慢|快|slower|faster|quicker)/.test(
+        left
+      )
+    ) {
       role = /慢|slower/.test(left) ? 'pitLoss' : 'pitGain';
     }
     const precise = Number(m[1].replace(',', '.')) * (/ms|毫秒/.test(m[2]) ? 1 : 1000);
@@ -425,14 +469,68 @@ function applyFinish(x, s, values, mentions) {
   if (opposed.test(s)) x.winner = 1 - (subjectAt(s, mentions, s.search(opposed)) ?? 0);
   else x.winner = actor ?? 0;
 }
+// Recognise only an explicit clock label immediately before a duration.
+// "换胎后追回" and "pit lane faster by" remain comparisons, never clocks.
+const boxLabel =
+  /(?:换胎(?:作业)?|停车(?:作业|静止)?|静止(?:作业)?)(?:用时|时间|耗时|时长)?$|\b(?:stationary(?: service)?|service|tyre change|tire change|box time)(?: time| duration)?$/u;
+const laneLabel =
+  /(?:过站|维修区通行|通过维修区|维修区总)(?:总计|总时间|总用时|时间|用时|耗时|时长)?$|\b(?:(?:pit[ -])?lane (?:total|time|duration)|total (?:pit[ -])?lane time|pit[ -]lane)$/u;
+function strategyValues(x, s, values, mentions, chaser) {
+  const stops = [0, 1].map(() => ({ box: null, lane: null, before: '', after: '', source: '' }));
+  const remaining = [];
+  let previous = null;
+  for (const v of values) {
+    const label = v.left.replace(/\s*(?:[:=]|为|花了|用了|\b(?:of|was|is|took))?\s*[+−-]?\s*$/u, '');
+    const key = boxLabel.test(label) ? 'box' : laneLabel.test(label) ? 'lane' : '';
+    if (key) {
+      const named = subjectAt(s, mentions, v.at);
+      // Consecutive labels can share one driver. An intervening gap or gain
+      // breaks that association. Never guess between two possible subjects.
+      let who = named ?? previous;
+      if (who === null) {
+        const earlier = new Set(mentions.filter((m) => m.at < v.at).map((m) => m.who));
+        if (earlier.size === 1) who = [...earlier][0];
+      }
+      if (who === null)
+        throw Error('请在停车或过站时间前注明车手。 / Name the driver before the stop clock.');
+      const visit = stops[who === chaser ? 0 : 1];
+      if (
+        v.n < 1 ||
+        v.n > 1800000 ||
+        /[+−-]\s*$/u.test(v.left) ||
+        (visit[key] !== null && visit[key] !== v.n)
+      )
+        throw Error('请核对停车或过站时间。 / Check the stop clocks and repeated values.');
+      visit[key] = v.n;
+      visit.source = 'script';
+      if (visit.box !== null && visit.lane !== null && visit.box > visit.lane)
+        throw Error('过站总时间不能少于停车作业时间。 / Lane time must include stationary service.');
+      previous = who;
+      continue;
+    }
+    previous = null;
+    const local = v.left.split(/[,;。!?]/u).at(-1);
+    const net =
+      /净(?:赚|得|收益|增益|追回|变化|损失)|(?:总共|合计|总计)(?:追回|赚|损失)|\b(?:net|overall|total) (?:gain|loss|change)|\bnet\s*[:=]?\s*[+−-]?$/u.test(
+        local
+      ) || /^(?:net|overall|in total)\b/u.test(v.right);
+    const loss = v.role === 'loss' || /净损失|\bloss\b|[−-]\s*$/u.test(local);
+    remaining.push(net ? { ...v, net: true, role: loss ? 'loss' : 'gain' } : v);
+  }
+  if (stops.some((r) => r.source)) x.stops = stops;
+  return remaining;
+}
 function applyStrategy(x, s, values, mentions, chaser) {
+  values = strategyValues(x, s, values, mentions, chaser);
   const subject = (v) => subjectAt(s, mentions, v.verb) ?? chaser;
   const signed = (v, positive) => v.n * (positive ? 1 : -1) * (subject(v) === chaser ? 1 : -1);
-  const pit = values.find((v) => v.role === 'pitGain' || v.role === 'pitLoss');
-  const gain = values.find((v) => ['gain', 'loss'].includes(v.role));
-  const gaps = values.filter(
-    (v) => v !== pit && v !== gain && !['gain', 'loss', 'pitGain', 'pitLoss'].includes(v.role)
-  );
+  const pits = values.filter((v) => v.role === 'pitGain' || v.role === 'pitLoss');
+  const gains = values.filter((v) => v.role === 'gain' || v.role === 'loss');
+  const gaps = values.filter((v) => !['gain', 'loss', 'pitGain', 'pitLoss'].includes(v.role));
+  const gain = gains[0],
+    pit = pits[0],
+    hasNet = gains.some((v) => v.net);
+  const lane = x.stops?.every((r) => r.lane !== null) ? x.stops[1].lane - x.stops[0].lane : null;
   const first = gaps[0];
   const deficit =
     first &&
@@ -447,9 +545,18 @@ function applyStrategy(x, s, values, mentions, chaser) {
   const tied = /用时相同|正好持平|打平|双方并列|were level|remain level|tied on time/.test(s);
   const finish = end ? signed(end, end.role === 'ahead') : tied ? 0 : null;
   if (deficit) x.deficit = deficit.n;
-  if (pit) x.pitAdv = signed(pit, pit.role === 'pitGain');
+  if (lane !== null) x.pitAdv = lane;
+  else if (pit) x.pitAdv = signed(pit, pit.role === 'pitGain');
+  if (x.stops || hasNet) {
+    x.lossKnown = lane !== null || !!pit;
+    if (pits.some((v) => signed(v, v.role === 'pitGain') !== x.pitAdv)) conflict();
+  }
   if (gain) {
-    x.gain = signed(gain, gain.role === 'gain');
+    // For a stated net change, remove the lane component here so strategic()
+    // adds it back exactly once. Stationary service is already inside the lane.
+    const pace = (v) => signed(v, v.role === 'gain') - (v.net ? x.pitAdv : 0);
+    x.gain = pace(gain);
+    if ((x.stops || hasNet) && gains.some((v) => pace(v) !== x.gain)) conflict();
     if (deficit) x.numberSource = 'text';
     if (finish !== null) {
       if (deficit && strategic(x).after !== finish) conflict();
@@ -461,8 +568,10 @@ function applyStrategy(x, s, values, mentions, chaser) {
   } else if (finish !== null) {
     x.gain = x.deficit + finish - x.pitAdv;
     if (deficit) x.numberSource = 'inferred';
-  } else if (pit) x.gain = 0;
+  } else if (pit || x.stops) x.gain = 0;
   else if (missed.test(s) || /仍落后|didn.t work/.test(s)) x.gain = x.deficit - 300 - x.pitAdv;
+  // A pace claim with incomplete lane clocks cannot settle the result alone.
+  if (x.stops && !x.lossKnown && !hasNet && finish === null) x.numberSource = 'illustrative';
   const outcome = strategic(x).after;
   const failed =
     /(?:未能|没有|没能|未|无法)(?:完成)?(?:反超|超过|超越|超车)|守住(?:了)?(?:位置|领先)|策略失败|(?:undercut|overcut)(?: attempt)? (?:failed|didn.t work)|failed to (?:pass|overtake)/.test(
@@ -560,6 +669,7 @@ export function shotFor(raw, patch = {}) {
             'TYR',
             'RPM',
             'GAP',
+            'NET',
             'END',
             'LED',
             'AIR',
@@ -793,6 +903,7 @@ export function parseSrt(str, patch = {}) {
   return keepContinuity(shots);
 }
 const header = 'session,lap,driver,elapsed_s,pit,pit_loss_s,flag,pass_on';
+const clockHeader = header + ',stationary_s,pit_lane_s';
 export function makeWeekend() {
   const signs = ['SOL', 'RIV', 'BEX', 'ARO', 'KEI', 'VIN', 'LUX', 'SKY', 'ION', 'QIN'];
   const lines = [header];
@@ -830,7 +941,10 @@ export function makeWeekend() {
 export function readRace(csv) {
   if (csv.length > 2_000_000) throw Error('CSV too large');
   let lines = csv.trim().split(/\r?\n/);
-  if (lines.shift().toLowerCase().trim() !== header) throw Error('请使用模板列名 / Expected ' + header);
+  const columns = lines.shift().toLowerCase().trim();
+  const hasClocks = columns === clockHeader;
+  if (columns !== header && !hasClocks)
+    throw Error('请使用模板列名 / Expected ' + header + ' or ' + clockHeader);
   if (lines.length < 2 || lines.length > 25000) throw Error('需要 2–25000 行。 / Check row count.');
   let session = '',
     seen = new Set(),
@@ -842,8 +956,8 @@ export function readRace(csv) {
   };
   const rows = lines.map((line, i) => {
     const span = line.split(',').map((v) => v.trim().toUpperCase());
-    if (span.length !== 8) fail(i);
-    const [race, l, car, t, p, cost, flag, pass] = span,
+    if (span.length !== (hasClocks ? 10 : 8)) fail(i);
+    const [race, l, car, t, p, cost, flag, pass, stationary, lane] = span,
       lap = +l;
     const code = /^[A-Z][A-Z0-9]{1,7}$/,
       clock = /^\d{1,6}(?:\.\d{1,3})?$/;
@@ -856,7 +970,9 @@ export function readRace(csv) {
       !['0', '1'].includes(p) ||
       !['G', 'SC', 'VSC', 'RED', 'Y', 'PEN', 'UNK'].includes(flag) ||
       (pass && (!code.test(pass) || pass === car)) ||
-      (cost && (p !== '1' || !clock.test(cost) || +cost > 160))
+      (cost && (p !== '1' || !clock.test(cost) || +cost > 160)) ||
+      [stationary, lane].some((v) => v && (p !== '1' || !clock.test(v) || +v <= 0 || +v > 1800)) ||
+      (stationary && lane && +stationary > +lane)
     )
       fail(i);
     if (session && race !== session) fail(i);
@@ -872,6 +988,9 @@ export function readRace(csv) {
       elapsed: Math.round(+t * 1000),
       pit: p === '1',
       loss: cost ? Math.round(+cost * 1000) : null,
+      ...(stationary ? { stopMs: Math.round(+stationary * 1000) } : {}),
+      ...(lane ? { pitMs: Math.round(+lane * 1000) } : {}),
+      ...(stationary || lane ? { stopSource: 'CSV' } : {}),
       flag,
       pass,
       i,
@@ -961,13 +1080,27 @@ export function scanRace(rows, { complete = true } = {}) {
           if (u.pit === x.pit || v.pit === y.pit || !pair(m, a, b)) break;
           const hi = gap(m, a, b);
           if (hi <= 0 || hi > 9999) break;
-          const costA = (x.pit ? x : u).loss,
-            costB = (y.pit ? y : v).loss;
+          // Keep driver order even when the leader pits first. Only the
+          // independent pit-loss field can explain part of a measured swing.
+          const visits = [x.pit ? x : u, y.pit ? y : v];
+          const [costA, costB] = visits.map((r) => r.loss);
+          const clocks = visits.some((r) => r.stopMs != null || r.pitMs != null)
+            ? {
+                stops: visits.map((r) => ({
+                  box: r.stopMs ?? null,
+                  lane: r.pitMs ?? null,
+                  before: '',
+                  after: '',
+                  source: r.stopSource || '',
+                })),
+              }
+            : {};
           const known = costA !== null && costB !== null;
           const pitAdv = known ? costB - costA : 0;
           out.push(
             preset(x.pit ? 'under' : 'over', {
               ...shared(a, b),
+              ...clocks,
               lap: l,
               stint: m - l,
               deficit: -lo,

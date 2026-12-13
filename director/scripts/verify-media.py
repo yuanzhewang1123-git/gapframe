@@ -29,8 +29,8 @@ WIDE, TALL = (1920, 1080), (1080, 1920)
 # accordingly must still fail this check.
 SECONDS = {
     "Cornering": 5, "Defense-Vertical": 6, "Finish-Vertical": 6,
-    "Last-Lap-17s": 17, "Lights-Out": 7, "Overcut": 11, "Overtake": 6,
-    "Race-15s": 15, "Race-34s": 34, "Slipstream": 5, "Undercut": 11,
+    "Last-Lap-17s": 17, "Lights-Out": 7, "Overcut": 14, "Overtake": 6,
+    "Race-15s": 15, "Race-34s": 34, "Slipstream": 5, "Undercut": 14,
 }
 
 

@@ -150,5 +150,5 @@ if __name__ == "__main__":
     parser.add_argument("source", type=Path)
     parser.add_argument("--output", type=Path, default=Path(__file__).parent / "models")
     args = parser.parse_args()
-    for livery in ("sf26", "w17", "mcl40"):
+    for livery in ("sf26", "w17", "mcl40", "neutral"):
         export(livery, args.source, args.output)

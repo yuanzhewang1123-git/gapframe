@@ -1,5 +1,6 @@
 // Original, deterministic sound design. All attack times share the picture clock.
 import { fps, framesAt, isPit, finishPlan, clamp } from './events.mjs';
+import { serviceWindow } from './service.mjs';
 import { ease } from './motion.mjs';
 export const hz = 48000;
 export function score(s) {
@@ -176,25 +177,31 @@ export function score(s) {
     });
     swish(d * 0.344, 0.34, 0.12);
   } else if (isPit(s)) {
-    for (const t of [0.135, 0.398, 0.605, 0.83]) {
+    for (const t of [0.14, 0.39, 0.58, 0.77]) {
       swish(t * d, 0.33, 0.19);
       hit(t * d, 0.28);
     }
-    for (let t of [0.281, 0.745]) {
-      for (const delta of [0, 0.041, 0.074, 0.116, 0.204, 0.248]) {
+    for (const second of [false, true]) {
+      const { parked, release } = serviceWindow(s, second);
+      for (const delta of [0.12, 0.17, 0.24, 0.69, 0.76, 0.83]) {
         at(
-          t * d + delta,
+          (parked + delta * (release - parked)) * d,
           0.039,
           (x, p) => (0.057 * Math.sin(735 * x * tau) + noise() * 0.16) * Math.exp(-3.4 * p)
         );
       }
+      tone(release * d, 884, 0.075, 0.12);
+      swish(release * d, 0.25, 0.095);
     }
-    tone(d * 0.84, 703, 0.14);
-    tone(d * 0.84 + 0.13, 1056, 0.19);
+    tone(d * 0.88, 703, 0.14);
+    tone(d * 0.88 + 0.13, s.gain + s.pitAdv > s.deficit ? 1056 : 494, 0.19);
   } else {
-    swish(0.303 * d);
-    swish(0.714 * d);
-    hit(0.72 * d, 0.13);
+    const n = s.trace?.group === 'exchange' ? s.trace.turns : 1;
+    for (let i = 0; i < n; i++) {
+      swish(((i + 0.303) * d) / n);
+      swish(((i + 0.714) * d) / n);
+      hit(((i + 0.72) * d) / n, 0.13);
+    }
   }
   for (let i = 0; i < n; i++) buf[i] *= clamp(Math.min(i / 1040, (n - i - 1) / 4000));
   return buf;

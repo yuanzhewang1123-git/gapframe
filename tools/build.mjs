@@ -76,4 +76,5 @@ new Function(js);
 writeFileSync(resolve(root, 'studio.html'), html);
 console.log('Built standalone studio.html with three pairs and one synthetic race.');
 writeFileSync(resolve(root, 'index.html'), read('src/director.html'));
+writeFileSync(resolve(root, 'strategy.html'), read('src/strategy.html'));
 console.log('Built index.html for the Director showcase.');

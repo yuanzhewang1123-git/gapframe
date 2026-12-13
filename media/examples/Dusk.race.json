@@ -1,0 +1,1568 @@
+{
+  "format": "gapframe-race-v1",
+  "race": "DUSK",
+  "title": "Dusk Circuit",
+  "drivers": [
+    {
+      "code": "SOL",
+      "number": 1,
+      "team": "Ferrari",
+      "color": "E8002D"
+    },
+    {
+      "code": "RIV",
+      "number": 2,
+      "team": "Mercedes",
+      "color": "2AD4BB"
+    },
+    {
+      "code": "FOX",
+      "number": 3,
+      "team": "McLaren",
+      "color": "FB8E16"
+    },
+    {
+      "code": "SKY",
+      "number": 4,
+      "team": "Glacier",
+      "color": "69AAFF"
+    },
+    {
+      "code": "ION",
+      "number": 5,
+      "team": "Violet",
+      "color": "BD92FC"
+    },
+    {
+      "code": "KAI",
+      "number": 6,
+      "team": "Ocean",
+      "color": "35CED6"
+    },
+    {
+      "code": "LUX",
+      "number": 7,
+      "team": "Slate",
+      "color": "DDE4EF"
+    },
+    {
+      "code": "FIN",
+      "number": 8,
+      "team": "Pine",
+      "color": "42CF95"
+    }
+  ],
+  "laps": 22,
+  "rows": [
+    {
+      "car": "SOL",
+      "lap": 1,
+      "pit": false,
+      "elapsed": 89200,
+      "flag": "G",
+      "tyre": "SOFT"
+    },
+    {
+      "car": "RIV",
+      "lap": 1,
+      "pit": false,
+      "elapsed": 88000,
+      "flag": "G",
+      "tyre": "SOFT"
+    },
+    {
+      "car": "FOX",
+      "lap": 1,
+      "pit": false,
+      "elapsed": 103040,
+      "flag": "G",
+      "tyre": "SOFT"
+    },
+    {
+      "car": "SKY",
+      "lap": 1,
+      "pit": false,
+      "elapsed": 102500,
+      "flag": "G",
+      "tyre": "SOFT"
+    },
+    {
+      "car": "ION",
+      "lap": 1,
+      "pit": false,
+      "elapsed": 118800,
+      "flag": "G",
+      "tyre": "SOFT"
+    },
+    {
+      "car": "KAI",
+      "lap": 1,
+      "pit": false,
+      "elapsed": 117000,
+      "flag": "G",
+      "tyre": "SOFT"
+    },
+    {
+      "car": "LUX",
+      "lap": 1,
+      "pit": false,
+      "elapsed": 132950,
+      "flag": "G",
+      "tyre": "SOFT"
+    },
+    {
+      "car": "FIN",
+      "lap": 1,
+      "pit": false,
+      "elapsed": 131500,
+      "flag": "G",
+      "tyre": "SOFT"
+    },
+    {
+      "car": "SOL",
+      "lap": 2,
+      "pit": false,
+      "elapsed": 177200,
+      "flag": "G",
+      "tyre": "SOFT"
+    },
+    {
+      "car": "RIV",
+      "lap": 2,
+      "pit": false,
+      "elapsed": 176000,
+      "flag": "G",
+      "tyre": "SOFT"
+    },
+    {
+      "car": "FOX",
+      "lap": 2,
+      "pit": false,
+      "elapsed": 191040,
+      "flag": "G",
+      "tyre": "SOFT"
+    },
+    {
+      "car": "SKY",
+      "lap": 2,
+      "pit": false,
+      "elapsed": 190500,
+      "flag": "G",
+      "tyre": "SOFT"
+    },
+    {
+      "car": "ION",
+      "lap": 2,
+      "pit": false,
+      "elapsed": 206800,
+      "flag": "G",
+      "tyre": "SOFT"
+    },
+    {
+      "car": "KAI",
+      "lap": 2,
+      "pit": false,
+      "elapsed": 205000,
+      "flag": "G",
+      "tyre": "SOFT"
+    },
+    {
+      "car": "LUX",
+      "lap": 2,
+      "pit": false,
+      "elapsed": 220950,
+      "flag": "G",
+      "tyre": "SOFT"
+    },
+    {
+      "car": "FIN",
+      "lap": 2,
+      "pit": false,
+      "elapsed": 219500,
+      "flag": "G",
+      "tyre": "SOFT"
+    },
+    {
+      "car": "SOL",
+      "lap": 3,
+      "pit": false,
+      "elapsed": 265200,
+      "flag": "G",
+      "tyre": "SOFT"
+    },
+    {
+      "car": "RIV",
+      "lap": 3,
+      "pit": false,
+      "elapsed": 264000,
+      "flag": "G",
+      "tyre": "SOFT"
+    },
+    {
+      "car": "FOX",
+      "lap": 3,
+      "pit": false,
+      "elapsed": 279040,
+      "flag": "G",
+      "tyre": "SOFT"
+    },
+    {
+      "car": "SKY",
+      "lap": 3,
+      "pit": false,
+      "elapsed": 278500,
+      "flag": "G",
+      "tyre": "SOFT"
+    },
+    {
+      "car": "ION",
+      "lap": 3,
+      "pit": false,
+      "elapsed": 294800,
+      "flag": "G",
+      "tyre": "SOFT"
+    },
+    {
+      "car": "KAI",
+      "lap": 3,
+      "pit": false,
+      "elapsed": 293000,
+      "flag": "G",
+      "tyre": "SOFT"
+    },
+    {
+      "car": "LUX",
+      "lap": 3,
+      "pit": false,
+      "elapsed": 308950,
+      "flag": "G",
+      "tyre": "SOFT"
+    },
+    {
+      "car": "FIN",
+      "lap": 3,
+      "pit": false,
+      "elapsed": 307500,
+      "flag": "G",
+      "tyre": "SOFT"
+    },
+    {
+      "car": "SOL",
+      "lap": 4,
+      "pit": false,
+      "elapsed": 353200,
+      "flag": "G",
+      "tyre": "SOFT"
+    },
+    {
+      "car": "RIV",
+      "lap": 4,
+      "pit": false,
+      "elapsed": 352000,
+      "flag": "G",
+      "tyre": "SOFT"
+    },
+    {
+      "car": "FOX",
+      "lap": 4,
+      "pit": false,
+      "elapsed": 366230,
+      "flag": "G",
+      "tyre": "SOFT"
+    },
+    {
+      "car": "SKY",
+      "lap": 4,
+      "pit": false,
+      "elapsed": 366500,
+      "flag": "G",
+      "tyre": "SOFT"
+    },
+    {
+      "car": "ION",
+      "lap": 4,
+      "pit": false,
+      "elapsed": 381980,
+      "flag": "G",
+      "tyre": "SOFT"
+    },
+    {
+      "car": "KAI",
+      "lap": 4,
+      "pit": false,
+      "elapsed": 381000,
+      "flag": "G",
+      "tyre": "SOFT"
+    },
+    {
+      "car": "LUX",
+      "lap": 4,
+      "pit": false,
+      "elapsed": 396950,
+      "flag": "G",
+      "tyre": "SOFT"
+    },
+    {
+      "car": "FIN",
+      "lap": 4,
+      "pit": false,
+      "elapsed": 395500,
+      "flag": "G",
+      "tyre": "SOFT"
+    },
+    {
+      "car": "SOL",
+      "lap": 5,
+      "pit": false,
+      "elapsed": 441200,
+      "flag": "G",
+      "tyre": "SOFT"
+    },
+    {
+      "car": "RIV",
+      "lap": 5,
+      "pit": false,
+      "elapsed": 440000,
+      "flag": "G",
+      "tyre": "SOFT"
+    },
+    {
+      "car": "FOX",
+      "lap": 5,
+      "pit": false,
+      "elapsed": 455120,
+      "flag": "G",
+      "tyre": "SOFT"
+    },
+    {
+      "car": "SKY",
+      "lap": 5,
+      "pit": false,
+      "elapsed": 454500,
+      "flag": "G",
+      "tyre": "SOFT"
+    },
+    {
+      "car": "ION",
+      "lap": 5,
+      "pit": false,
+      "elapsed": 469910,
+      "flag": "G",
+      "tyre": "SOFT"
+    },
+    {
+      "car": "KAI",
+      "lap": 5,
+      "pit": false,
+      "elapsed": 469000,
+      "flag": "G",
+      "tyre": "SOFT"
+    },
+    {
+      "car": "LUX",
+      "lap": 5,
+      "pit": false,
+      "elapsed": 484950,
+      "flag": "G",
+      "tyre": "SOFT"
+    },
+    {
+      "car": "FIN",
+      "lap": 5,
+      "pit": false,
+      "elapsed": 483500,
+      "flag": "G",
+      "tyre": "SOFT"
+    },
+    {
+      "car": "SOL",
+      "lap": 6,
+      "pit": true,
+      "elapsed": 531900,
+      "flag": "G",
+      "tyre": "SOFT",
+      "pitMs": 24300,
+      "stopMs": 2300,
+      "stopSource": "sample",
+      "atIn": 529900,
+      "atOut": 554200
+    },
+    {
+      "car": "RIV",
+      "lap": 6,
+      "pit": false,
+      "elapsed": 528000,
+      "flag": "G",
+      "tyre": "SOFT"
+    },
+    {
+      "car": "FOX",
+      "lap": 6,
+      "pit": false,
+      "elapsed": 543120,
+      "flag": "G",
+      "tyre": "SOFT"
+    },
+    {
+      "car": "SKY",
+      "lap": 6,
+      "pit": false,
+      "elapsed": 542500,
+      "flag": "G",
+      "tyre": "SOFT"
+    },
+    {
+      "car": "ION",
+      "lap": 6,
+      "pit": false,
+      "elapsed": 557840,
+      "flag": "G",
+      "tyre": "SOFT"
+    },
+    {
+      "car": "KAI",
+      "lap": 6,
+      "pit": false,
+      "elapsed": 557000,
+      "flag": "G",
+      "tyre": "SOFT"
+    },
+    {
+      "car": "LUX",
+      "lap": 6,
+      "pit": false,
+      "elapsed": 572950,
+      "flag": "G",
+      "tyre": "SOFT"
+    },
+    {
+      "car": "FIN",
+      "lap": 6,
+      "pit": false,
+      "elapsed": 571500,
+      "flag": "G",
+      "tyre": "SOFT"
+    },
+    {
+      "car": "SOL",
+      "lap": 7,
+      "pit": false,
+      "elapsed": 639900,
+      "flag": "G",
+      "tyre": "MEDIUM"
+    },
+    {
+      "car": "RIV",
+      "lap": 7,
+      "pit": true,
+      "elapsed": 618700,
+      "flag": "G",
+      "tyre": "SOFT",
+      "pitMs": 24300,
+      "stopMs": 2300,
+      "stopSource": "sample",
+      "atIn": 616700,
+      "atOut": 641000
+    },
+    {
+      "car": "FOX",
+      "lap": 7,
+      "pit": true,
+      "elapsed": 633820,
+      "flag": "G",
+      "tyre": "SOFT",
+      "pitMs": 24300,
+      "stopMs": 2300,
+      "stopSource": "sample",
+      "atIn": 631820,
+      "atOut": 656120
+    },
+    {
+      "car": "SKY",
+      "lap": 7,
+      "pit": true,
+      "elapsed": 633200,
+      "flag": "G",
+      "tyre": "SOFT",
+      "pitMs": 24300,
+      "stopMs": 2300,
+      "stopSource": "sample",
+      "atIn": 631200,
+      "atOut": 655500
+    },
+    {
+      "car": "ION",
+      "lap": 7,
+      "pit": true,
+      "elapsed": 648470,
+      "flag": "G",
+      "tyre": "SOFT",
+      "pitMs": 24300,
+      "stopMs": 2300,
+      "stopSource": "sample",
+      "atIn": 646470,
+      "atOut": 670770
+    },
+    {
+      "car": "KAI",
+      "lap": 7,
+      "pit": true,
+      "elapsed": 647700,
+      "flag": "G",
+      "tyre": "SOFT",
+      "pitMs": 24300,
+      "stopMs": 2300,
+      "stopSource": "sample",
+      "atIn": 645700,
+      "atOut": 670000
+    },
+    {
+      "car": "LUX",
+      "lap": 7,
+      "pit": true,
+      "elapsed": 663650,
+      "flag": "G",
+      "tyre": "SOFT",
+      "pitMs": 24300,
+      "stopMs": 2300,
+      "stopSource": "sample",
+      "atIn": 661650,
+      "atOut": 685950
+    },
+    {
+      "car": "FIN",
+      "lap": 7,
+      "pit": true,
+      "elapsed": 662200,
+      "flag": "G",
+      "tyre": "SOFT",
+      "pitMs": 24300,
+      "stopMs": 2300,
+      "stopSource": "sample",
+      "atIn": 660200,
+      "atOut": 684500
+    },
+    {
+      "car": "SOL",
+      "lap": 8,
+      "pit": false,
+      "elapsed": 724400,
+      "flag": "G",
+      "tyre": "MEDIUM"
+    },
+    {
+      "car": "RIV",
+      "lap": 8,
+      "pit": false,
+      "elapsed": 725000,
+      "flag": "G",
+      "tyre": "MEDIUM"
+    },
+    {
+      "car": "FOX",
+      "lap": 8,
+      "pit": false,
+      "elapsed": 740120,
+      "flag": "G",
+      "tyre": "MEDIUM"
+    },
+    {
+      "car": "SKY",
+      "lap": 8,
+      "pit": false,
+      "elapsed": 739500,
+      "flag": "G",
+      "tyre": "MEDIUM"
+    },
+    {
+      "car": "ION",
+      "lap": 8,
+      "pit": false,
+      "elapsed": 754700,
+      "flag": "G",
+      "tyre": "MEDIUM"
+    },
+    {
+      "car": "KAI",
+      "lap": 8,
+      "pit": false,
+      "elapsed": 754000,
+      "flag": "G",
+      "tyre": "MEDIUM"
+    },
+    {
+      "car": "LUX",
+      "lap": 8,
+      "pit": false,
+      "elapsed": 769950,
+      "flag": "G",
+      "tyre": "MEDIUM"
+    },
+    {
+      "car": "FIN",
+      "lap": 8,
+      "pit": false,
+      "elapsed": 768500,
+      "flag": "G",
+      "tyre": "MEDIUM"
+    },
+    {
+      "car": "SOL",
+      "lap": 9,
+      "pit": false,
+      "elapsed": 812400,
+      "flag": "G",
+      "tyre": "MEDIUM"
+    },
+    {
+      "car": "RIV",
+      "lap": 9,
+      "pit": false,
+      "elapsed": 813000,
+      "flag": "G",
+      "tyre": "MEDIUM"
+    },
+    {
+      "car": "FOX",
+      "lap": 9,
+      "pit": false,
+      "elapsed": 828120,
+      "flag": "G",
+      "tyre": "MEDIUM"
+    },
+    {
+      "car": "SKY",
+      "lap": 9,
+      "pit": false,
+      "elapsed": 827500,
+      "flag": "G",
+      "tyre": "MEDIUM"
+    },
+    {
+      "car": "ION",
+      "lap": 9,
+      "pit": false,
+      "elapsed": 842630,
+      "flag": "G",
+      "tyre": "MEDIUM"
+    },
+    {
+      "car": "KAI",
+      "lap": 9,
+      "pit": false,
+      "elapsed": 842000,
+      "flag": "G",
+      "tyre": "MEDIUM"
+    },
+    {
+      "car": "LUX",
+      "lap": 9,
+      "pit": false,
+      "elapsed": 857950,
+      "flag": "G",
+      "tyre": "MEDIUM"
+    },
+    {
+      "car": "FIN",
+      "lap": 9,
+      "pit": false,
+      "elapsed": 856500,
+      "flag": "G",
+      "tyre": "MEDIUM"
+    },
+    {
+      "car": "SOL",
+      "lap": 10,
+      "pit": false,
+      "elapsed": 900400,
+      "flag": "G",
+      "tyre": "MEDIUM"
+    },
+    {
+      "car": "RIV",
+      "lap": 10,
+      "pit": false,
+      "elapsed": 901000,
+      "flag": "G",
+      "tyre": "MEDIUM"
+    },
+    {
+      "car": "FOX",
+      "lap": 10,
+      "pit": false,
+      "elapsed": 916930,
+      "flag": "G",
+      "tyre": "MEDIUM"
+    },
+    {
+      "car": "SKY",
+      "lap": 10,
+      "pit": false,
+      "elapsed": 915500,
+      "flag": "G",
+      "tyre": "MEDIUM"
+    },
+    {
+      "car": "ION",
+      "lap": 10,
+      "pit": false,
+      "elapsed": 930560,
+      "flag": "G",
+      "tyre": "MEDIUM"
+    },
+    {
+      "car": "KAI",
+      "lap": 10,
+      "pit": false,
+      "elapsed": 930000,
+      "flag": "G",
+      "tyre": "MEDIUM"
+    },
+    {
+      "car": "LUX",
+      "lap": 10,
+      "pit": false,
+      "elapsed": 945950,
+      "flag": "G",
+      "tyre": "MEDIUM"
+    },
+    {
+      "car": "FIN",
+      "lap": 10,
+      "pit": false,
+      "elapsed": 944500,
+      "flag": "G",
+      "tyre": "MEDIUM"
+    },
+    {
+      "car": "SOL",
+      "lap": 11,
+      "pit": false,
+      "elapsed": 989740,
+      "flag": "G",
+      "tyre": "MEDIUM"
+    },
+    {
+      "car": "RIV",
+      "lap": 11,
+      "pit": false,
+      "elapsed": 989000,
+      "flag": "G",
+      "tyre": "MEDIUM"
+    },
+    {
+      "car": "FOX",
+      "lap": 11,
+      "pit": false,
+      "elapsed": 1004930,
+      "flag": "G",
+      "tyre": "MEDIUM"
+    },
+    {
+      "car": "SKY",
+      "lap": 11,
+      "pit": false,
+      "elapsed": 1003500,
+      "flag": "G",
+      "tyre": "MEDIUM"
+    },
+    {
+      "car": "ION",
+      "lap": 11,
+      "pit": false,
+      "elapsed": 1018490,
+      "flag": "G",
+      "tyre": "MEDIUM"
+    },
+    {
+      "car": "KAI",
+      "lap": 11,
+      "pit": false,
+      "elapsed": 1018000,
+      "flag": "G",
+      "tyre": "MEDIUM"
+    },
+    {
+      "car": "LUX",
+      "lap": 11,
+      "pit": false,
+      "elapsed": 1033950,
+      "flag": "G",
+      "tyre": "MEDIUM"
+    },
+    {
+      "car": "FIN",
+      "lap": 11,
+      "pit": false,
+      "elapsed": 1032500,
+      "flag": "G",
+      "tyre": "MEDIUM"
+    },
+    {
+      "car": "SOL",
+      "lap": 12,
+      "pit": false,
+      "elapsed": 1077740,
+      "flag": "G",
+      "tyre": "MEDIUM"
+    },
+    {
+      "car": "RIV",
+      "lap": 12,
+      "pit": false,
+      "elapsed": 1077000,
+      "flag": "G",
+      "tyre": "MEDIUM"
+    },
+    {
+      "car": "FOX",
+      "lap": 12,
+      "pit": false,
+      "elapsed": 1092930,
+      "flag": "G",
+      "tyre": "MEDIUM"
+    },
+    {
+      "car": "SKY",
+      "lap": 12,
+      "pit": false,
+      "elapsed": 1091500,
+      "flag": "G",
+      "tyre": "MEDIUM"
+    },
+    {
+      "car": "ION",
+      "lap": 12,
+      "pit": false,
+      "elapsed": 1106420,
+      "flag": "G",
+      "tyre": "MEDIUM"
+    },
+    {
+      "car": "KAI",
+      "lap": 12,
+      "pit": false,
+      "elapsed": 1106000,
+      "flag": "G",
+      "tyre": "MEDIUM"
+    },
+    {
+      "car": "LUX",
+      "lap": 12,
+      "pit": false,
+      "elapsed": 1121950,
+      "flag": "G",
+      "tyre": "MEDIUM"
+    },
+    {
+      "car": "FIN",
+      "lap": 12,
+      "pit": false,
+      "elapsed": 1120500,
+      "flag": "G",
+      "tyre": "MEDIUM"
+    },
+    {
+      "car": "SOL",
+      "lap": 13,
+      "pit": false,
+      "elapsed": 1165740,
+      "flag": "G",
+      "tyre": "MEDIUM"
+    },
+    {
+      "car": "RIV",
+      "lap": 13,
+      "pit": false,
+      "elapsed": 1165000,
+      "flag": "G",
+      "tyre": "MEDIUM"
+    },
+    {
+      "car": "FOX",
+      "lap": 13,
+      "pit": false,
+      "elapsed": 1180930,
+      "flag": "G",
+      "tyre": "MEDIUM"
+    },
+    {
+      "car": "SKY",
+      "lap": 13,
+      "pit": false,
+      "elapsed": 1179500,
+      "flag": "G",
+      "tyre": "MEDIUM"
+    },
+    {
+      "car": "ION",
+      "lap": 13,
+      "pit": false,
+      "elapsed": 1193520,
+      "flag": "G",
+      "tyre": "MEDIUM"
+    },
+    {
+      "car": "KAI",
+      "lap": 13,
+      "pit": false,
+      "elapsed": 1194000,
+      "flag": "G",
+      "tyre": "MEDIUM"
+    },
+    {
+      "car": "LUX",
+      "lap": 13,
+      "pit": false,
+      "elapsed": 1209950,
+      "flag": "G",
+      "tyre": "MEDIUM"
+    },
+    {
+      "car": "FIN",
+      "lap": 13,
+      "pit": false,
+      "elapsed": 1208500,
+      "flag": "G",
+      "tyre": "MEDIUM"
+    },
+    {
+      "car": "SOL",
+      "lap": 14,
+      "pit": false,
+      "elapsed": 1253740,
+      "flag": "G",
+      "tyre": "MEDIUM"
+    },
+    {
+      "car": "RIV",
+      "lap": 14,
+      "pit": false,
+      "elapsed": 1253000,
+      "flag": "G",
+      "tyre": "MEDIUM"
+    },
+    {
+      "car": "FOX",
+      "lap": 14,
+      "pit": false,
+      "elapsed": 1268930,
+      "flag": "G",
+      "tyre": "MEDIUM"
+    },
+    {
+      "car": "SKY",
+      "lap": 14,
+      "pit": false,
+      "elapsed": 1267500,
+      "flag": "G",
+      "tyre": "MEDIUM"
+    },
+    {
+      "car": "ION",
+      "lap": 14,
+      "pit": false,
+      "elapsed": 1281520,
+      "flag": "G",
+      "tyre": "MEDIUM"
+    },
+    {
+      "car": "KAI",
+      "lap": 14,
+      "pit": false,
+      "elapsed": 1282000,
+      "flag": "G",
+      "tyre": "MEDIUM"
+    },
+    {
+      "car": "LUX",
+      "lap": 14,
+      "pit": false,
+      "elapsed": 1297950,
+      "flag": "G",
+      "tyre": "MEDIUM"
+    },
+    {
+      "car": "FIN",
+      "lap": 14,
+      "pit": false,
+      "elapsed": 1296500,
+      "flag": "G",
+      "tyre": "MEDIUM"
+    },
+    {
+      "car": "SOL",
+      "lap": 15,
+      "pit": false,
+      "elapsed": 1342200,
+      "flag": "G",
+      "tyre": "MEDIUM"
+    },
+    {
+      "car": "RIV",
+      "lap": 15,
+      "pit": false,
+      "elapsed": 1341000,
+      "flag": "G",
+      "tyre": "MEDIUM"
+    },
+    {
+      "car": "FOX",
+      "lap": 15,
+      "pit": false,
+      "elapsed": 1356930,
+      "flag": "G",
+      "tyre": "MEDIUM"
+    },
+    {
+      "car": "SKY",
+      "lap": 15,
+      "pit": false,
+      "elapsed": 1355500,
+      "flag": "G",
+      "tyre": "MEDIUM"
+    },
+    {
+      "car": "ION",
+      "lap": 15,
+      "pit": false,
+      "elapsed": 1369520,
+      "flag": "G",
+      "tyre": "MEDIUM"
+    },
+    {
+      "car": "KAI",
+      "lap": 15,
+      "pit": false,
+      "elapsed": 1370000,
+      "flag": "G",
+      "tyre": "MEDIUM"
+    },
+    {
+      "car": "LUX",
+      "lap": 15,
+      "pit": false,
+      "elapsed": 1385950,
+      "flag": "G",
+      "tyre": "MEDIUM"
+    },
+    {
+      "car": "FIN",
+      "lap": 15,
+      "pit": false,
+      "elapsed": 1384500,
+      "flag": "G",
+      "tyre": "MEDIUM"
+    },
+    {
+      "car": "SOL",
+      "lap": 16,
+      "pit": true,
+      "elapsed": 1432900,
+      "flag": "G",
+      "tyre": "MEDIUM",
+      "pitMs": 25300,
+      "stopMs": 3300,
+      "stopSource": "sample",
+      "atIn": 1430900,
+      "atOut": 1456200
+    },
+    {
+      "car": "RIV",
+      "lap": 16,
+      "pit": false,
+      "elapsed": 1429000,
+      "flag": "G",
+      "tyre": "MEDIUM"
+    },
+    {
+      "car": "FOX",
+      "lap": 16,
+      "pit": false,
+      "elapsed": 1444930,
+      "flag": "G",
+      "tyre": "MEDIUM"
+    },
+    {
+      "car": "SKY",
+      "lap": 16,
+      "pit": false,
+      "elapsed": 1443500,
+      "flag": "G",
+      "tyre": "MEDIUM"
+    },
+    {
+      "car": "ION",
+      "lap": 16,
+      "pit": false,
+      "elapsed": 1457520,
+      "flag": "G",
+      "tyre": "MEDIUM"
+    },
+    {
+      "car": "KAI",
+      "lap": 16,
+      "pit": false,
+      "elapsed": 1458000,
+      "flag": "G",
+      "tyre": "MEDIUM"
+    },
+    {
+      "car": "LUX",
+      "lap": 16,
+      "pit": false,
+      "elapsed": 1473950,
+      "flag": "G",
+      "tyre": "MEDIUM"
+    },
+    {
+      "car": "FIN",
+      "lap": 16,
+      "pit": false,
+      "elapsed": 1472500,
+      "flag": "G",
+      "tyre": "MEDIUM"
+    },
+    {
+      "car": "SOL",
+      "lap": 17,
+      "pit": false,
+      "elapsed": 1541900,
+      "flag": "G",
+      "tyre": "HARD"
+    },
+    {
+      "car": "RIV",
+      "lap": 17,
+      "pit": true,
+      "elapsed": 1519700,
+      "flag": "G",
+      "tyre": "MEDIUM",
+      "pitMs": 24300,
+      "stopMs": 2300,
+      "stopSource": "sample",
+      "atIn": 1517700,
+      "atOut": 1542000
+    },
+    {
+      "car": "FOX",
+      "lap": 17,
+      "pit": true,
+      "elapsed": 1535630,
+      "flag": "G",
+      "tyre": "MEDIUM",
+      "pitMs": 24300,
+      "stopMs": 2300,
+      "stopSource": "sample",
+      "atIn": 1533630,
+      "atOut": 1557930
+    },
+    {
+      "car": "SKY",
+      "lap": 17,
+      "pit": true,
+      "elapsed": 1534200,
+      "flag": "G",
+      "tyre": "MEDIUM",
+      "pitMs": 24300,
+      "stopMs": 2300,
+      "stopSource": "sample",
+      "atIn": 1532200,
+      "atOut": 1556500
+    },
+    {
+      "car": "ION",
+      "lap": 17,
+      "pit": true,
+      "elapsed": 1548220,
+      "flag": "G",
+      "tyre": "MEDIUM",
+      "pitMs": 24300,
+      "stopMs": 2300,
+      "stopSource": "sample",
+      "atIn": 1546220,
+      "atOut": 1570520
+    },
+    {
+      "car": "KAI",
+      "lap": 17,
+      "pit": true,
+      "elapsed": 1548700,
+      "flag": "G",
+      "tyre": "MEDIUM",
+      "pitMs": 24300,
+      "stopMs": 2300,
+      "stopSource": "sample",
+      "atIn": 1546700,
+      "atOut": 1571000
+    },
+    {
+      "car": "LUX",
+      "lap": 17,
+      "pit": true,
+      "elapsed": 1564650,
+      "flag": "G",
+      "tyre": "MEDIUM",
+      "pitMs": 24300,
+      "stopMs": 2300,
+      "stopSource": "sample",
+      "atIn": 1562650,
+      "atOut": 1586950
+    },
+    {
+      "car": "FIN",
+      "lap": 17,
+      "pit": true,
+      "elapsed": 1563200,
+      "flag": "G",
+      "tyre": "MEDIUM",
+      "pitMs": 24300,
+      "stopMs": 2300,
+      "stopSource": "sample",
+      "atIn": 1561200,
+      "atOut": 1585500
+    },
+    {
+      "car": "SOL",
+      "lap": 18,
+      "pit": false,
+      "elapsed": 1626400,
+      "flag": "G",
+      "tyre": "HARD"
+    },
+    {
+      "car": "RIV",
+      "lap": 18,
+      "pit": false,
+      "elapsed": 1626000,
+      "flag": "G",
+      "tyre": "HARD"
+    },
+    {
+      "car": "FOX",
+      "lap": 18,
+      "pit": false,
+      "elapsed": 1641930,
+      "flag": "G",
+      "tyre": "HARD"
+    },
+    {
+      "car": "SKY",
+      "lap": 18,
+      "pit": false,
+      "elapsed": 1640500,
+      "flag": "G",
+      "tyre": "HARD"
+    },
+    {
+      "car": "ION",
+      "lap": 18,
+      "pit": false,
+      "elapsed": 1654520,
+      "flag": "G",
+      "tyre": "HARD"
+    },
+    {
+      "car": "KAI",
+      "lap": 18,
+      "pit": false,
+      "elapsed": 1655000,
+      "flag": "G",
+      "tyre": "HARD"
+    },
+    {
+      "car": "LUX",
+      "lap": 18,
+      "pit": false,
+      "elapsed": 1670950,
+      "flag": "G",
+      "tyre": "HARD"
+    },
+    {
+      "car": "FIN",
+      "lap": 18,
+      "pit": false,
+      "elapsed": 1669500,
+      "flag": "G",
+      "tyre": "HARD"
+    },
+    {
+      "car": "SOL",
+      "lap": 19,
+      "pit": false,
+      "elapsed": 1714400,
+      "flag": "G",
+      "tyre": "HARD"
+    },
+    {
+      "car": "RIV",
+      "lap": 19,
+      "pit": false,
+      "elapsed": 1714000,
+      "flag": "G",
+      "tyre": "HARD"
+    },
+    {
+      "car": "FOX",
+      "lap": 19,
+      "pit": false,
+      "elapsed": 1729930,
+      "flag": "G",
+      "tyre": "HARD"
+    },
+    {
+      "car": "SKY",
+      "lap": 19,
+      "pit": false,
+      "elapsed": 1728500,
+      "flag": "G",
+      "tyre": "HARD"
+    },
+    {
+      "car": "ION",
+      "lap": 19,
+      "pit": false,
+      "elapsed": 1742520,
+      "flag": "G",
+      "tyre": "HARD"
+    },
+    {
+      "car": "KAI",
+      "lap": 19,
+      "pit": false,
+      "elapsed": 1743000,
+      "flag": "G",
+      "tyre": "HARD"
+    },
+    {
+      "car": "LUX",
+      "lap": 19,
+      "pit": false,
+      "elapsed": 1758950,
+      "flag": "G",
+      "tyre": "HARD"
+    },
+    {
+      "car": "FIN",
+      "lap": 19,
+      "pit": false,
+      "elapsed": 1757500,
+      "flag": "G",
+      "tyre": "HARD"
+    },
+    {
+      "car": "SOL",
+      "lap": 20,
+      "pit": false,
+      "elapsed": 1802400,
+      "flag": "G",
+      "tyre": "HARD"
+    },
+    {
+      "car": "RIV",
+      "lap": 20,
+      "pit": false,
+      "elapsed": 1802000,
+      "flag": "G",
+      "tyre": "HARD"
+    },
+    {
+      "car": "FOX",
+      "lap": 20,
+      "pit": false,
+      "elapsed": 1817930,
+      "flag": "G",
+      "tyre": "HARD"
+    },
+    {
+      "car": "SKY",
+      "lap": 20,
+      "pit": false,
+      "elapsed": 1816500,
+      "flag": "G",
+      "tyre": "HARD"
+    },
+    {
+      "car": "ION",
+      "lap": 20,
+      "pit": false,
+      "elapsed": 1830520,
+      "flag": "G",
+      "tyre": "HARD"
+    },
+    {
+      "car": "KAI",
+      "lap": 20,
+      "pit": false,
+      "elapsed": 1831000,
+      "flag": "G",
+      "tyre": "HARD"
+    },
+    {
+      "car": "LUX",
+      "lap": 20,
+      "pit": false,
+      "elapsed": 1844680,
+      "flag": "G",
+      "tyre": "HARD"
+    },
+    {
+      "car": "FIN",
+      "lap": 20,
+      "pit": false,
+      "elapsed": 1845500,
+      "flag": "G",
+      "tyre": "HARD"
+    },
+    {
+      "car": "SOL",
+      "lap": 21,
+      "pit": false,
+      "elapsed": 1890400,
+      "flag": "G",
+      "tyre": "HARD"
+    },
+    {
+      "car": "RIV",
+      "lap": 21,
+      "pit": false,
+      "elapsed": 1890000,
+      "flag": "G",
+      "tyre": "HARD"
+    },
+    {
+      "car": "FOX",
+      "lap": 21,
+      "pit": false,
+      "elapsed": 1905930,
+      "flag": "G",
+      "tyre": "HARD"
+    },
+    {
+      "car": "SKY",
+      "lap": 21,
+      "pit": false,
+      "elapsed": 1904500,
+      "flag": "G",
+      "tyre": "HARD"
+    },
+    {
+      "car": "ION",
+      "lap": 21,
+      "pit": false,
+      "elapsed": 1918520,
+      "flag": "G",
+      "tyre": "HARD"
+    },
+    {
+      "car": "KAI",
+      "lap": 21,
+      "pit": false,
+      "elapsed": 1919000,
+      "flag": "G",
+      "tyre": "HARD"
+    },
+    {
+      "car": "LUX",
+      "lap": 21,
+      "pit": false,
+      "elapsed": 1932680,
+      "flag": "G",
+      "tyre": "HARD"
+    },
+    {
+      "car": "FIN",
+      "lap": 21,
+      "pit": false,
+      "elapsed": 1933500,
+      "flag": "G",
+      "tyre": "HARD"
+    },
+    {
+      "car": "SOL",
+      "lap": 22,
+      "pit": false,
+      "elapsed": 1978400,
+      "flag": "G",
+      "tyre": "HARD"
+    },
+    {
+      "car": "RIV",
+      "lap": 22,
+      "pit": false,
+      "elapsed": 1978000,
+      "flag": "G",
+      "tyre": "HARD"
+    },
+    {
+      "car": "FOX",
+      "lap": 22,
+      "pit": false,
+      "elapsed": 1993930,
+      "flag": "G",
+      "tyre": "HARD"
+    },
+    {
+      "car": "SKY",
+      "lap": 22,
+      "pit": false,
+      "elapsed": 1992500,
+      "flag": "G",
+      "tyre": "HARD"
+    },
+    {
+      "car": "ION",
+      "lap": 22,
+      "pit": false,
+      "elapsed": 2006520,
+      "flag": "G",
+      "tyre": "HARD"
+    },
+    {
+      "car": "KAI",
+      "lap": 22,
+      "pit": false,
+      "elapsed": 2007000,
+      "flag": "G",
+      "tyre": "HARD"
+    },
+    {
+      "car": "LUX",
+      "lap": 22,
+      "pit": false,
+      "elapsed": 2020680,
+      "flag": "G",
+      "tyre": "HARD"
+    },
+    {
+      "car": "FIN",
+      "lap": 22,
+      "pit": false,
+      "elapsed": 2021500,
+      "flag": "G",
+      "tyre": "HARD"
+    }
+  ],
+  "exchanges": [
+    {
+      "a": "FOX",
+      "b": "SKY",
+      "at": 314230
+    },
+    {
+      "a": "SKY",
+      "b": "FOX",
+      "at": 402500
+    },
+    {
+      "a": "RIV",
+      "b": "SOL",
+      "at": 937000
+    },
+    {
+      "a": "ION",
+      "b": "KAI",
+      "at": 1141520
+    }
+  ]
+}

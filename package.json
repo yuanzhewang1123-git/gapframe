@@ -1,14 +1,14 @@
 {
   "name": "gapframe-studio",
-  "version": "2.0.0",
-  "description": "Turn race commentary and fictional timing data into editable motorsport animation, captions and video.",
+  "version": "2.1.0",
+  "description": "Turn race commentary and lap timing into editable animations with pit-stop comparisons, captions and video.",
   "private": true,
   "scripts": {
     "build": "node tools/build.mjs",
     "test": "node --test",
-    "test:browser": "node tools/browser-check.cjs && GF_GALLERY=. node director/scripts/check-gallery.cjs",
+    "test:browser": "node tools/browser-check.cjs && GF_GALLERY=. node director/scripts/check-gallery.cjs && node director/scripts/check-field.cjs && node director/scripts/check-strategy.cjs",
     "test:media": "node tools/sound-check.cjs && node tools/replay-check.cjs && node tools/film-check.cjs",
-    "check": "node --test && node tools/build.mjs && git diff --exit-code -- index.html studio.html"
+    "check": "node --test && node tools/build.mjs && git diff --exit-code -- index.html studio.html strategy.html"
   },
   "engines": {
     "node": ">=24"

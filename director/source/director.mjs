@@ -12,10 +12,21 @@ import {
   subtitleWindow,
 } from './events.mjs';
 
+import { clockNote, clockText, stopsFor } from './service.mjs';
+import { findingLine, findingNotes } from './findings.mjs';
+
 const minimum = (s) =>
   s.kind === 'finish' ? Math.max(fps, Math.ceil((s.gap / 1000 + 0.4) * fps)) : fps;
 const natural = (s) => s.frames;
-const short = (s) => Math.max(minimum(s), fps * (isPit(s) ? 6 : 4));
+const short = (s) =>
+  Math.max(
+    minimum(s),
+    fps * (isPit(s) ? 6 : s.trace?.group === 'exchange' ? Math.max(6, 3 * s.trace.turns) : 4)
+  );
+const signature = (s) => {
+  if (s.trace?.group === 'pit') return s.kind + ':' + Math.sign(strategic(s).after);
+  return s.trace?.group || s.kind;
+};
 
 // Bounded proportional allocation. Each duration is an integer frame. Shots at
 // their lower/upper bound drop out before the remaining time is redistributed.
@@ -49,7 +60,24 @@ export function retime(shots, target, min = minimum, max = () => 30 * fps) {
   return shots.map((s, i) => ({ ...s, frames: whole[i] }));
 }
 function weight(s) {
-  // Prefer a close finish, explicit passes, narrow swaps and distinct stories.
+  // Historical packages separate opposite outcomes. The classic short
+  // fixture keeps its original fixed cut for existing links.
+  if (s.trace) {
+    if (isPit(s))
+      return (
+        128 +
+        (s.stint === 1 ? 12 : 0) +
+        (s.trace.code === 'exit' ? 6 : 0) -
+        (s.trace.spread > 1 ? 24 : 0) -
+        (s.trace.slow ? 42 : 0) -
+        (s.trace.yellow ? 17 : 0) +
+        8 * (1 - clamp(Math.abs(strategic(s).after) / 5000))
+      );
+    if (s.trace.group === 'exchange') return 122;
+    if (s.trace.group === 'duel') return 79 + Math.min(12, s.trace.to - s.trace.from);
+    if (s.kind === 'finish') return 92;
+    return (s.confirmed ? 122 : 108) + (s.trace.held || 0) * 3 - (s.trace.yellow ? 18 : 0);
+  }
   if (s.kind === 'finish') return 155 + 20 * (1 - clamp(s.gap / 1000));
   if (s.kind === 'pass') return 112 + 22 * (1 - clamp(s.deficit / 2500));
   const after = strategic(s).after;
@@ -70,14 +98,14 @@ export function shortlist(candidates, { seconds = 180, driver = '', onlyConfirme
     for (const s of pool) {
       if (kept.has(s) || short(s) > remaining) continue;
       const pair = [...s.names].sort().join('/');
-      const n = weight(s) + (used.has(s.kind) ? 0 : 55) + (pairs.has(pair) ? 0 : 9);
+      const n = weight(s) + (used.has(signature(s)) ? 0 : 55) + (pairs.has(pair) ? 0 : 9);
       if (n > score) {
         score = n;
         best = s;
       }
     }
     if (!best) break;
-    used.add(best.kind);
+    used.add(signature(best));
     pairs.add([...best.names].sort().join('/'));
     kept.add(best);
     remaining -= short(best);
@@ -98,8 +126,41 @@ export function cues(s, lang = 'zh') {
     a = nameOf(s, 0, lang),
     b = nameOf(s, 1, lang);
   const full = () => [{ ...subtitleWindow(s), text: s.caption || makeScript(s, lang) }];
-  if (s.captionWindow || s.caption || (s.frames < fps * 4 && s.kind !== 'finish')) return full();
+  if (s.captionWindow || s.caption) return full();
+  if (s.trace?.group === 'exchange') {
+    const n = s.trace.turns;
+    return Array.from({ length: n }, (_, i) => {
+      const car = s.names[i % 2],
+        lap = s.trace.turnLaps?.[i] ?? s.lap;
+      const text = cn
+        ? '第 ' + lap + ' 圈，' + car + (i ? ' 重新排到前面。' : ' 率先反超。')
+        : 'Lap ' + lap + '. ' + car + (i ? ' takes the place back.' : ' moves ahead.');
+      return { start: Math.ceil((i * s.frames) / n), end: Math.ceil(((i + 1) * s.frames) / n), text };
+    });
+  }
+  if (s.frames < fps * 4 && s.kind !== 'finish' && !isPit(s)) return full();
   let parts;
+  if (s.trace?.group === 'duel') {
+    const n = s.trace.to - s.trace.from + 1,
+      closest = sec(s.trace.closest);
+    const breakAt = Math.round(s.frames * 0.61);
+    return [
+      {
+        start: 0,
+        end: breakAt,
+        text: cn
+          ? a + ' 连续 ' + n + ' 圈紧跟 ' + b + '，差距都在一秒以内。'
+          : a + ' stays within a second of ' + b + ' for ' + n + ' laps.',
+      },
+      {
+        start: breakAt,
+        end: s.frames,
+        text: cn
+          ? '这段时间，两车最近只差 ' + closest + ' 秒。'
+          : 'Closest gap in this battle, ' + closest + 's.',
+      },
+    ];
+  }
   if (isPit(s)) {
     const r = strategic(s),
       first = r.first ? b : a,
@@ -112,14 +173,12 @@ export function cues(s, lang = 'zh') {
       : r.after
         ? a + (r.after > 0 ? ' leads by ' : ' trails by ') + sec(r.after) + 's.'
         : 'They are level.';
-    const cnGain = r.total >= 0 ? '追回了' : '又损失了';
-    const enGain = r.total >= 0 ? ' gained ' : ' lost another ';
     parts = cn
       ? [
           [0, a + '原本落后' + b + ' ' + sec(s.deficit) + ' 秒。'],
           [0.2, first + '先停，' + second + '多跑了 ' + n + ' 圈。'],
-          [0.45, '算上进站损失，' + a + cnGain + sec(r.total) + ' 秒。'],
-          [0.77, '双方停完，' + result],
+          [0.45, second + ' 尚未完成停站，差距是暂时的。'],
+          [0.88, '双方停完，' + result],
         ]
       : [
           [0, a + ' trailed ' + b + ' by ' + sec(s.deficit) + 's.'],
@@ -127,9 +186,54 @@ export function cues(s, lang = 'zh') {
             0.2,
             first + ' pitted first. ' + second + ' stayed out for ' + n + (n === 1 ? ' lap.' : ' laps.'),
           ],
-          [0.45, a + enGain + sec(r.total) + 's across both stops.'],
-          [0.77, 'After both stops, ' + result],
+          [0.45, second + ' is yet to complete the stop. The gap is temporary.'],
+          [0.88, 'After both stops, ' + (r.after ? result : 'they are level.')],
         ];
+    const stop = stopsFor(s)[r.first],
+      box = stop.box == null ? '' : clockText(stop.box, 'box', stop.source);
+    if (box && stop.lane != null && s.frames >= fps * 9) {
+      parts[1] = [
+        0.18,
+        cn
+          ? first + ' 先停，停车 ' + box + ' 秒，过站共 ' + clockText(stop.lane) + ' 秒。'
+          : first + ' stops first. ' + box + 's stationary, ' + clockText(stop.lane) + 's in the lane.',
+      ];
+      parts[2] = [
+        0.47,
+        cn
+          ? second + ' 多跑 ' + n + ' 圈，两车停完再比较。'
+          : second +
+            ' stays out for ' +
+            n +
+            (n === 1 ? ' lap.' : ' laps.') +
+            ' Compare after both stops.',
+      ];
+    }
+    if (s.trace?.group === 'pit' && s.trace.post > s.trace.lateLap)
+      parts[3] = [
+        0.88,
+        cn
+          ? '第 ' + s.trace.to + ' 圈末，' + result
+          : 'At the end of lap ' + s.trace.to + ', ' + (r.after ? result : 'they are level.'),
+      ];
+    const reveal = Math.ceil(0.88 * (s.frames - 1));
+    if (s.frames < 9 * fps) {
+      const margin = (r.after < 0 ? '−' : r.after > 0 ? '+' : '') + sec(r.after) + ' s';
+      const when = s.trace?.post ? 'L' + s.trace.post + '  ' : '';
+      parts[3] = [0.88, when + a + '  ' + margin];
+      if (s.frames < fps * 5) parts = [parts[1], parts[3]];
+      parts[0][0] = 0;
+    }
+    return parts.map(([start, text], i) => ({
+      start: i === parts.length - 1 ? reveal : Math.round(start * s.frames),
+      end:
+        i === parts.length - 1
+          ? s.frames
+          : i === parts.length - 2
+            ? reveal
+            : Math.round(parts[i + 1][0] * s.frames),
+      text,
+    }));
   } else if (s.kind === 'pass') {
     if (s.move === 'attempt') return full();
     const held = s.move === 'held',
@@ -142,17 +246,22 @@ export function cues(s, lang = 'zh') {
         : cn
           ? '第 ' + s.lap + ' 圈，' + a + '紧跟在' + b + '身后。'
           : 'On lap ' + s.lap + ', ' + a + ' follows ' + b + '.';
-    const after = cn
-      ? held
-        ? b + '守住了位置。'
-        : level
-          ? '两车仍然并排。'
-          : a + '超过了' + b + '。'
-      : held
-        ? b + ' defends the position.'
-        : level
-          ? 'The cars are still level.'
-          : a + ' passes ' + b + '.';
+    const after =
+      s.trace?.group === 'pass' && !s.confirmed
+        ? cn
+          ? a + ' 已排在 ' + b + ' 前面。'
+          : a + ' is ahead of ' + b + '.'
+        : cn
+          ? held
+            ? b + '守住了位置。'
+            : level
+              ? '两车仍然并排。'
+              : a + '超过了' + b + '。'
+          : held
+            ? b + ' defends the position.'
+            : level
+              ? 'The cars are still level.'
+              : a + ' passes ' + b + '.';
     parts = [
       [0, before],
       [0.56, after],
@@ -193,9 +302,12 @@ export function sourceNotes(shots, lang = 'zh') {
   const notes = shots.map((s, i) => {
     const h = i + 1 + '    ' + stamp(pos) + ' – ' + stamp(pos + s.frames) + '    ' + s.names.join(' / ');
     pos += s.frames;
-    const meta = [s.source, s.imported ? 'local CSV' : '', s.numberSource].filter(Boolean).join(' · ');
+    const meta = [s.source, s.imported ? 'local import' : '', s.numberSource]
+      .filter(Boolean)
+      .join(' · ');
     let info = [h, meta, makeScript(s, lang)];
-    if (s.source === 'scan') {
+    if (s.trace && s.source === 'scan') info.push(findingNotes(s, lang));
+    else if (s.source === 'scan') {
       if (isPit(s)) {
         info.push(
           'L' +
@@ -230,6 +342,7 @@ export function sourceNotes(shots, lang = 'zh') {
               : 'Final crossing difference only, before any post-race decisions.')
         );
     }
+    if (isPit(s) && !s.trace) info.push(clockNote(s, lang));
     if (s.numberSource === 'illustrative' || s.unmatched)
       info.push(cn ? '含示例参数，发布前请核实。' : 'Includes example settings. Check before use.');
     if (s.captionDirty)

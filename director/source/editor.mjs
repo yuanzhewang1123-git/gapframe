@@ -20,6 +20,12 @@ import {
   scanRace,
   nameOf,
 } from './events.mjs';
+import { parseField, detectField, restoreTrace } from './field.mjs';
+import { openField } from './field-ui.mjs';
+import { makeStintRace } from './stint-fixture.mjs';
+import { findingTitle, findingOutcome, findingLine } from './findings.mjs';
+import { pairedExample, restoreStops, clockSplit, demoStopClocks } from './service.mjs';
+import { editClocks, pitPanel } from './pit-controls.mjs';
 import { shortlist, makeReel, retime, formatCaptions, sourceNotes } from './director.mjs';
 import { stages, stepAt } from './motion.mjs';
 import { makePainter } from './paint.mjs';
@@ -73,15 +79,23 @@ const url = new URL(location.href),
 let cn = cnStart,
   lang = cn ? 'zh' : 'en';
 const firstKind = keys.includes(url.searchParams.get('shot')) ? url.searchParams.get('shot') : 'pass';
+const embed = $('gf-session');
+let fieldState = null;
 const showcase = examples.find(([name]) => name === url.searchParams.get('example'));
-let list = showcase ? showcase[1].map((v) => preset(v.kind, v)) : [preset(firstKind)],
+let list =
+    url.searchParams.get('open') === 'pit'
+      ? [pairedExample(url.searchParams.get('outcome') !== 'loss')]
+      : showcase
+        ? showcase[1].map((v) => preset(v.kind, v))
+        : [preset(firstKind)],
   sel = 0,
   frame = 0,
   tool = null,
   playing = false,
   monitor = false,
   busy = false,
-  mutating = false;
+  mutating = false,
+  rebuildParams = false;
 let options = {
     tall: showcase ? !!showcase[2].tall : url.searchParams.get('view') === 'portrait',
     labels: true,
@@ -117,7 +131,10 @@ const num = (v) => String(Math.round(v * 1000) / 1000),
 const title = (k) => types[k]?.[cn ? 0 : 1] || tr('待核实', 'Review');
 const copy = (s) => s.caption || makeScript(s, lang),
   paper = (s) => s.style === 'ink',
-  pal = (i) => cars[active().skins[i]];
+  pal = (i) => ({
+    ...cars[active().skins[i]],
+    color: active().colors?.[i] || cars[active().skins[i]].color,
+  });
 const optList = (values, val) =>
   values
     .map(
@@ -396,6 +413,14 @@ function thumbnail(s) {
     s.style,
     s.cam,
     s.skins.join('/'),
+    s.colors?.join('/'),
+    s.neutral?.join('/'),
+    s.trace?.group,
+    s.trace?.turns,
+    s.gain,
+    s.deficit,
+    s.pitAdv,
+    s.stops?.map((row) => row.box).join('/'),
     s.side,
     s.move,
     s.winner,
@@ -421,7 +446,7 @@ function strip() {
   $('strip').innerHTML = list
     .map(
       (s, i) =>
-        `<button class="slot" data-i="${i}" aria-current="${i === sel}"><img src="${thumbnail(s)}" alt=""><span>${title(s.kind)}<small>${i + 1} · ${num(s.frames / fps)}s</small></span></button>`
+        `<button class="slot" data-i="${i}" aria-current="${i === sel}"><img src="${thumbnail(s)}" alt=""><span>${s.trace ? findingTitle(s, lang) : title(s.kind)}<small>${i + 1} · ${num(s.frames / fps)}s</small></span></button>`
     )
     .join('');
   $('clipCount').textContent =
@@ -497,9 +522,9 @@ function crew(s) {
       ? [tr('超车方', 'Attacker'), tr('被超车方', 'Defender')]
       : [tr('赛车 A', 'Car A'), tr('赛车 B', 'Car B')];
   function item(i) {
-    return `<label class="carselect" style="--c:${cars[s.skins[i]].color}"><span>${lab[i]}${s.customNames ? ' / ' + e(s.names[i]) : ''}</span><select data-skin="${i}">${optList(
+    return `<label class="carselect" style="--c:${s.colors?.[i] || cars[s.skins[i]].color}"><span>${lab[i]}${s.customNames ? ' / ' + e(s.names[i]) : ''}</span><select data-skin="${i}">${s.neutral?.[i] ? `<option selected disabled>${tr('自定队色', 'Team colour')}</option>` : ''}${optList(
       Object.keys(cars).map((k) => [k, cars[k].name]),
-      s.skins[i]
+      s.neutral?.[i] ? '' : s.skins[i]
     )}</select></label>`;
   }
   return `<div class="crew">${item(0)}<button class="iconbtn" id="swap" title="${tr('交换涂装', 'Swap liveries')}">${svg('swap')}</button>${item(1)}</div>`;
@@ -507,6 +532,7 @@ function crew(s) {
 function panels() {
   const s = active(),
     pit = isPit(s),
+    readOnly = ['exchange', 'duel', 'pass'].includes(s.trace?.group),
     l = pit ? types[s.kind][1].toUpperCase() : 'SHOT ' + String(sel + 1).padStart(2, '0'),
     f = (...args) => field(...args);
   const n = (i) => nameOf(s, i, lang);
@@ -552,6 +578,8 @@ function panels() {
         [0, n(0)],
         [1, n(1)],
       ]) + f(tr('两车差距', 'Gap at the line'), 'gap', s.gap / 1000, 0, 5, 0.001, 's', true, 1000);
+  } else if (readOnly) {
+    base = '';
   } else if (s.kind === 'pass') {
     base =
       select(tr('超车结果', 'Outcome'), 'move', s.move, [
@@ -592,35 +620,37 @@ function panels() {
     more += camera;
   }
   const timing =
-    f(tr('第几圈', 'Lap'), 'lap', s.lap, 1, 999, 1) +
+    (readOnly ? '' : f(tr('第几圈', 'Lap'), 'lap', s.lap, 1, 999, 1)) +
     f(tr('镜头时长', 'Shot length'), 'frames', s.frames / fps, 1, 30, 0.25, 's', false, fps);
-  more += timing + codes;
+  more += timing + (readOnly ? '' : codes);
   const lead =
     s.source === 'scan'
       ? tr('比赛筛选', 'Race scan')
       : s.source === 'script'
         ? tr('来自解说', 'From script')
         : tr('编辑镜头', 'Edit shot');
-  const warning = s.unmatched
-    ? tr(
-        '没有识别到动作，暂放追车镜头。可点上方缩略图更换。',
-        'No action matched. Choose a shot above to replace this placeholder.'
-      )
-    : s.kind === 'pass' && s.source === 'script' && !s.sideGiven
-      ? tr('超车方向使用示意值，可在下方调整。', 'Check the illustrative passing side below.')
-      : s.numberSource === 'illustrative' && s.source === 'script'
-        ? tr(
-            '没有识别出完整数值，以下是可修改的示例参数。',
-            'Some values are examples. Check these settings.'
-          )
-        : s.source === 'scan' && pit
-          ? tr('按进站先后推断，未核实换位原因。', 'Inferred from stop order. Cause unverified.')
-          : types[s.kind][cn ? 3 : 4];
+  const warning = readOnly
+    ? findingLine(s, lang)
+    : s.unmatched
+      ? tr(
+          '没有识别到动作，暂放追车镜头。可点上方缩略图更换。',
+          'No action matched. Choose a shot above to replace this placeholder.'
+        )
+      : s.kind === 'pass' && s.source === 'script' && !s.sideGiven
+        ? tr('超车方向使用示意值，可在下方调整。', 'Check the illustrative passing side below.')
+        : s.numberSource === 'illustrative' && s.source === 'script'
+          ? tr(
+              '没有识别出完整数值，以下是可修改的示例参数。',
+              'Some values are examples. Check these settings.'
+            )
+          : s.source === 'scan' && pit
+            ? tr('按进站先后推断，未核实换位原因。', 'Inferred from stop order. Cause unverified.')
+            : types[s.kind][cn ? 3 : 4];
   const phase = active().kind;
-  let panel = `<div class="subhead"><h2>${title(phase)}</h2><span class="eyebrow">${l}</span></div>
+  let panel = `<div class="subhead"><h2>${s.trace ? findingTitle(s, lang) : title(phase)}</h2><span class="eyebrow">${l}</span></div>
  <div class="desc">${e(warning)}</div><button id="scriptQuote" type="button" title="${tr('编辑这句解说', 'Edit this line')}" ${s.caption ? '' : 'hidden'}><span>${e(s.caption)}</span>${svg('write')}</button>${crew(s)}
- <div class="rule"></div><div class="fields">${base}</div>
- <div class="result" id="result"></div><div id="captionWarning" class="warning tiny" ${s.captionDirty ? '' : 'hidden'}>${tr('保留了原解说。请检查字幕，或在下方按新数据重写。', 'Script kept. Review your words or update the caption below.')}</div>
+ <div class="rule"></div>${base ? `<div class="fields">${base}</div>` : ''}
+ <div class="result" id="result"></div>${pit ? pitPanel(s, lang) : ''}<div id="captionWarning" class="warning tiny" ${s.captionDirty ? '' : 'hidden'}>${tr('保留了原解说。请检查字幕，或在下方按新数据重写。', 'Script kept. Review your words or update the caption below.')}</div>
  ${more ? `<details class="detailsimple" id="advanced"><summary>${tr('更多参数', 'More settings')}</summary><div class="fields">${more}</div>${pit ? `<p class="small" style="margin-top:10px">${tr('正值表示发起策略的一方进站损失更少。若只有净变化，保持为 0。', 'Positive means the chaser lost less in the pits. Leave at zero for net changes.')}</p>` : ''}</details>` : '<div class="rule"></div>'}
  ${editLine(s)}
  <label class="toggle" style="margin-top:10px"><input type="checkbox" id="withLabels" ${options.labels ? 'checked' : ''}>${tr('显示数据与车手标注', 'Show labels and timing')}</label>`;
@@ -648,7 +678,12 @@ function outcome() {
     b = nameOf(s, 1, lang),
     r = strategic(s);
   let left, right, color;
-  if (isPit(s)) {
+  const found = findingOutcome(s, lang);
+  if (found) {
+    left = found.title;
+    right = found.value;
+    color = found.leader == null ? '#fff' : pal(found.leader).color;
+  } else if (isPit(s)) {
     left = !r.after
       ? tr('双方停完后并列', 'Level after both stops')
       : r.after > 0
@@ -687,7 +722,14 @@ function outcome() {
   $('result').style.setProperty('--result', color);
 }
 function manual(s) {
-  if (s.source === 'scan') s.source = 'edit';
+  if (s.source === 'scan') {
+    s.source = 'edit';
+    s.confirmed = false;
+    delete s.trace;
+    delete s.observed;
+    delete s.rawFirst;
+    if (s.stops) s.stops = s.stops.map((r) => ({ ...r, source: 'manual' }));
+  }
   if (s.kind === 'finish' || isPit(s)) s.numberSource = 'manual';
   if (s.caption) {
     s.captionDirty = true;
@@ -718,6 +760,15 @@ function liveField(el, done) {
     const local = frame - framesAt(list, sel),
       prev = structuredClone(s);
     s[key] = v;
+    if (key === 'pitAdv' && s.stops) {
+      rebuildParams = true;
+      const split = clockSplit(prev);
+      if (split.rest != null) {
+        s.gain = split.rest;
+        s.lossKnown = true;
+      }
+      delete s.stops;
+    }
     if (key === 'lap') s.lapGiven = true;
     if (key === 'side') s.sideGiven = true;
     if (
@@ -738,6 +789,7 @@ function liveField(el, done) {
       ].includes(key)
     )
       manual(s);
+    if (prev.trace && !s.trace) rebuildParams = true;
     constrain(s);
     if (len() > 180 * fps) {
       Object.assign(s, prev);
@@ -766,6 +818,10 @@ function liveField(el, done) {
   if (done) {
     if (el.type === 'range') strip();
     mutating = false;
+    if (rebuildParams) {
+      rebuildParams = false;
+      panels();
+    }
     if (el.tagName === 'SELECT' || key === 'side' || key === 'cam') play(framesAt(list, sel));
   }
 }
@@ -787,7 +843,7 @@ function editCode(el) {
   push();
   s.names[i] = next;
   s.customNames = !!key || s.names[1 - i] !== cars[s.skins[1 - i]].code;
-  if (s.source === 'scan') s.source = 'edit';
+  if (s.source === 'scan') manual(s);
   if (s.caption) s.captionDirty = true;
   refresh();
 }
@@ -798,6 +854,8 @@ function swapSkin(i, next) {
   pause();
   if (s.skins[other] === next) s.skins[other] = s.skins[i];
   s.skins[i] = next;
+  delete s.colors;
+  delete s.neutral;
   if (!s.customNames) {
     s.names = s.skins.map((k) => cars[k].code);
     if (s.caption) manual(s);
@@ -816,7 +874,9 @@ async function openVoice(file) {
   refresh();
 }
 async function restoreFile(file) {
-  const state = readProject(await textFile(file));
+  const raw = await textFile(file);
+  if (JSON.parse(raw)?.format === 'gapframe-race-v1') return loadRaces([file]);
+  const state = readProject(raw);
   setShots(state.list);
   pause();
   cn = state.lang === 'zh';
@@ -853,7 +913,7 @@ function bind() {
       const files = [...ev.dataTransfer.files],
         f = files[0];
       if (!f) return;
-      if (files.every((file) => /\.csv$/i.test(file.name))) return await loadRaces(files);
+      if (files.every((file) => /\.(?:csv|race\.json)$/i.test(file.name))) return await loadRaces(files);
       if (files.length !== 1)
         throw Error(tr('请一次拖入一份文件，或多份比赛 CSV。', 'Drop one file or several race CSVs.'));
       if (/\.(srt|txt)$/i.test(f.name)) {
@@ -958,6 +1018,31 @@ function bind() {
   $('params').onclick = (ev) => {
     const el = ev.target.closest('button');
     if (!el) return;
+    if (el.id === 'editClocks') {
+      const initial = active();
+      editClocks(initial, lang, modal, (updated) => {
+        pause();
+        push();
+        if (updated.caption) updated.captionDirty = true;
+        list[sel] = updated;
+        close();
+        invalidate();
+        frame = framesAt(list, sel) + Math.round((updated.frames - 1) * 0.96);
+        refresh();
+      });
+      return;
+    }
+    if (el.id === 'showWin' || el.id === 'showLoss') {
+      const shot = pairedExample(el.id === 'showWin');
+      pause();
+      push();
+      shot.style = active().style;
+      shot.frames = active().frames;
+      list[sel] = shot;
+      invalidate();
+      jump(sel, true);
+      return;
+    }
     if (el.id === 'scriptQuote') {
       $('words').open = true;
       $('caption').focus();
@@ -1088,7 +1173,7 @@ function bind() {
   $('later').onclick = () => move(1);
   $('close').onclick = close;
   $('script').onclick = scriptDialog;
-  $('scout').onclick = () => scanDialog(customCSV);
+  $('scout').onclick = () => (fieldState ? fieldDialog(fieldState) : scanDialog(customCSV));
   $('export').onclick = exportDialog;
   $('about').onclick = about;
   $('project').onclick = projectDialog;
@@ -1136,6 +1221,7 @@ async function textFile(file) {
   return (await file.text()).replace(/^\uFEFF/, '');
 }
 function scriptDialog() {
+  const useClockExample = url.searchParams.get('input') === 'clocks' && !loadedScript;
   const sample = tr(
     '第 52 圈，最后一个弯，红车紧咬银车。\n红车从右侧抽头，两车并排，红车完成超越。\n看车头，红车率先冲线，优势只有 38 毫秒。',
     'On lap 52, Red follows Silver through the last corner.\nRed passes Silver on the right.\nRed wins by 0.038s at the line.'
@@ -1147,7 +1233,7 @@ function scriptDialog() {
   modal(
     tr('把解说变成分镜', 'Turn a script into shots'),
     `<p>${tr('每行写一个动作，或直接粘贴一段解说。按动作词、车色和秒差匹配镜头，导出前可以逐个修改。', 'Enter an action per line or paste a paragraph. Keywords, car colours and explicit gaps select editable shots.')}</p>
- <div class="sampleLine"><button id="example">${tr('最后一圈', 'Last lap')}</button><button id="early">Undercut</button><button id="importScript">${tr('选择 TXT 或 SRT', 'Load TXT or SRT')}</button></div>
+ <div class="sampleLine"><button id="example">${tr('最后一圈', 'Last lap')}</button><button id="early">Undercut</button><button id="clockExample">${tr('换胎与过站', 'Pit clocks')}</button><button id="importScript">${tr('选择 TXT 或 SRT', 'Load TXT or SRT')}</button></div>
  <textarea id="raw" rows="5" aria-label="${tr('解说稿', 'Script')}" placeholder="${e(sample)}" maxlength="30000"></textarea><div class="hints" id="suggest"></div>
  <p class="tiny">${tr('规则匹配，未理解的句子用追车镜头占位。未说明的参数保留示例值。SRT 可留空档，字幕不能重叠，每镜含空档 1–30 秒。', 'Rule-based matching. Unrecognised text uses a chase shot. Check suggested parameters. SRT can have pauses. Use non-overlapping cues, 1–30 seconds per shot including pauses.')}</p>
  <div class="bodyactions"><button class="alt" id="append">${tr('接到片尾', 'Append')}</button><button class="primary" id="generate">${tr('生成新分镜', 'Create sequence')}</button></div>`
@@ -1161,7 +1247,7 @@ function scriptDialog() {
       $('suggest').innerHTML = shots
         .map(
           (s, i) =>
-            `<span>${i + 1} · ${title(s.kind)} ${s.kind === 'finish' ? sec(s.gap) + 's' : isPit(s) ? ' ' + sec(s.deficit) + ' / ' + sec(s.gain) + 's' : ''}${s.unmatched ? tr(' (待选镜头)', ' (placeholder)') : s.kind === 'pass' && s.move === 'held' ? tr(' (防守成功)', ' (defended)') : s.move === 'attempt' ? tr(' (尝试)', ' (attempt)') : s.move === 'level' ? tr(' (保持并排)', ' (level)') : s.numberSource === 'illustrative' && (s.kind === 'finish' || isPit(s)) ? tr(' (示例值)', ' (example)') : ''}</span>`
+            `<span>${i + 1} · ${title(s.kind)} ${s.kind === 'finish' ? sec(s.gap) + 's' : isPit(s) ? ' ' + sec(s.deficit) + ' / ' + sec(s.gain) + 's' + (s.stops ? ' · ' + tr('含进站计时', 'Pit clocks') : '') : ''}${s.unmatched ? tr(' (待选镜头)', ' (placeholder)') : s.kind === 'pass' && s.move === 'held' ? tr(' (防守成功)', ' (defended)') : s.move === 'attempt' ? tr(' (尝试)', ' (attempt)') : s.move === 'level' ? tr(' (保持并排)', ' (level)') : s.numberSource === 'illustrative' && (s.kind === 'finish' || isPit(s)) ? tr(' (示例值)', ' (example)') : ''}</span>`
         )
         .join('');
     } catch (err) {
@@ -1181,6 +1267,14 @@ function scriptDialog() {
     $('raw').value = two;
     parse();
   };
+  $('clockExample').onclick = () => {
+    $('raw').value = tr(
+      '红车落后1.2秒，提前一圈进站，红车换胎3.30秒，过站25.300秒，银车换胎2.30秒，过站24.300秒，红车在赛道上追回1.8秒。',
+      'Red trails by 1.2s and pits first, Red stationary 3.30s, lane total 25.300s, Silver stationary 2.30s, lane total 24.300s, Red gains 1.8s on track.'
+    );
+    parse();
+  };
+  if (useClockExample) $('clockExample').click();
   $('importScript').onclick = () =>
     choose('.txt,.srt', async (f) => {
       $('raw').value = await textFile(f);
@@ -1188,6 +1282,70 @@ function scriptDialog() {
     });
   $('generate').onclick = () => setShots(shots);
   $('append').onclick = () => setShots(shots, true);
+}
+function fieldDialog(spec = {}) {
+  const raw = spec.raw || makeStintRace();
+  const local = !!spec.local;
+  const session = parseField(raw);
+  const other = local && raceLibrary.length > 1;
+  if (!local) raceLibrary = [];
+  const previous = () => {
+    if (fieldState) fieldDialog(fieldState);
+  };
+  const queue = () => {
+    if (!raceLibrary.length)
+      raceLibrary = [
+        {
+          csv: raw,
+          complete: !!spec.complete,
+          imported: local,
+          session: session.race,
+          count: detectField(session).length,
+        },
+      ];
+    launchBatch({ seconds: 30 }, previous);
+  };
+  const help = () => {
+    modal(
+      tr('导入整场比赛', 'Import a race'),
+      `
+    <h3>${tr('下载并试改模板', 'Start with a timing file')}</h3>
+    <p>${tr('可直接导入 .race.json 比赛包，或使用基础扫描里的单场 CSV 模板。保留计时字段，不需要手动填哪一圈是超车。', 'Load a .race.json package or the simple timing CSV in Classic scan. Exchange detection reads the timing evidence automatically.')}</p>
+    <p>${tr('比赛包记录进站圈、静止时间、过站总时间和换位信号。CSV 将进站填在首次计入停站的过线圈，两种口径分别计算。', 'Packages record pit entry, stationary time, total lane time and exchanges. In CSV, mark the first crossing already including service.')}</p>
+    <p>${tr('本机导入不上传任何文件。历史数据可用仓库里的转换脚本准备。', 'Your files stay in this tab. Use the repository converter to prepare historical sessions.')}</p>
+    <div class="bodyactions"><button id="fieldHelpBack">${tr('返回', 'Back')}</button><a rel="noopener" target="_blank" href="https://github.com/yuanzhewang1123-git/gapframe/blob/main/director/IMPORT.md">${tr('查看导入说明 ↗', 'Import guide ↗')}</a></div>`
+    );
+    $('fieldHelpBack').onclick = previous;
+  };
+  openField({
+    ...spec,
+    raw,
+    local,
+    lang,
+    modal,
+    painter: tool,
+    reopen: previous,
+    choose,
+    load: (files) => loadRaces(files, true),
+    setShots,
+    remember: (value) => {
+      fieldState = value;
+    },
+    back: () => scanDialog(null),
+    queue,
+    site: () => fieldDialog(),
+    help,
+  });
+  if (other) {
+    const label = document.createElement('select');
+    label.setAttribute('aria-label', tr('切换场次', 'Switch race'));
+    label.innerHTML = optList(
+      raceLibrary.map((r, i) => [i, r.session]),
+      raceLibrary.findIndex((r) => r.csv === raw)
+    );
+    label.onchange = () => fieldDialog({ local: true, raw: raceLibrary[+label.value].csv });
+    document.querySelector('#fieldDesk .fieldSelectors').prepend(label);
+  }
 }
 function summary(s) {
   const a = s.names[0],
@@ -1234,15 +1392,19 @@ function summary(s) {
       : tr('只有过线顺序，无法确认超车。', 'Order changed, no confirmed pass.'))
   );
 }
-async function loadRaces(files) {
+async function loadRaces(files, advanced = false) {
   if (files.length > 24 || files.reduce((n, f) => f.size + n, 0) > 20e6)
     throw Error(tr('可一次导入 24 场，合计不超过 20 MB。', 'Use up to 24 races and 20 MB at once.'));
   const loaded = [];
   for (const [i, f] of files.entries()) {
     try {
       const csv = await textFile(f),
-        data = readRace(csv);
-      const matches = scanRace(data, { complete: false }).filter((x) => x.kind !== 'review').length;
+        pack = csv.trimStart().startsWith('{');
+      const field = pack || advanced ? parseField(csv) : null,
+        data = field?.rows || readRace(csv);
+      const matches = (field ? detectField(field) : scanRace(data, { complete: false })).filter(
+        (x) => x.kind !== 'review'
+      ).length;
       loaded.push({ csv, complete: false, session: i + 1 + ' · ' + data[0].race, count: matches });
     } catch (err) {
       throw Error(
@@ -1252,7 +1414,9 @@ async function loadRaces(files) {
   }
   if (!loaded.length) return;
   raceLibrary = loaded;
-  scanDialog(raceLibrary[0].csv);
+  if (advanced || raceLibrary[0].csv.trimStart().startsWith('{'))
+    fieldDialog({ raw: raceLibrary[0].csv, local: true });
+  else scanDialog(raceLibrary[0].csv);
 }
 function launchBatch(settings = {}, back = () => scanDialog(customCSV)) {
   const library = raceLibrary.length
@@ -1278,12 +1442,16 @@ function launchBatch(settings = {}, back = () => scanDialog(customCSV)) {
   });
 }
 function scanDialog(custom = null, previous = null) {
+  if (custom?.trimStart().startsWith('{')) return fieldDialog({ raw: custom, local: true });
+  const resume =
+    fieldState?.local && raceLibrary.some((r) => r.csv === fieldState.raw) ? fieldState : null;
+  fieldState = null;
   let data, candidates;
   const entry = custom ? raceLibrary.find((r) => r.csv === custom) : null;
   const complete = !custom || !!entry?.complete;
   try {
     data = readRace(custom || sampleCSV);
-    candidates = scanRace(data, { complete }).map((r) => ({ ...r, imported: !!custom }));
+    candidates = scanRace(data, { complete }).map((r) => demoStopClocks({ ...r, imported: !!custom }));
     if (custom) customCSV = custom;
     else customCSV = null;
   } catch (err) {
@@ -1312,8 +1480,8 @@ function scanDialog(custom = null, previous = null) {
   let limit = 60;
   modal(
     tr('扫描整场比赛', 'Scan a race'),
-    `<p>${desc}</p>
- <div class="sampleLine"><button id="loadCSV">${svg('folder')}${tr('导入比赛 CSV', 'Import race CSV')}</button><button id="csvDemo">${tr('载入模拟赛', 'Use a sample')}</button><button id="getCSV">${tr('下载模板', 'Download template')}</button><button id="openBatch">${raceLibrary.length ? tr('批量成片', 'Batch export') : tr('试剪两场', 'Try two races')}</button></div>
+    `<div class="pitLabHead">${resume ? `<button id="resumeField">${tr('返回已导入的比赛', 'Resume imported race')}</button>` : ''}<button id="study">${tr('进站攻防与缠斗识别 ↗', 'Pit windows & battles ↗')}</button><span>${tr('支持比赛 JSON 和计时 CSV', 'Race JSON or timing CSV')}</span></div><p>${desc}</p>
+ <div class="sampleLine"><button id="loadCSV">${svg('folder')}${tr('导入比赛', 'Import race')}</button><button id="csvDemo">${tr('载入模拟赛', 'Use a sample')}</button><button id="getCSV">${tr('下载模板', 'Download template')}</button><button id="openBatch">${raceLibrary.length ? tr('批量成片', 'Batch export') : tr('试剪两场', 'Try two races')}</button></div>
  ${raceLibrary.length > 1 ? select(tr('切换场次 · 场次编号 / 候选数', 'Race · session / shots'), 'chooseRace', custom ? raceLibrary.findIndex((r) => r.csv === custom) : -1, [[-1, tr('海湾夜赛 · 模拟', 'Fictional sample')], ...raceLibrary.map((row, i) => [i, row.session + '  /  ' + row.count])]) : ''}
  <p class="tiny">${custom ? tr('本机导入', 'Local file') : tr('海湾夜赛 · 模拟', 'Bay Circuit · Fictional')} · ${m} ${tr('圈', 'laps')} · ${n} ${tr('台车', 'cars')} · ${data.length} ${tr('行', 'rows')} · ${safe.length} ${tr('个候选镜头', 'candidate shots')}</p>
  ${entry ? `<label class="toggle fullRace"><input id="completeRace" type="checkbox" ${complete ? 'checked' : ''}>${tr('数据含比赛终点，检查末圈冲线差距', 'Includes the finish. Check the final crossing gap.')}</label>` : ''}
@@ -1341,7 +1509,9 @@ function scanDialog(custom = null, previous = null) {
   $('getCSV').onclick = () =>
     save(new Blob([sampleCSV], { type: 'text/csv' }), 'gapframe-race-example.csv');
   $('csvDemo').onclick = () => scanDialog(null);
-  $('loadCSV').onclick = () => choose('.csv', loadRaces, true);
+  $('loadCSV').onclick = () => choose('.csv,.json', loadRaces, true);
+  if ($('resumeField')) $('resumeField').onclick = () => fieldDialog(resume);
+  $('study').onclick = () => fieldDialog(custom ? { raw: custom, local: true, complete } : {});
   $('openBatch').onclick = () =>
     launchBatch(settings, () => scanDialog(custom, { ...settings, selected: [...selected] }));
   const chooser = document.querySelector('[data-value=chooseRace]');
@@ -1492,6 +1662,17 @@ function readProject(str) {
       !['auto', 'front', 'follow', 'side', 'top', 'line'].includes(row.cam)
     )
       reject();
+    for (const key of [
+      'confirmed',
+      'imported',
+      'lossKnown',
+      'customNames',
+      'lapGiven',
+      'sideGiven',
+      'unmatched',
+      'captionDirty',
+    ])
+      if (row[key] !== undefined && typeof row[key] !== 'boolean') reject();
     let s = preset(row.kind);
     for (const [id, min, max] of [
       ['lap', 1, 999],
@@ -1561,7 +1742,7 @@ function readProject(str) {
       imported: !!row.imported,
       unmatched: !!row.unmatched,
       captionDirty: !!row.captionDirty,
-      confirmed: !!row.confirmed,
+      confirmed: row.confirmed === true,
     });
     if (row.captionWindow !== undefined) {
       const w = row.captionWindow;
@@ -1579,6 +1760,26 @@ function readProject(str) {
       if (!Number.isSafeInteger(row[prop]) || Math.abs(row[prop]) > 1_000_000_000) reject();
       s[prop] = row[prop];
     }
+    if (row.stops != null) s.stops = restoreStops(row.stops);
+    if (row.colors != null) {
+      if (
+        !Array.isArray(row.colors) ||
+        row.colors.length !== 2 ||
+        !row.colors.every((v) => typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v))
+      )
+        reject();
+      s.colors = row.colors.slice();
+      if (row.neutral != null) {
+        if (
+          !Array.isArray(row.neutral) ||
+          row.neutral.length !== 2 ||
+          !row.neutral.every((v) => typeof v === 'boolean')
+        )
+          reject();
+        s.neutral = row.neutral.slice();
+      }
+    }
+    if (row.trace != null) s.trace = restoreTrace(row.trace, s);
     if (s.kind === 'finish' && s.frames / fps < s.gap / 1000 + 0.3999) reject();
     if (s.kind === 'finish' ? !['auto', 'top', 'line'].includes(s.cam) : s.cam === 'line') reject();
     return constrain(s);
@@ -1768,14 +1969,40 @@ async function boot() {
   translate();
   tool = await makePainter();
   bind();
-  frame = Math.round(active().frames * illustrative(active()));
+  frame = Math.round(
+    (active().frames - 1) * (url.searchParams.get('open') === 'pit' ? 0.95 : illustrative(active()))
+  );
   refresh();
   $('loading').hidden = true;
   if (!tool.world)
     inform(
       tr('使用战术俯视图。启用 WebGL 2 可查看 3D。', 'Plan view active. WebGL 2 is required for 3D.')
     );
-  if (url.searchParams.get('open') === 'batch') launchBatch({ seconds: 15 });
+  if (embed) {
+    const raw = embed.textContent.trim(),
+      report = embed.dataset.report || '';
+    const field = parseField(raw);
+    raceLibrary = [{ csv: raw, complete: true, session: field.race, count: detectField(field).length }];
+    const query = url.searchParams;
+    const selected = detectField(field, { complete: true }).findIndex(
+      (x) =>
+        x.trace.group === query.get('topic') &&
+        x.lap === Number(query.get('lap')) &&
+        x.names[0] === query.get('a') &&
+        x.names[1] === query.get('b')
+    );
+    const state = selected < 0 ? {} : { topic: query.get('topic'), selected };
+    fieldDialog({
+      raw,
+      local: true,
+      complete: true,
+      state,
+      report: /^[A-Za-z0-9-]+\.html$/.test(report) ? report : false,
+    });
+  } else if (url.searchParams.get('open') === 'analysis') fieldDialog();
+  else if (url.searchParams.get('open') === 'pit' && url.searchParams.get('clocks') === '1')
+    $('editClocks').click();
+  else if (url.searchParams.get('open') === 'batch') launchBatch({ seconds: 15 });
   else if (url.searchParams.get('open') === 'scan') {
     const seconds = Number(url.searchParams.get('limit'));
     scanDialog(
@@ -1795,6 +2022,7 @@ async function boot() {
     for (let ev of ['pointerdown', 'keydown', 'touchstart'])
       window.addEventListener(ev, () => clearTimeout(run), { once: true });
   }
+  if (url.searchParams.get('table') === 'stops') $('allStops')?.click();
 }
 boot().catch((err) => {
   $('loading').textContent = '无法加载 / Loading failed. ' + err.message;

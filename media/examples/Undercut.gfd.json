@@ -1,0 +1,60 @@
+{
+  "format": "gapframe-director-1",
+  "list": [
+    {
+      "kind": "under",
+      "frames": 336,
+      "skins": [
+        "sf26",
+        "w17"
+      ],
+      "names": [
+        "SOL",
+        "RIV"
+      ],
+      "winner": 0,
+      "move": "clear",
+      "lap": 18,
+      "deficit": 1200,
+      "gain": 1800,
+      "pitAdv": 0,
+      "stint": 1,
+      "gap": 38,
+      "side": 1,
+      "cam": "auto",
+      "reactA": 165,
+      "reactB": 275,
+      "initial": 12,
+      "closing": 6.2,
+      "style": "night",
+      "source": "sample",
+      "caption": "",
+      "numberSource": "example",
+      "label": "",
+      "stops": [
+        {
+          "box": 2300,
+          "lane": 24300,
+          "before": "MEDIUM",
+          "after": "HARD",
+          "source": "sample"
+        },
+        {
+          "box": 2300,
+          "lane": 24300,
+          "before": "MEDIUM",
+          "after": "HARD",
+          "source": "sample"
+        }
+      ]
+    }
+  ],
+  "options": {
+    "quick": false,
+    "sound": true,
+    "tall": false,
+    "lang": "zh",
+    "labels": true,
+    "caption": false
+  }
+}
