@@ -64,3 +64,5 @@ The [Director source](director/source/) includes original Blender geometry, a ti
 [Classic studio](https://yuanzhewang1123-git.github.io/gapframe/studio.html?lang=en) · [Gap charts and timing tones](docs/classic.md) · [One Lap film](https://yuanzhewang1123-git.github.io/gapframe/docs/one-lap.html?lang=en) · [Engineering notes](docs/engineering.md) · [Artwork credits](docs/artwork.md)
 
 The creator defined the audience, scenarios and workflow. Codex assisted with implementation, testing and iteration. This is an independent project with no affiliation to a racing series or team.
+
+GitHub dates record when versions were committed or published. They do not establish when the underlying work was completed.
