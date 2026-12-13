@@ -716,7 +716,15 @@
           gap: 14px;
         }
       }
-      #analysis{font-size:14px;font-weight:580;color:#7fe3c8}
+      #analysis{font-size:14px;font-weight:580;color:#c4ccd5}
+      #real {display:inline-flex;align-items:center;gap:9px;padding:8px 13px;border-radius:7px;color:#91edd5;background:#17322c;border:1px solid #2a5249;font-size:14px;font-weight:640;white-space:nowrap}
+      #real::before {content:"";width:6px;height:6px;border-radius:50%;background:#84edce;box-shadow:0 0 0 4px #84edce13}
+      #real:hover {background:#21453e}
+      @media(max-width:960px){nav .buttons{gap:11px}#real{font-size:13px;padding:7px 10px}}
+      @media(max-width:850px){#analysis{display:none}}
+      @media(max-width:580px){nav .buttons{gap:6px}#real{padding:7px 8px;font-size:12px}#real::before,.mainBtn svg{display:none}#lang{padding:5px 7px}nav .mainBtn{padding:8px 9px}}
+      @media(max-width:405px){nav .brand svg{display:none}nav .brand{font-size:18px}nav .buttons{gap:4px}}
+      @media(max-width:350px){nav .brand{font-size:16px}nav .mainBtn,#real{padding:7px 5px;font-size:11px}#lang{padding:4px}}
       @media(max-width:1160px){.switch button{padding:8px 10px}.switch a{padding:0 9px}}
       @media(max-width:950px){.switch a{flex:1}}
       @media(max-width:760px){#analysis{display:none}}
@@ -736,6 +744,7 @@
           >Gapframe<i>Director</i><small class="version">__GF_VERSION__</small>
         </div>
         <div class="buttons">
+          <a id="real" href="director/index.html?open=real" data-words="真实比赛|Real races"></a>
           <a id="analysis" href="director/index.html?open=analysis" data-words="赛况识别|Race analysis"></a>
           <a class="repo" href="https://github.com/yuanzhewang1123-git/gapframe" target="_blank" rel="noopener">GitHub ↗</a>
           <button id="lang">EN</button
@@ -812,6 +821,15 @@
           <div class="row">
             <a id="source" download></a><a id="videoFile" download>MP4</a><a id="srtFile" download>SRT</a
             ><a id="project" download data-words="分镜工程|Project"></a>
+          </div>
+        </section>
+        <section class="batchArea">
+          <div>
+            <strong data-words="从真实比赛里挑镜头|Build a replay from a real race"></strong>
+            <p data-words="选年份和分站，勾选超车、持续缠斗或早停攻防。按需读取 OpenF1 历史计时，可在车顶显示速度与挡位。|Pick a season and Grand Prix, then select passes, battles or undercuts. Add speed and gear from OpenF1 where available."></p>
+          </div>
+          <div class="batchLinks">
+            <a id="archiveLink" href="director/index.html?open=real" data-words="选择分站 ↗|Choose a race ↗"></a>
           </div>
         </section>
         <section class="batchArea">
@@ -996,6 +1014,7 @@
         document.title = t('Gapframe Director · 从解说到动画', 'Gapframe Director · From commentary to animation');
         $('pitLink').href='strategy.html?lang='+lang;
         $('analysis').href='director/index.html?lang='+lang+'&open=analysis';
+        $('archiveLink').href=$('real').href='director/index.html?lang='+lang+'&open=real';
         $('story').href=$('pitLink').href;
         $('findRace').href=$('analysis').href;
         $('classic').href = 'studio.html?lang=' + lang;

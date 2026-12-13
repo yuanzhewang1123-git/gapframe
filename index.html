@@ -2,7 +2,7 @@
 <html lang="zh-CN">
   <head>
     <meta charset="utf-8" />
-    <meta name="gapframe-version" content="v2.1.2" />
+    <meta name="gapframe-version" content="v2.2.0" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <meta name="color-scheme" content="dark" />
     <title>Gapframe Director · 从解说到动画</title>
@@ -716,7 +716,15 @@
           gap: 14px;
         }
       }
-      #analysis{font-size:14px;font-weight:580;color:#7fe3c8}
+      #analysis{font-size:14px;font-weight:580;color:#c4ccd5}
+      #real {display:inline-flex;align-items:center;gap:9px;padding:8px 13px;border-radius:7px;color:#91edd5;background:#17322c;border:1px solid #2a5249;font-size:14px;font-weight:640;white-space:nowrap}
+      #real::before {content:"";width:6px;height:6px;border-radius:50%;background:#84edce;box-shadow:0 0 0 4px #84edce13}
+      #real:hover {background:#21453e}
+      @media(max-width:960px){nav .buttons{gap:11px}#real{font-size:13px;padding:7px 10px}}
+      @media(max-width:850px){#analysis{display:none}}
+      @media(max-width:580px){nav .buttons{gap:6px}#real{padding:7px 8px;font-size:12px}#real::before,.mainBtn svg{display:none}#lang{padding:5px 7px}nav .mainBtn{padding:8px 9px}}
+      @media(max-width:405px){nav .brand svg{display:none}nav .brand{font-size:18px}nav .buttons{gap:4px}}
+      @media(max-width:350px){nav .brand{font-size:16px}nav .mainBtn,#real{padding:7px 5px;font-size:11px}#lang{padding:4px}}
       @media(max-width:1160px){.switch button{padding:8px 10px}.switch a{padding:0 9px}}
       @media(max-width:950px){.switch a{flex:1}}
       @media(max-width:760px){#analysis{display:none}}
@@ -733,9 +741,10 @@
               fill="#ff693d"
               d="M8 2H15L7 27H0ZM18.2 2H25L19.5 19H12.7Z M28.1 2H34L31 11H25.1Z"
             /></svg
-          >Gapframe<i>Director</i><small class="version">v2.1.2</small>
+          >Gapframe<i>Director</i><small class="version">v2.2.0</small>
         </div>
         <div class="buttons">
+          <a id="real" href="director/index.html?open=real" data-words="真实比赛|Real races"></a>
           <a id="analysis" href="director/index.html?open=analysis" data-words="赛况识别|Race analysis"></a>
           <a class="repo" href="https://github.com/yuanzhewang1123-git/gapframe" target="_blank" rel="noopener">GitHub ↗</a>
           <button id="lang">EN</button
@@ -816,6 +825,15 @@
         </section>
         <section class="batchArea">
           <div>
+            <strong data-words="从真实比赛里挑镜头|Build a replay from a real race"></strong>
+            <p data-words="选年份和分站，勾选超车、持续缠斗或早停攻防。按需读取 OpenF1 历史计时，可在车顶显示速度与挡位。|Pick a season and Grand Prix, then select passes, battles or undercuts. Add speed and gear from OpenF1 where available."></p>
+          </div>
+          <div class="batchLinks">
+            <a id="archiveLink" href="director/index.html?open=real" data-words="选择分站 ↗|Choose a race ↗"></a>
+          </div>
+        </section>
+        <section class="batchArea">
+          <div>
             <strong data-words="换胎慢一秒，还能反超吗？|One second slower. Can Red still get ahead?"></strong>
             <p data-words="切换两个同步镜头，看清停车换胎和过站总用时。也可以导入整场计时，挑出进站攻防、来回换位和连续缠斗。|Compare two stops at the same instant, then scan a race for pit battles, replies and close running."></p>
           </div>
@@ -849,7 +867,7 @@
         <span data-words="Gapframe Director · 独立项目。车辆路线、车距及涂装均为示意。内置赛事不对应真实比赛。|Gapframe Director · Independent project. Paths, vehicle spacing and liveries are illustrative. The sample is fictional."
         ></span>
         <div class="more-links">
-          <a href="https://github.com/yuanzhewang1123-git/gapframe/releases/tag/v2.1.2" target="_blank" rel="noopener noreferrer">v2.1.2</a>
+          <a href="https://github.com/yuanzhewang1123-git/gapframe/releases/tag/v2.2.0" target="_blank" rel="noopener noreferrer">v2.2.0</a>
           <a id="classic" href="studio.html" data-words="旧版图表工作台|Classic studio"></a>
           <a id="oneLap" href="docs/one-lap.html" data-words="短片《一圈之差》|Watch One Lap"></a>
           <a href="https://github.com/yuanzhewang1123-git/gapframe" target="_blank" rel="noopener">GitHub ↗</a>
@@ -996,6 +1014,7 @@
         document.title = t('Gapframe Director · 从解说到动画', 'Gapframe Director · From commentary to animation');
         $('pitLink').href='strategy.html?lang='+lang;
         $('analysis').href='director/index.html?lang='+lang+'&open=analysis';
+        $('archiveLink').href=$('real').href='director/index.html?lang='+lang+'&open=real';
         $('story').href=$('pitLink').href;
         $('findRace').href=$('analysis').href;
         $('classic').href = 'studio.html?lang=' + lang;

@@ -2,6 +2,10 @@
 
 [All builds and downloads](https://github.com/yuanzhewang1123-git/gapframe/releases) · [Live studio](https://yuanzhewang1123-git.github.io/gapframe/)
 
+## v2.2.0
+
+**Build animations from a completed Grand Prix.** Choose a season and race in [Real races](https://yuanzhewang1123-git.github.io/gapframe/director/?lang=en&open=real), review the evidence and select passes, battles and pit strategies. An optional car HUD follows the focus driver with speed and gear from short OpenF1 windows. Missing readings stay blank. Projects retain selected samples for offline replay. Built-in examples and their exported subtitles carry simulation labels.
+
 ## v2.1.2
 
 **Trace an edit back to its release.** The gallery, strategy comparison and both studios show the same version. The footer opens the matching GitHub release. New projects record the editor version, including batch exports. Existing project files still open. The version stays outside the video.

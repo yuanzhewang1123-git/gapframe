@@ -1,4 +1,5 @@
 import { pitGraphics } from './pit-graphics.mjs';
+import { drawHud } from './hud.mjs';
 import { exchangeView, battleBeat } from './broadcast.mjs';
 import { subtitleAt } from './director.mjs';
 import { makeWorld } from './world.mjs';
@@ -52,7 +53,7 @@ function startLights(g, s, p, W, H) {
   }
   return n;
 }
-function trackText(g, s, p, W, H, cn, world, caption) {
+function trackText(g, s, p, W, H, cn, world, caption, hud) {
   const timing = battleBeat(s, p);
   const tall = H > W,
     ink = s.style === 'ink' || !world,
@@ -271,7 +272,7 @@ function trackText(g, s, p, W, H, cn, world, caption) {
       txt(g, s.names[i], W - pad - 25, y - 2, 29, fg, 700, 'right', mono, 0, 174);
     }
   }
-  if (s.kind === 'pass' && world && world.lens.mode === 'side' && !tall) {
+  if (!hud && s.kind === 'pass' && world && world.lens.mode === 'side' && !tall) {
     const pos = world.st.cars.map((c, i) => {
       let r = world.project(c.x, 0.91, c.z);
       return { x: (r[0] / world.canvas.width) * W, y: (r[1] / world.canvas.height) * H };
@@ -338,19 +339,20 @@ export async function makePainter() {
     let v = null;
     if (isPit(s)) {
       if (world && !paper) {
-        v = world.drawPit(s, p, w, h);
+        v = world.drawPit(s, p, w, h, opt.hud);
         g.drawImage(v.canvas, 0, 0, W, H);
-      } else v = drawStrategy(g, s, p, W, H, cn, false);
-      if (label) pitGraphics(g, s, p, W, H, cn, v, opt.caption);
+      } else v = drawStrategy(g, s, p, W, H, cn, false, opt.hud);
+      if (label) pitGraphics(g, s, p, W, H, cn, v, opt.caption, opt.hud);
     } else {
-      if (paper) diagram(g, s, p, W, H, animState(s, p), label);
+      if (paper) v = diagram(g, s, p, W, H, animState(s, p), label && !opt.hud);
       else {
-        v = world.draw(s, p, w, h);
+        v = world.draw(s, p, w, h, opt.hud);
         g.drawImage(v.canvas, 0, 0, W, H);
       }
-      if (label) trackText(g, s, p, W, H, cn, v, opt.caption);
+      if (label) trackText(g, s, p, W, H, cn, paper ? null : v, opt.caption, opt.hud);
       else if (s.kind === 'start') startLights(g, s, p, W, H);
     }
+    const reading = opt.hud ? drawHud(g, fullShot, fullTime, v, W, H, cn, label, opt.caption) : null;
     if (opt.caption) {
       const cue = subtitleAt(fullShot, fullTime, cn ? 'zh' : 'en');
       if (cue.text && isPit(s) && label && !v) {
@@ -365,7 +367,8 @@ export async function makePainter() {
       }
       subtitle(g, cue.text, W, H, cue.p, tall);
     }
-    if (label || opt.stamp) clockLabel(g, s, W, H, cn, paper && (!label || !isPit(s)));
+    if (label || opt.stamp || opt.hud || s.source === 'sample' || s.source === 'scan')
+      clockLabel(g, s, W, H, cn, paper && (!label || !isPit(s)), reading?.at);
     g.restore();
   };
   return {

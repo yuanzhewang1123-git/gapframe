@@ -5,6 +5,7 @@ import { clockComparison, clockSplit, clockText, stopsFor } from './service.mjs'
 import { framesAt, fps, sec, strategic, isPit } from './events.mjs';
 import { shortlist, makeReel } from './director.mjs';
 import { save } from './encode.mjs';
+import { anchorShot } from './telemetry.mjs';
 
 const esc = (v) =>
   String(v).replace(
@@ -20,7 +21,11 @@ function title(s, lang) {
   if (s.trace.code === 'exit' && s.kind === 'under')
     return t('早停后领先 · 出口换位', 'Ahead · exit swap');
   if (s.trace.group === 'pass')
-    return s.confirmed ? t('已标记超车', 'Marked pass') : t('持续换位', 'Sustained gain');
+    return s.archive
+      ? t('换位后守住两圈', 'Held for two laps')
+      : s.confirmed
+        ? t('已标记超车', 'Marked pass')
+        : t('持续换位', 'Sustained gain');
   return findingTitle(s, lang);
 }
 function downloadCSV(all, race) {
@@ -271,22 +276,42 @@ export function openField({
   report = false,
   painter,
   reopen,
+  browse,
+  context = null,
+  hud = true,
 }) {
   const t = trFor(lang),
     field = parseField(raw);
   const all = detectField(field, { complete }).map((s) => ({ ...s, imported: local }));
-  const only = (key) => all.filter((s) => s.trace.group === key);
+  if (context) for (const s of all) anchorShot(s, context);
+  const topic = (s) =>
+    context && s.kind === 'over'
+      ? 'over'
+      : context && s.kind === 'review' && s.trace.group === 'exchange'
+        ? 'review'
+        : s.trace.group;
+  const only = (key) => all.filter((s) => topic(s) === key);
   const groups = {
-    pit: t('进站攻防', 'Pit battles'),
-    pass: t('持续换位', 'Net swaps'),
+    pit: context ? t('早停 · Undercut', 'Undercuts') : t('进站攻防', 'Pit battles'),
+    ...(context ? { over: t('晚停 · Overcut', 'Overcuts') } : {}),
+    pass: context ? t('超车候选', 'Passes') : t('持续换位', 'Net swaps'),
     exchange: t('来回交锋', 'Exchanges'),
     duel: t('缠斗', 'Battles'),
     offset: t('停站错位', 'Off-cycle'),
     review: t('待核实', 'Review'),
     finish: t('冲线', 'Finish'),
   };
-  const entries = Object.entries(groups).filter(([k]) => only(k).length);
-  const current = { topic: entries[0]?.[0] || 'pit', hero: '', time: 30, selected: -1, ...state };
+  const entries = Object.entries(groups).filter(
+    ([k]) => only(k).length || (context && ['pit', 'pass', 'duel'].includes(k))
+  );
+  const current = {
+    topic: entries[0]?.[0] || 'pit',
+    hero: '',
+    time: 30,
+    selected: -1,
+    hud: context ? true : hud,
+    ...state,
+  };
   const drivers = field.drivers.map((d) => d.code).sort();
   const options = drivers.map((n) => `<option value="${n}">${n}</option>`).join('');
   const name = local
@@ -294,6 +319,19 @@ export function openField({
     : t('暮色赛道 · 模拟', 'Dusk Circuit · Fictional');
   const stops = field.rows.filter((r) => r.pit);
   const clocks = stops.filter((r) => r.stopMs != null);
+  const coverage = {
+    pit: t('缺少过站记录，不推断进站策略。', 'Pit records unavailable. Strategy claims disabled.'),
+    stints: t('轮胎记录缺失。', 'Tyre stints unavailable.'),
+    race_control: t(
+      '赛会指令缺失，无法确认绿旗圈。',
+      'No race control. Green laps cannot be confirmed.'
+    ),
+    overtakes: t(
+      '换位信号缺失，无法确认赛道超车。',
+      'Swap signals unavailable. Track passes cannot be corroborated.'
+    ),
+  };
+  const missing = context?.missing || [];
   const desc =
     t('圈', 'laps') +
     '  ·  ' +
@@ -301,22 +339,33 @@ export function openField({
     ' ' +
     t('台车', 'cars') +
     '  ·  ' +
-    stops.length +
-    ' ' +
-    t('次进站', 'stops') +
-    '  ·  ' +
-    clocks.length +
-    ' ' +
-    t('条停车计时', 'service times');
+    (missing.includes('pit')
+      ? t('过站记录缺失', 'Pit feed unavailable')
+      : stops.length +
+        ' ' +
+        t('次进站', 'stops') +
+        '  ·  ' +
+        (context && !clocks.length
+          ? t('未提供静止换胎用时', 'Stationary times unavailable')
+          : clocks.length + ' ' + t('条停车计时', 'service times')));
   modal(
     t('赛况识别', 'Race analysis'),
-    `<section id="fieldDesk" data-source="${local ? 'local' : 'sample'}">
+    `<section id="fieldDesk" data-source="${context ? 'openf1' : local ? 'local' : 'sample'}">
    <div class="fieldBanner"><div><h3>${esc(name)}</h3><span>${field.laps} ${desc}</span></div>
     <div class="fieldTools">
+     <button id="browseRace">${context ? t('更换分站', 'Change race') : t('真实比赛', 'Real races')}</button>
      ${stops.length ? `<button id="allStops">${t('停车表', 'Stops')} · ${stops.length}</button>` : ''}<button id="fieldLoad">${t('导入比赛', 'Import race')}</button><button id="getField">${t('下载计时', 'Save timing')}</button>
      <button id="eventCSV">${t('导出判定表', 'Export findings')}</button>
      ${report ? `<a href="${esc(report)}">${t('独立核验 ↗', 'Cross-check ↗')}</a>` : ''}
     </div></div>
+    ${
+      context
+        ? `<div class="archiveStrip"><span><strong>OpenF1</strong>　${t('计时重建 · 路线示意。跨分类保留勾选，生成时读取车载数据。', 'Timing reconstruction. Picks persist across tabs. Car data loads on build.')}</span>
+    ${context.uncertain.length ? `<details><summary>${context.uncertain.length} ${t('位车手仅作参考', context.uncertain.length === 1 ? 'driver excluded' : 'drivers excluded')}</summary>${context.uncertain.join(' · ')} · ${t('套圈、退赛或时钟不完整，不计入有效对比。', 'Lapped, retired or missing reliable timing. Used for context only.')}</details>` : ''}
+    ${missing.length ? `<span class="archiveWarning">${missing.map((k) => coverage[k]).join(' ')}</span>` : ''}
+    </div>`
+        : ''
+    }
     <div class="fieldTabs" id="fieldTabs"></div>
     <div class="fieldSelectors">
      <select id="fieldDriver" aria-label="${t('车手', 'Driver')}"><option value="">${t('所有车手', 'All drivers')}</option>${options}</select>
@@ -324,15 +373,20 @@ export function openField({
      <button id="compareStops">${t('对比早停成功与失败', 'Compare early stops')}</button>
      <button id="fieldReset">${t('自动选片', 'Auto-pick')}</button>
     </div>
+    ${!all.length ? `<p class="archiveEmpty">${t('没有找到证据充分的片段。可查看停车表和下方的识别限制，或更换分站。', 'No supported moments. Check stop clocks and the limitations below or choose another race.')}</p>` : ''}
     <div class="fieldColumns">
      <div class="fieldIndex"><section id="fieldPreview"><canvas id="shotPreview" width="848" height="477" aria-label="${t('镜头预览', 'Shot preview')}"></canvas>
    <div><button id="previewToggle">${t('预览', 'Preview')}</button><input id="previewProgress" type="range" min="0" step="1" aria-label="${t('预览进度', 'Preview timeline')}"></div>
    </section><div class="fieldRows" id="fieldRows"></div></div>
      <article id="fieldProof" aria-live="polite"></article>
     </div>
-    <div class="fieldBottom"><span id="fieldCount"></span><div><button id="fieldClear">${t('清空', 'Clear')}</button><button id="fieldBuild" class="primary">${t('生成已选分镜', 'Build selection')}</button></div></div>
+    ${context ? '<div id="pickedShots" hidden></div>' : ''}
+    <div class="fieldBottom"><span id="fieldCount" aria-live="polite"></span>
+    ${context ? `<label class="toggle carToggle"><input type="checkbox" id="fieldHud" ${current.hud ? 'checked' : ''}>${t('车顶速度与挡位', 'Speed & gear HUD')}</label>` : ''}
+    <div><button id="fieldClear">${t('清空', 'Clear')}</button><button id="fieldBuild" class="primary">${t('生成已选分镜', 'Build selection')}</button></div></div>
     <details class="fieldHelp">
      <summary>${t('识别规则、数据来源和限制', 'Decision rules, inputs and caveats')}</summary>
+     ${context ? `<p>${t('从 OpenF1 完赛总时间扣除第二圈起的圈时，重建首圈与过线差。只比较可靠的同圈记录，换位信号可能含赛会裁定或进站。停车计时和车载数据可能缺失。个人学习、研究和非商业用途。', 'First crossings are reconstructed from final time minus laps two onward. Comparisons require aligned laps. Swap signals can include rulings and pits. Stationary clocks and telemetry may be missing. For personal, research and non-commercial use.')} <a href="https://openf1.org/docs/" target="_blank" rel="noopener noreferrer">OpenF1 ↗</a></p>` : ''}
      <p>${t('持续换位需要换位信号与过线次序一致，且后续两圈仍在前面。CSV 显式标记的超车可另行入选。来回交锋合并两圈内同一对手的反击。单圈信号相隔不足 5 秒按跳动处理，缺中间计时证据时留待核实。', 'A sustained swap needs a matching feed event and two more crossings in front. Explicit CSV passes can also qualify. A reply within two laps is grouped. Single-lap signals less than five seconds apart are debounced. Uncorroborated moves are review only.')}</p>
      <p>${t('两车同轮停站前相差不超过 4 秒，进站相隔 1–6 圈。优先检查相邻车，间隔多车须有出口换位信号。导入包以第二车完成出站圈后比较，CSV 用已计入停站的过线圈。出口前后 12 秒内的换位与本次窗口合并，不能单凭它判断换胎效果。', 'A stop window starts within four seconds and spans 1–6 laps. Wider pairs need a direct exit signal. Race packages compare the completed out-lap, CSV the credited crossing. Exchange messages within 12 seconds of pit exit are grouped with the stop window.')}</p>
      <p>${t('缠斗按相邻两车同停站次数、连续至少三圈相差不超过一秒筛选。多个类别可能描述同一段赛况，不能将它们相加当作总超车数。导入文件只在当前浏览器处理。', 'Battles require at least three adjacent crossings within one second on equal stop counts. Categories describe overlapping evidence and cannot be summed into a pass count. Your file stays in this browser.')}</p>
@@ -342,7 +396,9 @@ export function openField({
     <div class="fieldTools moreField"><button id="fieldBack">${t('基础扫描', 'Classic scan')}</button><button id="fieldBatch">${t('批量成片', 'Batch export')}</button><button id="fieldSample">${t('载入模拟赛', 'Use sample')}</button></div>
    </section>`
   );
-  const preview = makePreview(painter, lang);
+  const preview = makePreview(painter, lang, !context && current.hud);
+  $('browseRace').onclick = browse;
+  const generate = (shots, append = false) => setShots(shots, append, current.hud);
   if ($('allStops'))
     $('allStops').onclick = () =>
       allClocks({ field, lang, modal, returnTo: reopen, hero: current.hero });
@@ -351,12 +407,15 @@ export function openField({
   const auto = () => new Set(shortlist(pool(), { seconds: current.time }));
   let chosen = Array.isArray(current.picks)
       ? new Set(current.picks.map((i) => all[i]).filter((s) => s && canUse(s)))
-      : auto(),
+      : context
+        ? new Set()
+        : auto(),
     reel = [];
   const saveState = () =>
     remember({
       raw,
       local,
+      context,
       state: { ...current, picks: [...chosen].map((s) => all.indexOf(s)) },
       complete,
       report,
@@ -374,9 +433,9 @@ export function openField({
     preview(s);
     if (!s) return;
     $('fieldPlay').onclick = () => {
-      if (canUse(s)) setShots([structuredClone(s)]);
+      if (canUse(s)) generate([structuredClone(s)]);
     };
-    if ($('fieldAppend')) $('fieldAppend').onclick = () => setShots([structuredClone(s)], true);
+    if ($('fieldAppend')) $('fieldAppend').onclick = () => generate([structuredClone(s)], true);
   };
   const refreshCount = () => {
     try {
@@ -394,14 +453,27 @@ export function openField({
           ' s';
     saveState();
     $('fieldBuild').disabled = !reel.length;
+    if (context) {
+      const tray = $('pickedShots');
+      tray.hidden = !chosen.size;
+      tray.replaceChildren();
+      for (const s of [...chosen].sort((a, b) => a.lap - b.lap)) {
+        const el = document.createElement('button');
+        const label = span(s) + '  ' + s.names.join(' / ');
+        el.textContent = label + '  ×';
+        el.title = t('移除 ', 'Remove ') + label;
+        el.setAttribute('aria-label', el.title);
+        el.onclick = () => {
+          chosen.delete(s);
+          render(false);
+        };
+        tray.append(el);
+      }
+    }
   };
   const render = (reset = true) => {
     const list = pool();
-    const topics = entries.map(([k, label]) => [
-      k,
-      label,
-      list.filter((s) => s.trace.group === k).length,
-    ]);
+    const topics = entries.map(([k, label]) => [k, label, list.filter((s) => topic(s) === k).length]);
     if (!topics.some(([k, , n]) => k === current.topic && n))
       current.topic = topics.find((v) => v[2])?.[0] || 'pit';
     $('fieldTabs').innerHTML = topics
@@ -410,10 +482,10 @@ export function openField({
           `<button data-topic="${k}" aria-pressed="${current.topic === k}" ${n ? '' : 'disabled'}>${label}<span>${n}</span></button>`
       )
       .join('');
-    available = list.filter((s) => s.trace.group === current.topic);
+    available = list.filter((s) => topic(s) === current.topic);
     const pair = contrast(list);
     $('compareStops').hidden = !pair.length;
-    $('compareStops').onclick = () => setShots(pair.map((x) => structuredClone(x)));
+    $('compareStops').onclick = () => generate(pair.map((x) => structuredClone(x)));
     if (current.topic === 'pit' && pair.length)
       available = [...pair, ...available.filter((v) => !pair.includes(v))];
     $('fieldRows').innerHTML = available
@@ -456,12 +528,12 @@ export function openField({
   };
   $('fieldDriver').onchange = (ev) => {
     current.hero = ev.target.value;
-    chosen = auto();
+    if (!context) chosen = auto();
     render();
   };
   $('fieldBudget').onchange = (ev) => {
     current.time = +ev.target.value;
-    chosen = auto();
+    if (!context) chosen = auto();
     render(false);
   };
   $('fieldRows').onclick = (ev) => {
@@ -485,8 +557,13 @@ export function openField({
     chosen.clear();
     render(false);
   };
+  if ($('fieldHud'))
+    $('fieldHud').onchange = (ev) => {
+      current.hud = ev.target.checked;
+      saveState();
+    };
   $('fieldBuild').onclick = () => {
-    if (reel.length) setShots(structuredClone(reel));
+    if (reel.length) generate(structuredClone(reel));
   };
   $('fieldBack').onclick = back;
   $('fieldBatch').onclick = queue;
@@ -552,7 +629,7 @@ function allClocks({ field, lang, modal, returnTo, hero }) {
   paint();
 }
 
-function makePreview(painter, lang) {
+function makePreview(painter, lang, hud) {
   const tr = trFor(lang),
     host = $('fieldPreview'),
     canvas = $('shotPreview'),
@@ -566,7 +643,7 @@ function makePreview(painter, lang) {
     last = -1;
   const draw = () => {
     if (!selected || selected.kind === 'review') return;
-    painter.paint(ctx, selected, frame / (selected.frames - 1), { lang, labels: true });
+    painter.paint(ctx, selected, frame / (selected.frames - 1), { lang, labels: true, hud });
     progress.value = frame;
   };
   const pause = () => {

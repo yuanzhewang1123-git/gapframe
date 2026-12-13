@@ -10,6 +10,7 @@ import {
   stamp,
   finishPlan,
   subtitleWindow,
+  sourceTag,
 } from './events.mjs';
 
 import { clockNote, clockText, stopsFor } from './service.mjs';
@@ -224,6 +225,36 @@ export function cues(s, lang = 'zh') {
       if (s.frames < fps * 5) parts = [parts[1], parts[3]];
       parts[0][0] = 0;
     }
+    // The second car is already in its box at 58% of the shot. Never keep
+    // an interim "stays out" cue over that service or the rejoin.
+    if (s.trace?.group === 'pit' && s.frames >= 6 * fps) {
+      const visit = (i, name) => {
+        const v = stopsFor(s)[i];
+        const box = v.box == null ? '' : clockText(v.box, 'box', v.source);
+        const lane = v.lane == null ? '' : clockText(v.lane);
+        const when = i === r.first ? (cn ? '先停' : 'pits first') : cn ? '随后进站' : 'pits next';
+        const clocks = [
+          box && (cn ? '停车 ' + box + ' 秒' : box + 's stationary'),
+          lane && (cn ? '过站共 ' + lane + ' 秒' : lane + 's in the lane'),
+        ].filter(Boolean);
+        if (!clocks.length) return name + ' ' + when + (cn ? '。' : '.');
+        return (
+          name + ' ' + when + (cn ? '，' : '. ') + clocks.join(cn ? '，' : ', ') + (cn ? '。' : '.')
+        );
+      };
+      parts = [
+        parts[0],
+        [0.14, visit(r.first, first)],
+        [
+          0.39,
+          cn
+            ? second + ' 多跑 ' + n + ' 圈，差距暂时不作数。'
+            : second + ' stays out ' + n + (n === 1 ? ' lap.' : ' laps.') + ' The gap is temporary.',
+        ],
+        [0.58, visit(r.second, second)],
+        parts.at(-1),
+      ];
+    }
     return parts.map(([start, text], i) => ({
       start: i === parts.length - 1 ? reveal : Math.round(start * s.frames),
       end:
@@ -290,8 +321,14 @@ export function formatCaptions(shots, lang = 'zh') {
   let pos = 0;
   const out = [];
   for (const s of shots) {
-    for (const c of cues(s, lang))
-      out.push([out.length + 1, stamp(pos + c.start) + ' --> ' + stamp(pos + c.end), c.text].join('\n'));
+    for (const [index, c] of cues(s, lang).entries())
+      out.push(
+        [
+          out.length + 1,
+          stamp(pos + c.start) + ' --> ' + stamp(pos + c.end),
+          (index === 0 ? sourceTag(s, lang) : '') + c.text,
+        ].join('\n')
+      );
     pos += s.frames;
   }
   return out.join('\n\n') + '\n';
@@ -302,10 +339,30 @@ export function sourceNotes(shots, lang = 'zh') {
   const notes = shots.map((s, i) => {
     const h = i + 1 + '    ' + stamp(pos) + ' – ' + stamp(pos + s.frames) + '    ' + s.names.join(' / ');
     pos += s.frames;
-    const meta = [s.source, s.imported ? 'local import' : '', s.numberSource]
+    const meta = [
+      s.source,
+      s.archive
+        ? 'OpenF1 · ' +
+          s.archive.year +
+          ' ' +
+          (s.archive.venue || '') +
+          ' · session ' +
+          s.archive.session
+        : s.imported
+          ? 'local import'
+          : '',
+      s.numberSource,
+    ]
       .filter(Boolean)
       .join(' · ');
     let info = [h, meta, makeScript(s, lang)];
+    if (s.archive)
+      info.push(
+        cn
+          ? '使用 OpenF1 历史计时重建。遥测按镜头时间窗取最近样本，容差 0.45 秒，缺测留空。换位信号不证明超车原因。'
+          : 'OpenF1 historical timing reconstruction. Telemetry uses nearest samples within 0.45s in each scene window. Gaps are left blank. Swap signals do not establish a cause.',
+        'https://openf1.org/docs/'
+      );
     if (s.trace && s.source === 'scan') info.push(findingNotes(s, lang));
     else if (s.source === 'scan') {
       if (isPit(s)) {
@@ -352,13 +409,17 @@ export function sourceNotes(shots, lang = 'zh') {
     return info.join('\n');
   });
   const fromFile = shots.length && shots.every((s) => s.imported);
-  const origin = fromFile
+  const origin = shots.some((s) => s.archive)
     ? cn
-      ? '分镜基于本地导入的数据，请核对原始记录及后续编辑。'
-      : 'Shots are based on a local import. Verify the source records and any edits.'
-    : cn
-      ? '内置比赛为模拟数据。'
-      : 'Demo events are fictional.';
+      ? '计时来源见各镜头。模拟赛数据为虚构。'
+      : 'See each shot for timing sources. Demo events are fictional.'
+    : fromFile
+      ? cn
+        ? '分镜基于本地导入的数据，请核对原始记录及后续编辑。'
+        : 'Shots are based on a local import. Verify the source records and any edits.'
+      : cn
+        ? '内置比赛为模拟数据。'
+        : 'Demo events are fictional.';
   const visuals = cn
     ? '动画路线、涂装与车距为示意。'
     : ' Paths, liveries and visible separation are illustrative.';

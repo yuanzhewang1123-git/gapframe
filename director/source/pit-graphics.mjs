@@ -249,7 +249,7 @@ function comparison(g, s, p, W, H, cn, caption, stage) {
     1
   );
 }
-export function pitGraphics(g, s, p, W, H, cn, view, caption) {
+export function pitGraphics(g, s, p, W, H, cn, view, caption, hud = false) {
   const tall = H > W,
     layout = pitBeat(s, p),
     { stage, lap, verdict } = layout,
@@ -366,7 +366,7 @@ export function pitGraphics(g, s, p, W, H, cn, view, caption) {
           ]
     )
   );
-  if (p <= 0.14 || stage >= 4) trackingLabels(g, view, s, W, H, stage, cn);
+  if (!hud && (p <= 0.14 || stage >= 4)) trackingLabels(g, view, s, W, H, stage, cn);
   const titleY = tall ? 155 : 148;
   rect(g, pad, 55, 43, 6, phaseColor);
   txt(

@@ -84,9 +84,9 @@ export function strategyLine(s, p, cn) {
   );
 }
 
-// The same paths and service timing drive both renderers. During the window
-// this overhead follows the car staying out on its original set of tyres.
-export function pitPositions(s, p, W = 1600, H = 900) {
+// Preserve the old plan-view interlude without the HUD. With car data,
+// follow the early stopper on fresh tyres, as in the 3D window.
+export function pitPositions(s, p, W = 1600, H = 900, hud = false) {
   const beat = pitBeat(s, p),
     st = pitState(s, p),
     tall = H > W;
@@ -95,12 +95,12 @@ export function pitPositions(s, p, W = 1600, H = 900) {
   const box = phase === 'box',
     lap = phase === 'lap',
     split = phase === 'split';
-  if (lap) {
+  if (lap && !hud) {
     c.i = 1 - c.i;
     c.fresh = false;
   }
-  const cx = W * 0.5,
-    cy = H * (box ? (tall ? 0.435 : 0.421) : 0.453);
+  const cx = W * 0.5;
+  let cy = H * (box ? (tall ? 0.435 : 0.421) : 0.453);
   const z = cars.length === 1 ? c.wz : (c.wz + cars[1].wz) / 2;
   let scale,
     roll = 0;
@@ -121,6 +121,20 @@ export function pitPositions(s, p, W = 1600, H = 900) {
   const angle = roll - (tall ? Math.PI / 2 : 0);
   const co = Math.cos(angle),
     si = Math.sin(angle);
+  if (hud) {
+    const top = tall ? 375 : 265,
+      bottom = tall ? 1088 : 577;
+    const extents = cars.flatMap((c) => {
+      const middle = c.wx * si + (c.wz - z) * co;
+      const radius =
+        Math.abs(Math.sin(angle + c.angle)) * 2.82 + Math.abs(Math.cos(angle + c.angle)) * 1.06;
+      return [middle - radius, middle + radius];
+    });
+    const lo = Math.min(...extents),
+      hi = Math.max(...extents);
+    scale = Math.min(scale, (bottom - top) / (hi - lo));
+    cy = clamp(cy, top - lo * scale, bottom - hi * scale);
+  }
   function project(x, y, wz) {
     const u = cx + scale * (x * co - (wz - z) * si),
       v = cy + scale * (x * si + (wz - z) * co);
@@ -591,8 +605,8 @@ function wake(g, s, st, c, paper) {
   g.restore();
 }
 
-export function drawStrategy(g, s, p, W, H, cn, labels = true) {
-  const { st, scale, cx, cy, angle, z, project } = pitPositions(s, p, W, H),
+export function drawStrategy(g, s, p, W, H, cn, labels = true, hud = false) {
+  const { st, scale, cx, cy, angle, z, project } = pitPositions(s, p, W, H, hud),
     pal = scheme(s.style);
   const stops = stopsFor(s);
   g.save();
@@ -622,6 +636,7 @@ export function drawStrategy(g, s, p, W, H, cn, labels = true) {
 
 export function diagram(g, s, p, W, H, st, prints = true) {
   const tall = H > W;
+  const bounds = [];
   rect(g, 0, 0, W, H, '#eeece4');
   for (let y = 0; y < H; y += 48) stroke(g, [0, y, W, y], '#6a777a16');
   for (let x = 0; x < W; x += 48) stroke(g, [x, 0, x, H], '#6a777a16');
@@ -664,6 +679,12 @@ export function diagram(g, s, p, W, H, st, prints = true) {
       xx = (x0 + c.wx) * scale,
       yy = st.R ? (c.wz - 2) * 51 : c.z * (s.kind === 'pass' ? 78 : 82);
     car(g, s, i, xx, yy, 5.54 * scale, c.angle, true, true);
+    const x = W / 2 + (tall ? yy : xx),
+      y = H * (evidence ? 0.433 : 0.504) + (tall ? -xx : yy);
+    const a = c.angle - (tall ? Math.PI / 2 : 0);
+    const dx = scale * (2.8 * Math.abs(Math.cos(a)) + 1.05 * Math.abs(Math.sin(a)));
+    const dy = scale * (2.8 * Math.abs(Math.sin(a)) + 1.05 * Math.abs(Math.cos(a)));
+    bounds.push({ x, y, i, left: x - dx, right: x + dx, top: y - dy, bottom: y + dy });
     if (prints) {
       const xx1 = clamp(xx, -665, 665);
       g.save();
@@ -676,4 +697,5 @@ export function diagram(g, s, p, W, H, st, prints = true) {
     }
   }
   g.restore();
+  return { bounds };
 }

@@ -102,6 +102,8 @@ export function editStop(s, index, field, value) {
   s.numberSource = 'manual';
   s.confirmed = false;
   delete s.trace;
+  delete s.telemetry;
+  delete s.archive;
   delete s.observed;
   delete s.rawFirst;
 }
@@ -140,9 +142,7 @@ export function clockComparison(s, lang = 'zh') {
   const delta = (n, zh, en) => {
     if (n === 0) return cn ? zh + '用时相同' : 'matched ' + s.names[1] + ' ' + en;
     const time = sec(n) + ' s';
-    return cn
-      ? zh + (n > 0 ? '快 ' : '慢 ') + time
-      : (n > 0 ? 'gained ' : 'lost ') + time + ' ' + en;
+    return cn ? zh + (n > 0 ? '快 ' : '慢 ') + time : (n > 0 ? 'gained ' : 'lost ') + time + ' ' + en;
   };
   const service = box == null ? '' : delta(box, '停车', 'during service');
   const lead = (n) => (cn && n === 0 ? a + ' 和 ' + s.names[1] + ' ' : a + ' ');

@@ -14,12 +14,13 @@ Open the hosted editor or save the self-contained index.html file and open it in
 
 | Start with | Action | Result |
 | --- | --- | --- |
+| A completed Grand Prix | [Choose a year and race](https://yuanzhewang1123-git.github.io/gapframe/director/?lang=en&open=real), review the timing and tick moments from different tabs. | Build the selection with optional speed and gear readings from OpenF1. |
 | A single event | Choose **Undercut**. Set the initial deficit to 1.2 seconds. Change pace gain from 1.8 to 0.8. | A lead of 0.600 s becomes a deficit of 0.400 s. The other car leaves the pits ahead. |
 | Commentary | Open **Script to shots**, choose **Last lap**, then **Create sequence**. | The editor selects a corner, an overtake and a finish. Edit each shot or add your own voice track. |
 | One race | Choose **Scan a race** and use the fictional sample. | Four shots form a 34-second sequence. The unexplained position change on lap 39 stays out. |
 | Several races | Choose **Try two races** or load several CSVs, then **Batch export**. Set a per-race limit. | Each race gets its own editable project, SRT, source notes and optional movie in a single ZIP. |
 
-All example races, car codes and times are fictional. The editor has no live data connection. [Classic studio](https://yuanzhewang1123-git.github.io/gapframe/studio.html?lang=en) remains available for gap charts.
+All bundled examples use fictional races, car codes and times. The optional **Real races** picker uses [OpenF1 historical data](https://openf1.org/docs/) on demand. The [archive guide](IMPORT.md) covers timing reconstruction, incomplete sessions and the provider's usage terms. [Classic studio](https://yuanzhewang1123-git.github.io/gapframe/studio.html?lang=en) remains available for gap charts.
 
 ## What the editor does
 
@@ -27,6 +28,7 @@ All example races, car codes and times are fictional. The editor has no live dat
 - **Three looks** cover night racing, daylight and a tactical plan view. The 3D camera composes both landscape and portrait shots. Clean exports keep the starting lights and animated strategy comparison visible.
 - **Script tools** use Chinese and English rules for common actions, colours, driver codes and explicit times. Unmatched lines receive a visible placeholder. Missing numbers remain illustrative. Review the suggested actors, side, lap and result.
 - **Sound and captions** use a shared 24 fps timeline. Bring a local recording, fit shot lengths to it, and export separate SRT or burn captions into the picture. Edited settings can update export subtitles without replacing the source text. Voice synthesis is external to the studio.
+- **Car HUD** follows one driver through each shot. It reads speed in km/h and the engaged gear from the selected time window. The same overlay draws on the preview, stills and exported movie. Gaps are marked with dashes and synthetic examples carry a simulation label. The project stores available readings for offline replay.
 - **Delivery** includes 720p or 1080p video, 16:9 or 9:16 composition, full-HD PNG stills, a JSON project and a ZIP edit kit. Browser H.264 support is needed for movie export. The encoder can use PCM audio in MOV if AAC is unavailable. Without WebGL 2, the editor falls back to a tactical view.
 
 ## Race analysis
@@ -94,6 +96,7 @@ The export and gallery commands below use a POSIX shell, desktop Chrome, FFmpeg 
 ```sh
 npm run test:exports
 npm run render:examples
+npm run render:hud
 python3 scripts/assemble-demo.py
 npm run test:media
 npm run test:gallery
@@ -110,6 +113,9 @@ The sample assembly expects Chrome's MP4/AAC path. As with any browser encoder, 
 | [director.mjs](source/director.mjs) | Highlight selection, frame allocation, caption timing and source notes |
 | [motion.mjs](source/motion.mjs) and [world.mjs](source/world.mjs) | Vehicle paths, wheel motion, camera selection, projection and procedural lighting |
 | [field.mjs](source/field.mjs) and [findings.mjs](source/findings.mjs) | Pairing, timing evidence, pit-cycle context and replay validation |
+| [openf1.mjs](source/openf1.mjs) and [archive-ui.mjs](source/archive-ui.mjs) | Archived race selection, bounded requests, cancellation and retry |
+| [history.mjs](source/history.mjs) and [timing.mjs](source/timing.mjs) | Full-distance clock reconstruction and shared race-control checks |
+| [telemetry.mjs](source/telemetry.mjs) and [hud.mjs](source/hud.mjs) | Driver-specific time windows, sample validation and projected instrument placement |
 | [service.mjs](source/service.mjs) and [pit-motion.mjs](source/pit-motion.mjs) | Nested clocks, illustrative service timing, mechanical tyre carriers and rejoin order |
 | [pit-scene.mjs](source/pit-scene.mjs) and [strategy.mjs](source/strategy.mjs) | 3D pit lane and tactical plan view |
 | [import-race.mjs](scripts/import-race.mjs) | Archive lookup, local cache, conversion and offline HTML creation |

@@ -1,13 +1,13 @@
 {
   "name": "gapframe-studio",
-  "version": "2.1.2",
+  "version": "2.2.0",
   "description": "Turn race commentary and lap timing into editable animations with pit-stop comparisons, captions and video.",
   "private": true,
   "scripts": {
     "build": "node tools/build.mjs",
     "release:prepare": "node tools/version.mjs",
     "test": "node --test",
-    "test:browser": "node tools/browser-check.cjs && GF_GALLERY=. node director/scripts/check-gallery.cjs && node director/scripts/check-field.cjs && node director/scripts/check-strategy.cjs",
+    "test:browser": "node tools/browser-check.cjs && GF_GALLERY=. node director/scripts/check-gallery.cjs && node director/scripts/check-field.cjs && node director/scripts/check-strategy.cjs && node director/scripts/check-history.cjs",
     "test:media": "node tools/sound-check.cjs && node tools/replay-check.cjs && node tools/film-check.cjs",
     "check": "node --test && node tools/build.mjs && git diff --exit-code -- index.html studio.html strategy.html"
   },

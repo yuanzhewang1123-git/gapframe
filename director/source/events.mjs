@@ -852,11 +852,19 @@ export function subtitleWindow(s) {
   const start = clamp(Math.round(a * s.frames), 0, s.frames - 1);
   return { start, end: clamp(Math.round(b * s.frames), start + 1, s.frames) };
 }
+// Preserve authored script cues, including pauses. In generated cuts, the
+// first cue of each shot carries its provenance even as a standalone SRT.
+export function sourceTag(s, lang) {
+  if (s.archive) return lang === 'zh' ? '[OpenF1 计时重建] ' : '[OpenF1 timing reconstruction] ';
+  if (!s.imported && (s.source === 'scan' || s.source === 'sample'))
+    return lang === 'zh' ? '[模拟赛] ' : '[Simulated] ';
+  return '';
+}
 export function formatSrt(list, lang = 'zh') {
   const out = [];
   let pos = 0;
   for (let s of list) {
-    const t = s.caption || makeScript(s, lang);
+    const t = sourceTag(s, lang) + (s.caption || makeScript(s, lang));
     let last = pos + s.frames;
     const { start, end } = subtitleWindow(s);
     out.push(out.length + 1 + '\n' + stamp(pos + start) + ' --> ' + stamp(pos + end) + '\n' + t);

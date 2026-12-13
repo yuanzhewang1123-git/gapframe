@@ -6,6 +6,8 @@ export function findingTitle(s, lang = 'zh') {
     t = s.trace;
   if (!t) return '';
   const tr = (a, b) => (cn ? a : b);
+  if (t.group === 'pass' && s.archive)
+    return tr('超车候选 · 守住两圈', 'Pass candidate · held for two laps');
   if (t.group === 'pit') {
     const after = strategic(s).after;
     return (
@@ -192,6 +194,26 @@ export function findingReason(s, lang = 'zh') {
           'The comparison uses the completed out-lap, not the instant of pit exit.'
         )
       );
+    if (s.archive?.follow) {
+      const [lap, aa, bb] = s.archive.follow;
+      const gap = bb - aa;
+      lines.push(
+        tr(
+          '再看第 ' +
+            lap +
+            ' 圈末，' +
+            (gap === 0
+              ? '两车持平。'
+              : s.names[0] + (gap > 0 ? ' 领先 ' : ' 落后 ') + sec(gap) + ' 秒。'),
+          'At the next crossing on lap ' +
+            lap +
+            ', ' +
+            (gap === 0
+              ? 'the cars were level.'
+              : s.names[0] + ' was ' + sec(gap) + 's ' + (gap > 0 ? 'ahead.' : 'behind.'))
+        )
+      );
+    }
     if (t.spread > 1)
       lines.push(
         tr(

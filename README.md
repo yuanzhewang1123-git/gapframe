@@ -1,14 +1,28 @@
 # Gapframe Director
 
-[v2.1.2](https://github.com/yuanzhewang1123-git/gapframe/releases/tag/v2.1.2) · [What's changed](CHANGELOG.md) · [All releases](https://github.com/yuanzhewang1123-git/gapframe/releases)
+[v2.2.0](https://github.com/yuanzhewang1123-git/gapframe/releases/tag/v2.2.0) · [What's changed](CHANGELOG.md) · [All releases](https://github.com/yuanzhewang1123-git/gapframe/releases)
 
-**Turn race commentary and timing sheets into editable racing animations.** Pick a battle, check the numbers, and export a clip with your own narration. The editor runs in your browser.
+**Turn a Grand Prix or a few lines of commentary into an editable race animation.** Pick a battle, check the numbers, and export a clip with your own narration. The editor runs in your browser.
+
+[**Choose a real race**](https://yuanzhewang1123-git.github.io/gapframe/director/?lang=en&open=real) · [**选择年份和分站**](https://yuanzhewang1123-git.github.io/gapframe/director/?lang=zh&open=real)
 
 [**Compare two pit stops**](https://yuanzhewang1123-git.github.io/gapframe/strategy.html?lang=en) · [**Analyse a race**](https://yuanzhewang1123-git.github.io/gapframe/director/?lang=en&open=analysis) · [**Script to video**](https://yuanzhewang1123-git.github.io/gapframe/?lang=en) · [中文演示](https://yuanzhewang1123-git.github.io/gapframe/strategy.html?lang=zh) · [中文说明](docs/zh.md)
 
-[![Two synchronized 3D pit stops. The car released in 2.30 seconds takes the position. One extra second of tyre service costs the other car the move.](media/previews/Pit-duel.gif)](https://yuanzhewang1123-git.github.io/gapframe/strategy.html?lang=en)
+[![Simulated pass and reply. The speed and gear HUD follows FOX and then SKY.](media/previews/Car-HUD.webp)](https://yuanzhewang1123-git.github.io/gapframe/director/?lang=en&open=real)
+
+*Simulated preview. FOX takes the position on lap 4. SKY takes it back on lap 5. The car HUD follows the attacker.*
+
+## Build a replay from a completed race
+
+1. Choose a year, then a Grand Prix. **Find moments** reads that race from [OpenF1](https://openf1.org/docs/). Historical coverage starts in 2023 and varies by race.
+2. Check **Undercuts**, **Passes** or **Battles**. Open a candidate to see both drivers, the laps and the timing evidence. Try the second pit cycle in Bahrain 2024 or the first stops in Japan 2025.
+3. Tick shots across tabs and choose **Build selection**. The optional car HUD requests short speed and gear windows for those shots. Export a 16:9 or 9:16 animation and SRT, or save the project to continue offline.
+
+The cars follow illustrative paths. A pit comparison waits for the later driver's completed out-lap. A change in order alone does not prove a pass on track. [How the clocks, gaps and missing readings work](director/IMPORT.md).
 
 ## Can one second cost a place?
+
+[![Two synchronized 3D pit stops. The car released in 2.30 seconds takes the position. One extra second of tyre service costs the other car the move.](media/previews/Pit-duel.gif)](https://yuanzhewang1123-git.github.io/gapframe/strategy.html?lang=en)
 
 Red trails Silver by 1.200 seconds, pits one lap earlier and gains 1.800 seconds on track. Both cars spend 22 seconds driving through the pit lane. Silver's crew takes 2.30 seconds. Change just Red's stationary time and watch the release lights, tyres and order at the rejoin.
 
@@ -43,7 +57,9 @@ The studio offers seven shot types, a 3D camera system and a tactical overhead v
 
 ## Data and artwork
 
-All public timing and sample races are **fictional**. The browser processes imports locally and has no live feed, login or analytics. Only the optional command-line importer contacts timing providers. Race paths, liveries, passing side and vehicle spacing are illustrative. The hosted films include separately synthesized Mandarin narration made with [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M). Editable projects exclude the voice track.
+All bundled timing and sample races are **fictional**. **Real races** requests historical data directly from OpenF1 when you select a season, analyse a race or request telemetry. There is no live feed, account, proxy or analytics. The editor keeps the responses in tab memory and processes file imports on your device. A saved real-race project can contain selected timing and telemetry. Review the [OpenF1 usage terms](https://openf1.org/) before sharing or using results commercially.
+
+Race paths, liveries, passing side and vehicle spacing are illustrative. The hosted films include separately synthesized Mandarin narration made with [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M). Editable projects exclude the voice track.
 
 ## Build and test
 
@@ -58,6 +74,8 @@ npm ci --ignore-scripts
 npm run build
 npm test
 ```
+
+The default browser tests use generated timing. To check the two reference races against the public archive, run `npm run test:archive` from `director/`. For the deployed release use `npm run test:archive -- --pages`. This opt-in check uses OpenF1's free request allowance.
 
 The [Director source](director/source/) includes original Blender geometry, a timing scanner, a frame timeline and a browser video encoder. The self-contained [editor](director/index.html) also works offline. The gallery and comparison use [src/director.html](src/director.html) and [src/strategy.html](src/strategy.html). Run `npm run render:comparison` from `director/` with FFmpeg to recreate the side-by-side preview.
 

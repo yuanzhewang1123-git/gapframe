@@ -1,10 +1,37 @@
 # Import a historical Grand Prix
 
-Run the importer from `director/` with Node.js 22 or newer. The browser editor has no network dependency.
+## Choose a race on GitHub Pages
+
+[Open Real races](https://yuanzhewang1123-git.github.io/gapframe/director/?lang=en&open=real). Selecting a season asks [OpenF1](https://openf1.org/docs/) for its calendar. The picker excludes cancelled races, sprints, future sessions and races within 30 minutes of their scheduled end. The historical archive starts in 2023. Some meetings have incomplete timing.
+
+**Find moments** requests results, drivers, laps, pit visits, race control, tyre stints and swaps for one session. Browse the evidence, tick clips in different categories, then choose **Build selection**. The editor requests no car samples while browsing. Use **Save timing** for the normalized race or **Save sequence** for the selected shots with any loaded car samples. Both are local downloads. Opening a file or a shared editor link does not trigger archive queries.
+
+### What the browser can infer
+
+- **Clock alignment.** The recorded first lap can include a different start reference. For full-distance classified finishers, subtract laps two through the finish from the classified duration in integer milliseconds. Check this against the first recorded duration within 1.5 s and the exact gap to the winner. Require a majority of at least two lap-two clock anchors to agree within one second of their median. Lapped, retired, disqualified or unaligned cars are excluded from green comparisons. Any approximate rows retained for traffic context can affect displayed order. Positions on the chart describe crossing order.
+- **Passes and battles.** [OpenF1 swap messages](https://openf1.org/docs/#overtakes) can include pits and rulings. A sustained pass candidate needs a matching direction, a reversal between common laps, equal stop counts and two further comparable crossings in front. A prompt reply can form a separate exchange. Same-lap replies need a timing sector between signals at least five seconds apart. Review unresolved order changes separately. Three consecutive adjacent crossings within one second on equal stop counts qualify as a battle. None of these signals establishes the precise racing line.
+- **Pit strategy.** Both cars must start the same stop cycle within four seconds and pit 1–6 laps apart. Compare after the second car completes its out-lap. Until then, the apparent gap includes an unmatched pit visit. Where possible, check again at the next comparable crossing. Timing near pit exit cannot isolate the contribution of tyres, traffic or a pass. A pit timestamp alone does not establish an exact exit time. [Lane duration](https://openf1.org/docs/#pit) includes service. Missing or inconsistent stationary times remain unknown. A pit visit without service timing needs evidence of a new stint for a strategy claim.
+- **Interruptions.** Safety cars, virtual safety cars, red flags, broad cautions and detected penalty windows interrupt comparisons. Local yellows carry a warning. Missing race control blocks green comparisons. Missing pit visits or unmatched out-laps leave later stop counts uncertain. Check steward decisions and footage before publication.
+
+### What the car HUD shows
+
+[Car data](https://openf1.org/docs/#car-data) is queried by session, driver number and a short UTC range, at most 90 seconds per request. The pass marker follows the swap in the attacker's direction. Each battle beat uses that lap's crossing. A pit shot follows the first stopper, the second stopper during service and rejoin, then the result car at the comparison line. A unique cluster of near-zero samples helps place the stationary animation. Its duration is never used to fill a missing pit clock.
+
+The displayed speed and gear use the nearest sample within 450 ms, without interpolation. Gaps show a dash. N means neutral or no gear engaged. The small UTC time identifies the sample. Playback compresses the time between cuts. The animation is a timing reconstruction with illustrative camera movement, spacing and liveries. Simulated examples use marked illustrative instruments. Renaming a driver or editing timing detaches the archived telemetry.
+
+### Requests and usage
+
+The static editor uses anonymous HTTPS GET requests directly to `api.openf1.org`. Requests are serialized and paced below the [published free limits](https://openf1.org/). Each tab holds a bounded memory cache. Cancelling a load stops its requests. For HTTP 429, wait for the indicated cooldown and retry. A timeout, network error or blocked cross-origin request leaves the file picker available. You can skip unavailable telemetry and still export animation and captions.
+
+OpenF1 describes its intended uses as education, personal learning, research and non-commercial fan projects. [Contact the provider](https://openf1.org/) for other uses. Review rights before sharing saved data or clips. The repository includes synthetic fixtures only.
+
+## Local importer
+
+Run the importer from `director/` with Node.js 22 or newer. This alternative cross-checks a second timing source.
 The CLI reads public race data, writes one local `gapframe-race-v1` JSON file and prints any warnings.
 Keep downloaded responses and race files outside the checkout.
 
-## First import
+### First import
 
 Choose a completed Grand Prix from 2023 onward. Supply the [season and round](https://api.jolpi.ca/ergast/f1/2024/races.json). The importer checks the race date against the [OpenF1 Race sessions](https://api.openf1.org/v1/sessions?year=2024&session_name=Race) for that season. It needs a single matching race. You can supply `--session` with the OpenF1 race `session_key` to choose the session explicitly.
 The [historical data window](https://openf1.org/) opens 30 minutes after the scheduled end.

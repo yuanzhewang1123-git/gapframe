@@ -22,12 +22,14 @@ import {
 } from './events.mjs';
 import { parseField, detectField, restoreTrace } from './field.mjs';
 import { openField } from './field-ui.mjs';
+import { openArchive, loadHud } from './archive-ui.mjs';
 import { makeStintRace } from './stint-fixture.mjs';
 import { findingTitle, findingOutcome, findingLine } from './findings.mjs';
 import { pairedExample, restoreStops, clockSplit, demoStopClocks } from './service.mjs';
 import { editClocks, pitPanel } from './pit-controls.mjs';
 import { shortlist, makeReel, retime, formatCaptions, sourceNotes } from './director.mjs';
 import { editorVersion, projectFile } from './project.mjs';
+import { restoreTelemetry } from './telemetry.mjs';
 import { stages, stepAt } from './motion.mjs';
 import { makePainter } from './paint.mjs';
 import { movie, save, still } from './encode.mjs';
@@ -82,6 +84,9 @@ let cn = cnStart,
 const firstKind = keys.includes(url.searchParams.get('shot')) ? url.searchParams.get('shot') : 'pass';
 const embed = $('gf-session');
 let fieldState = null;
+// A local project may carry readings for offline replay. Only a shot made
+// through the picker in this tab has an archive context for later requests.
+const liveShots = new WeakMap();
 const showcase = examples.find(([name]) => name === url.searchParams.get('example'));
 let list =
     url.searchParams.get('open') === 'pit'
@@ -100,6 +105,7 @@ let list =
 let options = {
     tall: showcase ? !!showcase[2].tall : url.searchParams.get('view') === 'portrait',
     labels: true,
+    hud: true,
     caption: false,
     sound: true,
     lang,
@@ -176,8 +182,13 @@ function translate() {
   $$('[data-icon]').forEach((n) => (n.innerHTML = svg(n.dataset.icon)));
   $('lang').textContent = tr('EN', '中文');
 }
+function copyShot(s) {
+  const copy = structuredClone(s);
+  if (liveShots.has(s)) liveShots.set(copy, liveShots.get(s));
+  return copy;
+}
 function snapshot() {
-  return { list: structuredClone(list), sel, frame, options: { ...options }, voice, voiceName };
+  return { list: list.map(copyShot), sel, frame, options: { ...options }, voice, voiceName };
 }
 function push() {
   history.push(snapshot());
@@ -331,13 +342,14 @@ function canAppend(shots) {
       tr('一条时间线最多 24 个镜头、180 秒。', 'Up to 24 shots and 180 seconds per sequence.')
     );
 }
-function setShots(shots, append = false) {
+function setShots(shots, append = false, hud = options.hud) {
   try {
     const target = append ? [...list, ...shots] : shots;
     canAppend(target);
     push();
     let start = append ? list.length : 0;
     list = target;
+    options.hud = hud;
     if (!append) {
       voice = null;
       voiceName = '';
@@ -487,6 +499,7 @@ function refresh() {
   );
   $('runtime').textContent = tool?.world ? 'WebGL 2 · 24 fps' : tr('俯视图模式', 'Plan view');
   $('withCaption').checked = options.caption;
+  $('hudToggle').setAttribute('aria-pressed', String(options.hud));
   pickers();
   strip();
   chapters();
@@ -654,7 +667,9 @@ function panels() {
  <div class="result" id="result"></div>${pit ? pitPanel(s, lang) : ''}<div id="captionWarning" class="warning tiny" ${s.captionDirty ? '' : 'hidden'}>${tr('保留了原解说。请检查字幕，或在下方按新数据重写。', 'Script kept. Review your words or update the caption below.')}</div>
  ${more ? `<details class="detailsimple" id="advanced"><summary>${tr('更多参数', 'More settings')}</summary><div class="fields">${more}</div>${pit ? `<p class="small" style="margin-top:10px">${tr('正值表示发起策略的一方进站损失更少。若只有净变化，保持为 0。', 'Positive means the chaser lost less in the pits. Leave at zero for net changes.')}</p>` : ''}</details>` : '<div class="rule"></div>'}
  ${editLine(s)}
- <label class="toggle" style="margin-top:10px"><input type="checkbox" id="withLabels" ${options.labels ? 'checked' : ''}>${tr('显示数据与车手标注', 'Show labels and timing')}</label>`;
+ <label class="toggle" style="margin-top:10px"><input type="checkbox" id="withLabels" ${options.labels ? 'checked' : ''}>${tr('显示数据与车手标注', 'Show labels and timing')}</label>
+ <label class="toggle roofToggle"><input type="checkbox" id="withHud" ${options.hud ? 'checked' : ''}>${tr('车顶数据 · 速度与挡位', 'Car HUD · speed and gear')}</label>
+ <p class="hudHint">${s.archive && !s.telemetry && liveShots.has(s) ? tr('开启时按需从 OpenF1 读取本场所选镜头的速度与挡位。', 'Enabling the HUD loads the selected windows from OpenF1.') : s.archive && s.telemetry ? tr('OpenF1 计时重建 · 路线示意。实测取最近 0.45 秒内的样本，缺测显示 —。', 'OpenF1 timing reconstruction. Paths are illustrative. Nearest sample within 0.45s or —.') : !s.imported && ['sample', 'scan'].includes(s.source) ? tr('模拟赛的速度和挡位仅作示意。', 'Example speeds and gears are simulated.') : tr('没有车载记录时只显示代号和缺测标记。', 'No car samples. The HUD shows a driver code and dashes.')}</p>`;
   const open = $('advanced')?.open;
   $('params').innerHTML = panel;
   if (open && $('advanced')) $('advanced').open = true;
@@ -727,6 +742,8 @@ function manual(s) {
     s.source = 'edit';
     s.confirmed = false;
     delete s.trace;
+    delete s.archive;
+    delete s.telemetry;
     delete s.observed;
     delete s.rawFirst;
     if (s.stops) s.stops = s.stops.map((r) => ({ ...r, source: 'manual' }));
@@ -886,6 +903,43 @@ async function restoreFile(file) {
   jump(0);
   inform(tr('工程已恢复。如需配音，请重新导入。', 'Project restored. Relink any narration.'));
 }
+function setHud(on) {
+  const context = on && liveShots.get(active());
+  const pending = context
+    ? list.filter((s) => s.archive && !s.telemetry && liveShots.get(s) === context)
+    : [];
+  if (pending.length) {
+    const shots = pending.map(copyShot);
+    $('withHud').checked = options.hud;
+    return loadHud({
+      tr,
+      modal,
+      shots,
+      context,
+      back: close,
+      ready: (missing) => {
+        push();
+        for (const [index, src] of pending.entries())
+          if (shots[index].telemetry) src.telemetry = shots[index].telemetry;
+        options.hud = true;
+        close();
+        refresh();
+        if (missing)
+          inform(
+            tr(
+              '部分窗口缺少车载数据，已保留计时动画。',
+              'Some windows have no samples. Timing animation is preserved.'
+            )
+          );
+      },
+    });
+  }
+  push();
+  options.hud = on;
+  $('hudToggle').setAttribute('aria-pressed', String(on));
+  $('withHud').checked = on;
+  draw();
+}
 function bind() {
   document.addEventListener('paste', (ev) => {
     if (busy || pop.open || ev.target.closest('input,textarea,select,[contenteditable]')) return;
@@ -1008,6 +1062,7 @@ function bind() {
     const b = ev.target;
     if (b.dataset.code !== undefined) return editCode(b);
     if (b.dataset.skin !== undefined) return swapSkin(+b.dataset.skin, b.value);
+    if (b.id === 'withHud') return setHud(b.checked);
     if (b.id === 'withLabels') {
       push();
       options.labels = b.checked;
@@ -1142,8 +1197,8 @@ function bind() {
   };
   $('clone').onclick = () => {
     try {
-      let next = structuredClone(list);
-      next.splice(sel + 1, 0, structuredClone(active()));
+      let next = list.map(copyShot);
+      next.splice(sel + 1, 0, copyShot(active()));
       canAppend(next);
       pause();
       push();
@@ -1175,6 +1230,8 @@ function bind() {
   $('close').onclick = close;
   $('script').onclick = scriptDialog;
   $('scout').onclick = () => (fieldState ? fieldDialog(fieldState) : scanDialog(customCSV));
+  $('realRace').onclick = realDialog;
+  $('hudToggle').onclick = () => setHud(!options.hud);
   $('export').onclick = exportDialog;
   $('about').onclick = about;
   $('project').onclick = projectDialog;
@@ -1284,6 +1341,20 @@ function scriptDialog() {
   $('generate').onclick = () => setShots(shots);
   $('append').onclick = () => setShots(shots, true);
 }
+function realDialog() {
+  openArchive({
+    tr,
+    modal,
+    local: () => choose('.race.json,.json,.csv', (files) => loadRaces(files, true), true),
+    sample: () => fieldDialog(),
+    resume: fieldState ? () => fieldDialog(fieldState) : null,
+    ready: (context, raw) => {
+      raceLibrary = [];
+      fieldDialog({ raw, context, local: true, complete: true });
+    },
+  });
+}
+
 function fieldDialog(spec = {}) {
   const raw = spec.raw || makeStintRace();
   const local = !!spec.local;
@@ -1326,9 +1397,30 @@ function fieldDialog(spec = {}) {
     modal,
     painter: tool,
     reopen: previous,
+    browse: realDialog,
+    hud: options.hud,
     choose,
     load: (files) => loadRaces(files, true),
-    setShots,
+    setShots: (shots, append = false, hud = options.hud) => {
+      try {
+        canAppend(append ? [...list, ...shots] : shots);
+      } catch (err) {
+        return fail(err);
+      }
+      const ready = (missing) => {
+        if (spec.context) for (const shot of shots) liveShots.set(shot, spec.context);
+        setShots(shots, append, hud);
+        if (missing)
+          inform(
+            tr(
+              '部分车载数据缺失，缺测时显示 —。可正常导出。',
+              'Some samples are missing. Dashes mark gaps. Export is available.'
+            )
+          );
+      };
+      if (!spec.context || !hud) return ready(false);
+      loadHud({ tr, modal, shots, context: spec.context, ready, back: previous });
+    },
     remember: (value) => {
       fieldState = value;
     },
@@ -1511,6 +1603,11 @@ function scanDialog(custom = null, previous = null) {
     save(new Blob([sampleCSV], { type: 'text/csv' }), 'gapframe-race-example.csv');
   $('csvDemo').onclick = () => scanDialog(null);
   $('loadCSV').onclick = () => choose('.csv,.json', loadRaces, true);
+  const browse = document.createElement('button');
+  browse.id = 'scanReal';
+  browse.textContent = tr('真实比赛', 'Real races');
+  browse.onclick = realDialog;
+  document.querySelector('.pitLabHead').prepend(browse);
   if ($('resumeField')) $('resumeField').onclick = () => fieldDialog(resume);
   $('study').onclick = () => fieldDialog(custom ? { raw: custom, local: true, complete } : {});
   $('openBatch').onclick = () =>
@@ -1781,6 +1878,7 @@ function readProject(str) {
       }
     }
     if (row.trace != null) s.trace = restoreTrace(row.trace, s);
+    restoreTelemetry(s, row);
     if (s.kind === 'finish' && s.frames / fps < s.gap / 1000 + 0.3999) reject();
     if (s.kind === 'finish' ? !['auto', 'top', 'line'].includes(s.cam) : s.cam === 'line') reject();
     return constrain(s);
@@ -1796,6 +1894,7 @@ function readProject(str) {
       sound: !!opt.sound,
       quick: !!opt.quick,
       labels: !!opt.labels,
+      hud: opt.hud === true,
     },
   };
 }
@@ -1807,12 +1906,14 @@ function about() {
  <p>可直接粘贴解说，或拖入 TXT、SRT、配音、工程 JSON 或一批计时 CSV。选上方的超车、停站或冲线镜头。点缩略图替换当前镜头，点「添加镜头」往后接一段。播放条上方的阶段名可以直接跳转。空格控制播放，方向键逐帧查看。</p>
  <h3>早停和晚停怎么讲</h3><p>Undercut 是追车方先停，Overcut 是追车方后停。两车都停完，最终领先等于窗口配速收益加停站净优势，再减原本落后的时间。负值表示没能超过，零表示并列。画面中的进站、车距与行车路线是示意，无法判断真实超车地点。</p>
  <h3>把解说和计时交给它</h3><p>「解说转分镜」按中英动作词和常见秒差拆解，参数可以手动改。「扫描整场」接受本地模板 CSV。有进站顺序也只能提出策略候选。导入多份文件，点「批量成片」可按场次导出。请勾选是否含比赛终点，并对照现场回放和裁判记录确认。本地版未接入实时直播。</p>
- <h3>交给剪辑师</h3><p>导入自己的配音，选择是否烧入字幕。建议在桌面 Chrome 导出。页面不上传输入。工程不含声音文件，重新打开后需要另选配音。3D 不可用时使用战术俯视图。</p>
+ <h3>从真实比赛挑片段</h3><p>选年份与分站，点击识别。查看依据后勾选片段，再生成分镜。车顶数据按需读取 OpenF1 的速度与挡位，缺测时显示「—」。轨迹和画面方位均为示意。历史数据覆盖范围因场次而异，联网模式供学习、研究与非商业使用。</p>
+ <h3>交给剪辑师</h3><p>导入自己的配音，选择是否烧入字幕。建议在桌面 Chrome 导出。页面不上传输入。工程会保存已取得的车载数据，不含声音文件，重新打开后需要另选配音。3D 不可用时使用战术俯视图。</p>
  <p class="tiny">所有示例均为虚构。车型和涂装为独立示意，与赛事和车队无关联。基于 Gapframe 的原创 Blender 车模和计时工具，使用 Three.js。可在页面源码中查看 MIT 许可。</p>`
       : `<h3>Choose a moment</h3><p>Paste your script, or drop TXT, SRT, voice, project JSON or multiple race CSVs. Pick a shot and change its parameters. Thumbnails replace the current shot. Add Shot inserts a new one. Stage labels seek within a shot. Space plays and the arrow keys step a frame at a time.</p>
  <h3>Follow the strategy</h3><p>The chaser pits first in an undercut and stays out in an overcut. After both stops, the margin is pace gain plus pit advantage minus the initial deficit. It may be negative. Motion and spacing are illustrative.</p>
  <h3>Bring a script or a timing sheet</h3><p>Keywords generate editable shots in English and Chinese. The race scanner reads local CSV and flags possible strategies. Load multiple CSVs for Batch export. Mark races with a finish. Check footage and race control before reporting. No official live feed.</p>
- <h3>Export locally</h3><p>Use desktop Chrome for H.264 export. You can add voice and captions. Relink audio after reopening projects. Without WebGL, shots use plan view. Inputs stay on this device.</p>
+ <h3>Real races</h3><p>Select a year and Grand Prix, find moments and check the evidence. Tick shots and build your selection. The car HUD reads OpenF1 speed and gear on demand. Dashes indicate missing readings. Lines and positions are illustrative. Coverage varies. For education, research and non-commercial use.</p>
+ <h3>Export locally</h3><p>Use desktop Chrome for H.264 export. Projects retain selected car samples. You can add voice and captions. Relink audio after reopening projects. Without WebGL, shots use plan view. Inputs stay on this device.</p>
  <p class="tiny">Fictional examples. Independent illustrative liveries. No team or event affiliation. Uses original Gapframe Blender models and Three.js. MIT notice included in source.</p>`
   );
 }
@@ -1836,6 +1937,7 @@ function exportDialog() {
  <label class="toggle"><input type="checkbox" id="expSound" ${options.sound ? 'checked' : ''}>${tr('加入合成引擎、进站和过线音效', 'Include synthetic engine, pit and timing sounds')}</label>
  <label class="toggle"><input type="checkbox" id="expCap" ${options.caption ? 'checked' : ''}>${tr('将字幕写进画面', 'Burn captions into the video')}</label>
  <label class="toggle"><input type="checkbox" id="expMark" ${options.labels ? 'checked' : ''}>${tr('显示事件和车手标注', 'Include titles and driver labels')}</label>
+ <label class="toggle"><input type="checkbox" id="expHud" ${options.hud ? 'checked' : ''}>${tr('车顶数据 · 速度与挡位', 'Car HUD · speed and gear')}</label>
  <label class="toggle" ${voice ? '' : 'hidden'}><input type="checkbox" id="expVoice" checked>${tr('混入配音', 'Include voice track')}</label></div>
  <p class="tiny">${tr('优先导出 MP4。浏览器不能可靠编码 AAC 时，自动改为带无损声音的 MOV。剪辑包另含单独字幕、分镜图、解说文本和混音。', 'MP4 where supported. If AAC is unavailable, export switches to a MOV with PCM audio. The kit adds captions, stills, a script and the audio mix.')}</p>
  ${changed.length ? `<label class="toggle"><input type="checkbox" checked id="updateCaptions">${tr('按新数据更新以下镜头的导出字幕', 'Update exported captions for edited shots')} · ${changed.join(', ')}</label><p class="warning tiny">${tr('仅调整导出副本，编辑器保留原稿。取消勾选将沿用原稿，配音需自行核对。', 'Only the export changes. Uncheck to use your original wording. Check the voice track separately.')}</p>` : ''}
@@ -1862,6 +1964,7 @@ function exportDialog() {
       sound: $('expSound').checked,
       caption: $('expCap').checked,
       labels: $('expMark').checked,
+      hud: $('expHud').checked,
       voice: $('expVoice').checked ? voice : null,
     };
     const stem =
@@ -1992,7 +2095,8 @@ async function boot() {
       state,
       report: /^[A-Za-z0-9-]+\.html$/.test(report) ? report : false,
     });
-  } else if (url.searchParams.get('open') === 'analysis') fieldDialog();
+  } else if (url.searchParams.get('open') === 'real') realDialog();
+  else if (url.searchParams.get('open') === 'analysis') fieldDialog();
   else if (url.searchParams.get('open') === 'pit' && url.searchParams.get('clocks') === '1')
     $('editClocks').click();
   else if (url.searchParams.get('open') === 'batch') launchBatch({ seconds: 15 });

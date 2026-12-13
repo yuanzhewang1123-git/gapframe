@@ -4,6 +4,7 @@ import { makeTrack, environment } from './track.mjs';
 import { animState, camAt } from './motion.mjs';
 import { pitState, pitLens } from './pit-motion.mjs';
 import { makePitLane, makePitCars } from './pit-scene.mjs';
+import { hudLens } from './hud.mjs';
 // Keep both cars in the safe area when switching aspect ratios. Reframe
 // the same 3D projection instead of stretching the landscape output.
 function compose(camera, st, lens, tall) {
@@ -133,7 +134,7 @@ export async function makeWorld() {
   quad.frustumCulled = false;
   postScene.add(quad);
   const projection = new T.Matrix4();
-  function render(s, p, w, h, pit) {
+  function render(s, p, w, h, pit, hud) {
     teamPaint(cars, s);
     if (s.colors && s.neutral?.some(Boolean)) {
       s = { ...s, skins: s.skins.map((key, i) => (s.neutral[i] ? 'neutral' + i : key)) };
@@ -172,7 +173,8 @@ export async function makeWorld() {
       pose(model, state, st.R);
       if (st.service) model.root.position.y += st.service.lift;
     });
-    const lens = pit ? pitLens(st, h > w) : camAt(s, p, st, h > w);
+    const rawLens = pit ? pitLens(st, h > w) : camAt(s, p, st, h > w);
+    const lens = hud ? hudLens(rawLens, st, h > w) : rawLens;
     tracks[key].update(st, s, lens);
     const camera = lens.ortho ? oc : pc;
     if (lens.ortho) {
@@ -216,7 +218,7 @@ export async function makeWorld() {
     }
     return { canvas: renderer.domElement, st, lens, project };
   }
-  const draw = (s, p, w, h) => render(s, p, w, h, false);
-  const drawPit = (s, p, w, h) => render(s, p, w, h, true);
+  const draw = (s, p, w, h, hud) => render(s, p, w, h, false, hud);
+  const drawPit = (s, p, w, h, hud) => render(s, p, w, h, true, hud);
   return { draw, drawPit, renderer, scene };
 }

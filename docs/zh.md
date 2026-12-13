@@ -2,9 +2,24 @@
 
 [**看 17 秒解说成片**](https://yuanzhewang1123-git.github.io/gapframe/?lang=zh) · [自己改写解说](https://yuanzhewang1123-git.github.io/gapframe/director/?lang=zh&open=script) · [一场比赛自动选片](https://yuanzhewang1123-git.github.io/gapframe/director/?lang=zh&open=scan) · [两场一起剪](https://yuanzhewang1123-git.github.io/gapframe/director/?lang=zh&open=batch)
 
-[![同一进站策略的两种结果，红车换胎分别用时 2.30 秒和 3.30 秒](../media/previews/Pit-duel.gif)](https://yuanzhewang1123-git.github.io/gapframe/strategy.html?lang=zh)
+[![模拟赛中 FOX 先超车，SKY 下一圈反击，车顶速度和挡位随进攻方切换](../media/previews/Car-HUD.webp)](https://yuanzhewang1123-git.github.io/gapframe/director/?lang=zh&open=real)
+
+*模拟预览。FOX 在第 4 圈超过 SKY，SKY 在第 5 圈反超，车顶速度和挡位随进攻方切换。*
+
+## 从真实分站生成动画
+
+1. 打开[真实比赛](https://yuanzhewang1123-git.github.io/gapframe/director/?lang=zh&open=real)，选择年份和分站，点「识别比赛片段」。选择年份时只请求赛历，开始识别才读取这一站的历史计时。
+2. 从「早停」「超车候选」「缠斗」里挑片段。先看逐圈依据和换胎时间，再勾选需要的镜头。切换分类、车手和片长会保留勾选。可以从 2024 巴林的第二轮停站或 2025 日本的第一轮停站试起。
+3. 勾选「车顶速度与挡位」后点「生成已选分镜」。编辑器按镜头从 [OpenF1](https://openf1.org/docs/) 读取短时间窗，使用同一车手最接近画面时间的样本。超过 0.45 秒没有可用样本会显示「—」。N 代表空挡或未挂挡。车距、线路和机位为示意。
+4. 选择横屏或竖屏，导出动画及 SRT。工程会保存已取到的车载样本，重新打开时可以离线重放。仅保存比赛计时不会附带车载数据。配音文件需要另行选择。
+
+正赛结束至少 30 分钟后才会列入历史赛历，最早可选 2023 年。部分场次缺少进站记录、停车时长或车载数据。静止作业包含在过站总计中，只计算一次。先停车手原本落后、两车完成同轮进站且在后停车手出站圈末仍有换位，才会显示「早停后领先」。计时本身不能证明车队意图、确切的超车地点或轮胎单独带来的收益。
+
+出现限流时请按提示重试，也可以改用本机导入。联网模式用于学习、研究和非商业用途，商用前请与数据方核实[使用范围](https://openf1.org/)。
 
 ## 换胎慢一秒，会丢掉一个位置吗？
+
+[![同一进站策略的两种结果，红车换胎分别用时 2.30 秒和 3.30 秒](../media/previews/Pit-duel.gif)](https://yuanzhewang1123-git.github.io/gapframe/strategy.html?lang=zh)
 
 红车落后银车 1.200 秒，提前一圈换胎，在赛道上追回 1.800 秒。两车在维修区内行驶都花了 22 秒，银车换胎花了 2.30 秒。打开[早停对比](https://yuanzhewang1123-git.github.io/gapframe/strategy.html?lang=zh)，停在第 4 秒附近切换两段动画。
 
@@ -40,7 +55,7 @@
 
 可以直接[下载示例计时表](../media/examples/harbor.csv)。[字段说明和计算方法](../director/README.md)列出了输入格式和限制。编辑器支持横竖屏、720p 或 1080p、单帧 PNG、字幕和导入个人配音。建议使用桌面版 Chrome。浏览器需要支持 H.264 编码才能导出视频，无法开启 WebGL 2 时会切换到战术俯视图。
 
-公开数据全部虚构，车辆路线、距离和涂装为示意。解说分镜按中英文规则匹配，进站换位属于有待核实的策略推测。没有接入官方直播。导入文件只在浏览器里处理。首页 17 秒演示及早停对比使用单独合成的普通话旁白。编辑器支持导入你自己的配音。
+内置比赛和演示数据均为虚构，车辆路线、距离和涂装为示意。解说分镜按中英文规则匹配，进站换位属于有待核实的策略推测。「真实比赛」只读取历史记录。导入文件只在浏览器里处理。首页 17 秒演示及早停对比使用单独合成的普通话旁白。编辑器支持导入你自己的配音。
 
 ---
 

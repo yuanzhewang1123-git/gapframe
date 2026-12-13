@@ -125,17 +125,19 @@ export function subtitle(g, str, w, h, p, tall) {
   });
   g.restore();
 }
-export function clockLabel(g, s, W, H, cn, light = false) {
+export function clockLabel(g, s, W, H, cn, light = false, utc) {
   const col = light ? '#202526' : '#f2f2ef';
-  const note =
-    s.source === 'scan'
+  const note = s.archive
+    ? (utc ? new Date(utc).toISOString().slice(11, 21) + ' UTC    ' : '') +
+      (cn ? 'OpenF1  /  计时重建 · 线路示意' : 'OPENF1  /  TIMING RECONSTRUCTION')
+    : s.source === 'scan'
       ? s.imported
         ? cn
           ? '导入计时 · 动画示意'
           : 'IMPORTED  /  ILLUSTRATION'
         : cn
-          ? '模拟比赛 · 动画示意'
-          : 'SIMULATION  /  ILLUSTRATION'
+          ? '模拟赛 · 动画示意'
+          : 'SIMULATED  /  ILLUSTRATION'
       : s.numberSource === 'illustrative'
         ? cn
           ? '示例参数 · 动画示意'
@@ -145,13 +147,27 @@ export function clockLabel(g, s, W, H, cn, light = false) {
             ? '解说配图 · 动画示意'
             : 'SCRIPT  /  ILLUSTRATION'
           : cn
-            ? '模拟数据 · 动画示意'
+            ? '模拟赛 · 动画示意'
             : 'SIMULATED  /  ILLUSTRATION';
   g.save();
   g.globalAlpha = 0.78;
   const pos = W === 900 ? 90 : 47;
   identity(g, 64, H - pos - 18, 19, col);
   txt(g, 'GAPFRAME', 95, H - pos, 18, col, 750, 'left', sans, 1.7);
-  txt(g, note, W - 58, H - pos, cn ? 19 : 16, col, 550, 'right', cn ? sans : mono, 1.1);
+  if (s.archive?.venue)
+    txt(
+      g,
+      s.archive.year + '  /  ' + s.archive.venue,
+      W === 900 ? 64 : 235,
+      H - pos + (W === 900 ? 30 : 0),
+      18,
+      col,
+      620,
+      'left',
+      sans,
+      0.35,
+      W === 900 ? 745 : 480
+    );
+  txt(g, note, W - 58, H - pos, cn ? 19 : 16, col, 550, 'right', cn ? sans : mono, 1.1, W - 335);
   g.restore();
 }

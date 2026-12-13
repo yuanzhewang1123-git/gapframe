@@ -7,7 +7,7 @@
     <meta name="color-scheme" content="dark" />
     <meta
       name="description"
-      content="把赛车解说变成可编辑的超车、停站策略和冲线动画。Gapframe Director is an offline motorsport animation studio. All built-in timing is synthetic."
+      content="选年份和分站，把超车、缠斗与早停做成动画。Build racing clips from commentary or historical OpenF1 timing. All bundled examples are synthetic."
     />
     <title>Gapframe Director · 赛车动画工坊</title>
     <link
@@ -36,6 +36,7 @@
           <button id="scout" class="navbtn">
             <i data-icon="spark"></i><span data-t="扫描整场|Scan a race"></span>
           </button>
+          <button id="realRace" class="navbtn"><span data-t="真实比赛|Real races"></span></button>
           <button id="lang" class="compact">EN</button>
           <button id="project" class="iconbtn" data-a="工程与帮助|Project and help">
             <i data-icon="dots"></i>
@@ -90,6 +91,12 @@
                 <i data-icon="muted"></i>
               </button>
               <div class="grow"></div>
+              <button
+                id="hudToggle"
+                aria-pressed="true"
+                data-a="开关车顶速度和挡位|Toggle car speed and gear"
+                data-t="车顶数据|HUD"
+              ></button>
               <button
                 id="freeze"
                 class="still"
@@ -175,9 +182,13 @@
         </section>
       </div>
       <footer>
-        <span data-t="内置比赛均为虚构 · 车辆运动为示意|Fictional races · Illustrative motion"></span
+        <span data-t="内置比赛均为虚构 · 车辆运动为示意|Fictional races · Illustrative motion"></span>
+        <a
+          href="https://github.com/yuanzhewang1123-git/gapframe/releases/tag/__GF_VERSION__"
+          target="_blank"
+          rel="noopener noreferrer"
+          >__GF_VERSION__</a
         >
-        <a href="https://github.com/yuanzhewang1123-git/gapframe/releases/tag/__GF_VERSION__" target="_blank" rel="noopener noreferrer">__GF_VERSION__</a>
         <span id="runtime">WebGL</span><button id="about" data-t="使用说明|How it works"></button>
       </footer>
     </main>
