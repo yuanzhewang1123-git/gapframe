@@ -102,6 +102,22 @@ test('shortlisting a pit analysis prefers a useful contrast over repeated succes
   assert.equal(output.length, 2);
   assert.deepEqual(new Set(output.map((s) => strategic(s).success)), new Set([true, false]));
 });
+test('the notes distinguish a faster service from slower travel and respect missing clocks', () => {
+  const shot = pairedExample(true);
+  shot.imported = true;
+  shot.names = ['SUN', 'ICE'];
+  shot.stops[0].box = 2000;
+  shot.stops[0].lane = 24500;
+  shot.pitAdv = -200;
+  assert.match(sourceNotes([shot]), /SUN 过站慢 0\.200 s（停车快 0\.300 s，通行慢 0\.500 s）/);
+  assert.match(sourceNotes([shot], 'en'), /SUN lost 0\.200 s in the pit lane.*gained 0\.300 s.*lost 0\.500 s/);
+  assert.doesNotMatch(sourceNotes([shot]), /内置比赛/);
+  assert.doesNotMatch(sourceNotes([shot], 'en'), /Demo events/);
+  shot.stops[1].box = null;
+  assert.match(sourceNotes([shot]), /SUN 过站慢 0\.200 s/);
+  assert.doesNotMatch(sourceNotes([shot]), /通行[快慢]|停车[快慢]/);
+  assert.match(sourceNotes([pairedExample(true)]), /停车和通行用时均相同/);
+});
 
 test('a reported loss and a measured lane clock describe distinct quantities on first entry', () => {
   const s = preset('under', {

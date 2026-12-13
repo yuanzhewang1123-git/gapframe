@@ -128,6 +128,30 @@ export function serviceTiming(s, p) {
         : 0.38 + 0.3 * t;
   return { car, t, pose, boxNow: box == null ? null : Math.round(box * t) };
 }
+// Always use the first car as the reference, even when the other car was
+// quicker in the lane. A quick stop can be offset by slower entry or exit.
+export function clockComparison(s, lang = 'zh') {
+  const { lane, box, transit } = clockSplit(s);
+  if (box == null && lane == null) return '';
+  const a = s.names[0];
+  const cn = lang === 'zh';
+  if (box === 0 && transit === 0)
+    return cn ? '两车停车和通行用时均相同' : 'Both cars matched on service and transit time';
+  const delta = (n, zh, en) => {
+    if (n === 0) return cn ? zh + '用时相同' : 'matched ' + s.names[1] + ' ' + en;
+    const time = sec(n) + ' s';
+    return cn
+      ? zh + (n > 0 ? '快 ' : '慢 ') + time
+      : (n > 0 ? 'gained ' : 'lost ') + time + ' ' + en;
+  };
+  const service = box == null ? '' : delta(box, '停车', 'during service');
+  const lead = (n) => (cn && n === 0 ? a + ' 和 ' + s.names[1] + ' ' : a + ' ');
+  if (lane == null) return lead(box) + service;
+  const total = lead(lane) + delta(lane, '过站', 'in the pit lane');
+  if (transit == null) return total;
+  const travel = delta(transit, '通行', 'in transit');
+  return total + (cn ? '（' + service + '，' + travel + '）' : ' (' + service + ', ' + travel + ')');
+}
 export function clockNote(s, lang) {
   const cn = lang === 'zh',
     stops = stopsFor(s);
@@ -161,6 +185,8 @@ export function clockNote(s, lang) {
         .join(' · ')
     );
   }
+  const comparison = clockComparison(s, lang);
+  if (comparison) lines.push(comparison);
   if (a.lane != null)
     lines.push(
       (cn

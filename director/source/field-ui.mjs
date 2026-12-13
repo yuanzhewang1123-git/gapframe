@@ -1,7 +1,7 @@
 import { detectField, parseField } from './field.mjs';
 import { makeStintRace } from './stint-fixture.mjs';
 import { findingTitle, findingLine, findingReason, proofSamples } from './findings.mjs';
-import { clockSplit, clockText, stopsFor } from './service.mjs';
+import { clockComparison, clockSplit, clockText, stopsFor } from './service.mjs';
 import { framesAt, fps, sec, strategic, isPit } from './events.mjs';
 import { shortlist, makeReel } from './director.mjs';
 import { save } from './encode.mjs';
@@ -120,7 +120,7 @@ function downloadCSV(all, race) {
 const color = (s, i) => s.colors?.[i] || ['#ff8356', '#6be2ce'][i];
 function clockBreakdown(s, lang) {
   const t = trFor(lang),
-    [a, b] = s.names,
+    [a] = s.names,
     rows = stopsFor(s),
     split = clockSplit(s);
   const fmt = (v, key) => (v[key] === null ? '—' : clockText(v[key], key, v.source));
@@ -133,20 +133,11 @@ function clockBreakdown(s, lang) {
     <span>${t('其中过站', 'Pit lane')}<b>${sign(split.lane)} s</b></span>
     <span>${t('其余时段', 'Elsewhere')}<b>${sign(split.rest)} s</b></span>
  </div>`;
-  const cut = (what, adv, unit = ' s') =>
-    adv == null
-      ? ''
-      : adv === 0
-        ? t(what + '相同', what + ' tied')
-        : t(
-            (adv > 0 ? a : b) + ' ' + what + '快 ' + sec(adv) + unit,
-            (adv > 0 ? a : b) + ' ' + sec(adv) + unit + ' faster ' + what
-          );
   return `<div class="clockGrid">
   <span>${t('进站', 'Stop')}</span><span>${t('停车换胎', 'Stationary')}</span><span>${t('过站总计', 'Pit lane')}</span>
   ${rows.map((v, i) => `<strong style="--mark:${color(s, i)}">${s.names[i]} <i>L${i === s.trace.early ? s.lap : s.trace.lateLap}</i></strong><b>${fmt(v, 'box')}</b><b>${fmt(v, 'lane')}</b>`).join('')}
   </div>
-  <div class="clockFooter">${esc([cut(t('停车', 'stationary'), split.box), cut(t('过站', 'in the lane'), split.lane)].filter(Boolean).join(' · '))}</div>
+  <div class="clockFooter">${esc(clockComparison(s, lang))}</div>
   ${parts}<p class="clockMeta">${t('单位为秒。过站已含停车作业，后者可能含维修。', 'Seconds. Lane time includes stationary service, which can include repairs.')} ${sources ? (sources === 'sample' ? t('模拟计时', 'Synthetic clocks') : esc(sources)) : t('无分项记录。', 'Separate clocks unavailable.')}</p>`;
 }
 

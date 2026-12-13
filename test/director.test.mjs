@@ -43,6 +43,30 @@ test('public projects have no imported races and match their film duration', () 
       assert.equal(read('media/films/' + id + '.srt'), formatCaptions(project.list, 'zh'));
   }
 });
+test('every published video frame has full duration, including the last', () => {
+  const projects = new Set(readdirSync(asset('media/examples/')));
+  for (const file of readdirSync(asset('media/films/')).filter((name) => name.endsWith('.mp4'))) {
+    const film = readFileSync(asset('media/films/' + file));
+    // The exports put the video track first, before audio, subtitles and media data.
+    const header = film.indexOf('mdhd');
+    const table = film.indexOf('stts');
+    assert(header > 0 && header < table && table < film.indexOf('mdat'), file);
+    assert.equal(film[header + 4], 0, file);
+    const timescale = film.readUInt32BE(header + 16);
+    assert(timescale > 0, file);
+    let samples = 0;
+    const runs = film.readUInt32BE(table + 8);
+    for (let i = 0; i < runs; i++) {
+      const start = table + 12 + i * 8;
+      samples += film.readUInt32BE(start);
+      assert.equal(film.readUInt32BE(start + 4) * fps, timescale, file + ' frame ' + samples);
+    }
+    assert(samples > 0, file);
+    assert.equal(samples * timescale, film.readUInt32BE(header + 20) * fps, file);
+    const id = file.slice(0, -4);
+    if (projects.has(id + '.gfd.json')) assert.equal(samples, framesAt(example(id).list), file);
+  }
+});
 test('synchronized edits differ by a second at the box and in the lane and only once in the outcome', () => {
   const [a, b] = ['Undercut', 'Undercut-Held'].map((id) => example(id).list[0]);
   assert.equal(a.lap, b.lap);

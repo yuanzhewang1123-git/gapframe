@@ -52,6 +52,10 @@ const base = process.env.GF_EDITOR || pathToFileURL(resolve(__dirname, '../index
     assert.equal(await $('[data-case]').count(), 2);
     assert.match(await text('#fieldProof'), /2.30/);
     assert.match(await text('#fieldProof'), /24.300/);
+    assert.match(await text('.clockFooter'), /停车和通行用时均相同/);
+    await $('[data-case]').last().click();
+    assert.match(await text('.clockFooter'), /过站慢 1\.000 s（停车慢 1\.000 s，通行用时相同）/);
+    await $('[data-case]').first().click();
     assert(
       await $('[data-case]')
         .first()

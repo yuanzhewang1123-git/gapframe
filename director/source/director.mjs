@@ -351,12 +351,16 @@ export function sourceNotes(shots, lang = 'zh') {
       );
     return info.join('\n');
   });
-  return (
-    notes.join('\n\n') +
-    '\n\n' +
-    (cn
-      ? '内置比赛为模拟数据。动画路线、涂装与车距为示意。'
-      : 'Demo events are fictional. Paths, liveries and visible separation are illustrative.') +
-    '\n'
-  );
+  const fromFile = shots.length && shots.every((s) => s.imported);
+  const origin = fromFile
+    ? cn
+      ? '分镜基于本地导入的数据，请核对原始记录及后续编辑。'
+      : 'Shots are based on a local import. Verify the source records and any edits.'
+    : cn
+      ? '内置比赛为模拟数据。'
+      : 'Demo events are fictional.';
+  const visuals = cn
+    ? '动画路线、涂装与车距为示意。'
+    : ' Paths, liveries and visible separation are illustrative.';
+  return notes.join('\n\n') + '\n\n' + origin + visuals + '\n';
 }
