@@ -109,13 +109,25 @@ const pcm = process.argv.includes('--pcm');
         assert(Math.abs((await $('#cutResult').evaluate((v) => v.duration)) - plan.frames / 24) < 0.05);
         for (const i of [0, 1, 4, 5, 6]) {
           await press('#cutChapters [data-block="' + i + '"]');
-          await $('#cutResult').evaluate((v) => v.pause());
+          assert(
+            await $('#cutResult').evaluate((v) => v.paused),
+            'Seeking a paused cut keeps it paused'
+          );
           await p.waitForFunction((f) => {
             const v = document.querySelector('#cutResult');
             return !v.seeking && Math.abs(v.currentTime - f / 24) < 0.65;
           }, plan.blocks[i].outputFrame);
         }
       }
+      assert(!(await $('#cutError').isVisible()), 'No alert while changing chapters');
+      assert(
+        await $('#cutChapters [data-block]').evaluateAll((nodes) =>
+          nodes.every((n) => n.scrollWidth <= n.clientWidth + 1 && n.scrollHeight <= n.clientHeight + 1)
+        ),
+        'Chapters remain readable'
+      );
+      if (!pcm)
+        assert.equal(await $('#cutChapters [aria-current="true"]').getAttribute('data-block'), '6');
       await shoot('out');
       await press('#cutAdjust');
       assert.equal(await $('[data-cut]:checked').count(), 2);

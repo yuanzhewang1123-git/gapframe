@@ -228,7 +228,7 @@ export function timeline(plan, t, ready = false) {
       const when = animation ? b.shot.names.join(' / ') : clockText(b.from, true);
       const text = label + '   ' + when + '   ·   ' + seconds(b.frames);
       const tag = ready ? 'button' : 'span';
-      return `<${tag} class="cutChip ${animation ? 'motion' : ''}" data-block="${i}" title="${esc(text)}" style="--portion:${b.frames}">${label} <b>${seconds(b.frames)}</b></${tag}>`;
+      return `<${tag} class="cutChip ${animation ? 'motion' : ''}" data-block="${i}" title="${esc(text)}" ${ready ? 'aria-label="' + (i + 1) + ' · ' + esc(text) + '"' : ''} style="--portion:${b.frames}">${label} <b>${seconds(b.frames)}</b></${tag}>`;
     })
     .join('');
 }
@@ -238,10 +238,10 @@ export function resultView(plan, opt, result, t) {
  <h3>${t('成片预览', 'Your cut')}</h3>
  <span class="cutMono">${opt.tall ? '9:16' : '16:9'} · ${opt.quick ? '720p' : '1080p'} · 24 fps · ${seconds(plan.frames)}</span>
  </div>
- <div class="cutMonitor"><video id="cutResult" controls playsinline preload="auto" aria-label="${t('成片预览', 'Edited video')}"></video>
+ <div class="cutMonitor${opt.tall ? '' : ' wide'}"><video id="cutResult" controls playsinline preload="auto" aria-label="${t('成片预览', 'Edited video')}"></video>
  <p id="cutNoPreview" hidden>${t('当前浏览器不能预览这个编码，可以保存文件后播放。', 'Preview is unavailable. Save this file to play it locally.')}</p></div>
  <div id="cutChapters">${timeline(plan, t, true)}</div>
- <p>${t('点击色块跳到原片或动画。检查实际画面、音乐和授权后再分享。', 'Click any block to review the footage or animation. Check picture, sound and rights before sharing.')}</p>
+ <p>${t('点击色块定位原片或动画。暂停时可逐段核对，播放时可直接跳转。分享前请核对素材授权。', 'Choose a block to seek. Pause to inspect a frame or keep playing between jumps. Check rights before sharing.')}</p>
  ${result.ext === 'mov' ? `<p>${t('本机没有可用的 AAC 编码，已用无损 PCM 声音封装为 MOV。', 'AAC is unavailable. The MOV file retains uncompressed PCM audio.')}</p>` : ''}
  <div class="cutBottom"><button id="cutAdjust" class="alt">← ${t('返回调整', 'Adjust')}</button>
  <button id="cutList">${t('剪辑清单', 'Edit list')}</button>

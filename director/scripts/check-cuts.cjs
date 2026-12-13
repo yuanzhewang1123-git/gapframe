@@ -75,6 +75,13 @@ const { pathToFileURL } = require('node:url');
     await p.waitForFunction(
       () => Math.abs(document.querySelector('#cutSource').currentTime - 12) < 0.2
     );
+    // Cancelling a native play request is a normal editing gesture.
+    await p.evaluate(async () => {
+      document.querySelector('#cutPlay').click();
+      document.querySelector('#cutSource').pause();
+      await new Promise(requestAnimationFrame);
+    });
+    assert(!(await $('#cutError').isVisible()), 'Stopping a source preview should be silent');
     assert.equal(await $('#cutPace').inputValue(), 'steady');
     assert.equal(await $('#cutBuild').isDisabled(), false);
     await capture('matched');
@@ -111,6 +118,41 @@ const { pathToFileURL } = require('node:url');
     const meta = await $('#cutResult').evaluate((v) => [v.duration, v.videoWidth, v.videoHeight]);
     assert.ok(Math.abs(meta[0] - 18.5) < 0.055);
     assert.equal(meta[1] / meta[2], 16 / 9);
+    // Jumping between blocks must preserve a paused review even under rapid
+    // input. Native playback can reject a pending play() when pause() wins.
+    await $('#cutResult').evaluate((v) => v.pause());
+    await click('#cutChapters [data-block="1"]');
+    assert(await $('#cutResult').evaluate((v) => v.paused), 'A chapter jump must not start playback');
+    await p.waitForFunction(() => {
+      const v = document.querySelector('#cutResult');
+      return !v.seeking && Math.abs(v.currentTime - 8) < 0.001;
+    });
+    assert.equal(await $('#cutChapters [data-block="1"]').getAttribute('aria-current'), 'true');
+    await $('#cutResult').evaluate((v) => v.play());
+    await click('#cutChapters [data-block="2"]');
+    assert(!(await $('#cutResult').evaluate((v) => v.paused)), 'Do not pause an active review');
+    await $('#cutResult').evaluate((v) => v.pause());
+    await p.setViewportSize({ width: 390, height: 844 });
+    for (const i of [0, 2, 1]) await click('#cutChapters [data-block="' + i + '"]');
+    await p.waitForFunction(() => !document.querySelector('#cutResult').seeking);
+    assert.equal(await $('#cutError').isVisible(), false);
+    assert(await $('#cutResult').evaluate((v) => v.paused));
+    assert(
+      await $('#cutChapters button').evaluateAll((nodes) =>
+        nodes.every((n) => n.scrollWidth <= n.clientWidth + 1 && n.scrollHeight <= n.clientHeight + 1)
+      )
+    );
+    const player = await $('#cutResult').boundingBox();
+    assert(
+      Math.abs(player.height - (player.width * 9) / 16) < 4,
+      'The wide player fits a narrow screen'
+    );
+    const colours = await $('#cutChapters button').evaluateAll((els) =>
+      els.map((el) => getComputedStyle(el).color)
+    );
+    assert.notEqual(colours[0], colours[1], 'The timeline distinguishes animation and footage');
+    await capture('chapters');
+    await p.setViewportSize({ width: 1400, height: 900 });
     await capture('export');
     const list = JSON.parse((await save('#cutList', 'timeline.json')).toString());
     assert.deepEqual(

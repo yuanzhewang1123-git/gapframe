@@ -1,6 +1,6 @@
 # Gapframe Director
 
-[v2.3.0](https://github.com/yuanzhewang1123-git/gapframe/releases/tag/v2.3.0) · [What's changed](CHANGELOG.md) · [All releases](https://github.com/yuanzhewang1123-git/gapframe/releases)
+[v2.3.1](https://github.com/yuanzhewang1123-git/gapframe/releases/tag/v2.3.1) · [What's changed](CHANGELOG.md) · [All releases](https://github.com/yuanzhewang1123-git/gapframe/releases)
 
 **Find the pass in a long recording and show how it happened.** Match race footage to lap timing, pick the moments worth telling and let Gapframe cut the video and insert an animated explanation. The recording stays on your device.
 

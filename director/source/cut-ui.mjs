@@ -319,7 +319,18 @@ export function makeCutDesk({ tr: t, language, modal, painter, sendAnimations })
       if (!window) return;
       seek(window.from, true);
       stopAt = window.from + (1000 * window.frames) / fps;
-      $('cutSource').play().catch(error);
+      const video = $('cutSource');
+      video.play().catch((e) => {
+        // A quick pause, another seek or unlinking the source can cancel play().
+        if (e.name === 'AbortError' || !video.isConnected || video !== $('cutSource')) return;
+        stopAt = null;
+        error(
+          t(
+            '原片暂时无法播放，请用播放器重试或更换录像。',
+            'Could not start the source. Use the video controls to retry or relink the recording.'
+          )
+        );
+      });
     };
     for (const button of pane.querySelectorAll('[data-beat]'))
       button.onclick = () => inspect(event, +button.dataset.beat);
@@ -525,6 +536,7 @@ export function makeCutDesk({ tr: t, language, modal, painter, sendAnimations })
     const { media, field } = state;
     const video = $('cutSource');
     video.ontimeupdate = () => {
+      if (!video.isConnected) return;
       $('cutNow').textContent = clockText(currentMs());
       if (stopAt != null && currentMs() >= stopAt) {
         video.pause();
@@ -532,12 +544,13 @@ export function makeCutDesk({ tr: t, language, modal, painter, sendAnimations })
       }
     };
     video.onpause = () => {
-      stopAt = null;
+      if (video.isConnected && video.paused) stopAt = null;
     };
     video.onloadedmetadata = () => {
-      if (state.playhead) seek(state.playhead);
+      if (video.isConnected && state.playhead) seek(state.playhead);
     };
     video.onerror = () =>
+      video.isConnected &&
       error(
         t('浏览器无法预览此视频。请尝试 H.264 MP4。', 'This video cannot be previewed. Try H.264 MP4.')
       );
@@ -940,22 +953,39 @@ export function makeCutDesk({ tr: t, language, modal, painter, sendAnimations })
       done.hidden = false;
       const film = $('cutResult');
       film.onerror = () => {
+        if (!film.isConnected) return;
         $('cutNoPreview').hidden = false;
+        for (const item of $('cutChapters').children) item.disabled = true;
       };
       film.src = rendered;
       const base = 'Gapframe-' + (opt.tall ? '9x16' : '16x9') + '-edit';
-      $('cutChapters').onclick = (e) => {
-        const item = e.target.closest('[data-block]');
-        if (item) {
-          film.currentTime = programme.blocks[+item.dataset.block].start / fps;
-          film.play().catch(error);
-        }
-      };
-      const chips = [...$('cutChapters').children];
-      film.ontimeupdate = () => {
-        const index = programme.blocks.findLastIndex((b) => b.start <= film.currentTime * fps);
+      const chapters = $('cutChapters'),
+        chips = [...chapters.children];
+      let marked = -1;
+      const markChapter = (index) => {
+        if (index === marked || !chips[index] || !film.isConnected) return;
+        marked = index;
         chips.forEach((el, i) => el.setAttribute('aria-current', String(i === index)));
+        // Reveal the current chip horizontally without scrolling the dialog.
+        const bar = chapters.getBoundingClientRect(),
+          chip = chips[index].getBoundingClientRect();
+        if (chip.left < bar.left) chapters.scrollLeft += chip.left - bar.left - 4;
+        else if (chip.right > bar.right) chapters.scrollLeft += chip.right - bar.right + 4;
       };
+      chapters.onclick = (e) => {
+        const item = e.target.closest('[data-block]');
+        if (!item) return;
+        const index = +item.dataset.block;
+        // Setting currentTime alone preserves both play and pause. Starting a
+        // new play request here races the user's next tap on native controls.
+        film.currentTime = programme.blocks[index].start / fps;
+        markChapter(index);
+      };
+      film.ontimeupdate = film.onseeked = () => {
+        const frame = Math.floor(film.currentTime * fps + 1e-4);
+        markChapter(programme.blocks.findLastIndex((b) => b.start <= frame));
+      };
+      markChapter(0);
       $('cutAdjust').onclick = () => {
         discardResult();
         done.hidden = true;

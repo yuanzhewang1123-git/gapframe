@@ -619,7 +619,8 @@
 #cutTimeline:empty {
   display: none;
 }
-#cutDesk .cutChip {
+#cutDesk .cutChip,
+#cutDesk button.cutChip {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -634,7 +635,27 @@
   flex: var(--portion) 0 0;
   white-space: nowrap;
 }
-#cutDesk .cutChip.motion {
+#cutDesk button.cutChip:not(.primary) {
+  min-width: max-content;
+  min-height: 44px;
+  font-size: 12px;
+  white-space: nowrap;
+  padding: 6px 10px;
+}
+#cutDesk button.cutChip b {
+  flex: none;
+  white-space: nowrap;
+}
+@media (max-width: 820px) {
+  #cutDesk button.cutChip:not(.primary) {
+    min-width: 88px;
+    gap: 2px;
+    flex-direction: column;
+    padding: 7px 9px;
+  }
+}
+#cutDesk .cutChip.motion,
+#cutDesk button.cutChip.motion {
   color: #ffb29a;
   background: #442c26;
   border-color: #704839;
@@ -726,6 +747,12 @@
 #cutDone .cutMonitor {
   height: min(57dvh, 640px);
   margin-top: 14px;
+}
+#cutDone .cutMonitor.wide {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  height: auto;
+  max-height: min(57dvh, 640px);
 }
 #cutDone .cutMonitor:has(#cutNoPreview:not([hidden])) video {
   display: none;

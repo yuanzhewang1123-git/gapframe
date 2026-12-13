@@ -2,6 +2,10 @@
 
 [All builds and downloads](https://github.com/yuanzhewang1123-git/gapframe/releases) · [Live studio](https://yuanzhewang1123-git.github.io/gapframe/)
 
+## v2.3.1
+
+Review every chapter without losing play or pause. Quick taps no longer trigger false playback errors. Portrait screens show clearer chapter labels and a correctly sized widescreen preview.
+
 ## v2.3.0
 
 Cut local race footage from timing, insert slower animations and explore the Japanese GP in a 25-second interactive replay.

@@ -1,6 +1,6 @@
 {
   "name": "gapframe-studio",
-  "version": "2.3.0",
+  "version": "2.3.1",
   "description": "Turn race commentary and lap timing into editable animations with pit-stop comparisons, captions and video.",
   "private": true,
   "scripts": {
