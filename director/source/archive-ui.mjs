@@ -5,7 +5,7 @@ import { telemetryRequests, collectTelemetry } from './telemetry.mjs';
 
 const $ = (id) => document.getElementById(id);
 let client;
-const archive = () => (client ??= makeArchive());
+export const archive = () => (client ??= makeArchive());
 const names = {
   Bahrain: '巴林',
   'Saudi Arabia': '沙特阿拉伯',
@@ -42,7 +42,7 @@ function eventName(event, tr) {
     .filter(Boolean)
     .join('   /   ');
 }
-function message(e, t) {
+export function message(e, t) {
   const hint = {
     rate: t(
       '达到 OpenF1 请求上限。请在 ' + e.retry + ' 秒后重试。',
@@ -88,7 +88,7 @@ function message(e, t) {
 
 // A dialog owns its current request. Closing it, cancelling or changing
 // screens must never let a late response replace the user's new selection.
-function scope(id) {
+export function scope(id) {
   const root = $(id),
     pop = $('pop');
   let current = null,
@@ -126,7 +126,7 @@ function scope(id) {
   };
 }
 
-export function openArchive({ tr: t, modal, ready, local, sample, resume }) {
+export function openArchive({ tr: t, modal, ready, local, sample, resume, video }) {
   const current = new Date().getUTCFullYear();
   modal(
     t('真实比赛', 'Real races'),
@@ -166,6 +166,7 @@ export function openArchive({ tr: t, modal, ready, local, sample, resume }) {
     </div>
     <div class="archiveLinks">
       ${resume ? `<button id="resumeRace">← ${t('返回选片', 'Back to selection')}</button>` : ''}
+      ${video ? `<button id="realCut">${t('剪比赛录像', 'Cut footage')}</button>` : ''}
       <button id="realImport">${t('导入本机文件', 'Import file')}</button>
       <button id="realSample">${t('试用模拟赛', 'Try a simulation')}</button>
     </div>
@@ -220,7 +221,8 @@ export function openArchive({ tr: t, modal, ready, local, sample, resume }) {
       ...events.map((r) => new Option(eventName(r, t), String(r.session_key)))
     );
     text(
-      events.length + t(' 场已归档正赛。选择分站后点击识别。', ' archived races. Choose one to analyse.')
+      events.length +
+        t(' 场已归档正赛。选择分站后点击识别。', ' archived races. Choose one to analyse.')
     );
   };
   const analyze = async (signal) => {
@@ -262,7 +264,10 @@ export function openArchive({ tr: t, modal, ready, local, sample, resume }) {
     loading(false);
     text(
       event()
-        ? t('只读取所选正赛，暂不请求车载数据。', 'Only this race will load. Car data is fetched later.')
+        ? t(
+            '只读取所选正赛，暂不请求车载数据。',
+            'Only this race will load. Car data is fetched later.'
+          )
         : ''
     );
   };
@@ -279,6 +284,11 @@ export function openArchive({ tr: t, modal, ready, local, sample, resume }) {
     view.leave();
     sample();
   };
+  if (video)
+    $('realCut').onclick = () => {
+      view.leave();
+      video();
+    };
   $('realImport').onclick = () => {
     view.cancel();
     loading(false);
@@ -342,7 +352,8 @@ export function loadHud({ tr: t, modal, shots, context, ready, back }) {
     } catch (e) {
       if (!view.active(signal)) return;
       status.classList.add('problem');
-      status.textContent = message(e, t) + ' ' + t('已选镜头已保留。', 'Your shots are still selected.');
+      status.textContent =
+        message(e, t) + ' ' + t('已选镜头已保留。', 'Your shots are still selected.');
       view.retry(retry, e);
     }
   };

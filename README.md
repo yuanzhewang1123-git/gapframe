@@ -1,8 +1,23 @@
 # Gapframe Director
 
-[v2.2.0](https://github.com/yuanzhewang1123-git/gapframe/releases/tag/v2.2.0) · [What's changed](CHANGELOG.md) · [All releases](https://github.com/yuanzhewang1123-git/gapframe/releases)
+[v2.3.0](https://github.com/yuanzhewang1123-git/gapframe/releases/tag/v2.3.0) · [What's changed](CHANGELOG.md) · [All releases](https://github.com/yuanzhewang1123-git/gapframe/releases)
 
-**Turn a Grand Prix or a few lines of commentary into an editable race animation.** Pick a battle, check the numbers, and export a clip with your own narration. The editor runs in your browser.
+**Find the pass in a long recording and show how it happened.** Match race footage to lap timing, pick the moments worth telling and let Gapframe cut the video and insert an animated explanation. The recording stays on your device.
+
+[**Cut a recording**](https://yuanzhewang1123-git.github.io/gapframe/director/?lang=en&open=video) · [**试剪录像**](https://yuanzhewang1123-git.github.io/gapframe/director/?lang=zh&open=video) · [**Japan 2025 in 25 seconds**](https://yuanzhewang1123-git.github.io/gapframe/director/?lang=en&open=japan) · [**日本站互动复盘**](https://yuanzhewang1123-git.github.io/gapframe/director/?lang=zh&open=japan)
+
+[![A fictional race recording cuts to an animated analysis of a pass and reply, then back to the recording](media/previews/Footage-Edit.webp)](https://yuanzhewang1123-git.github.io/gapframe/director/?lang=en&open=video)
+
+*Try it without a recording.* Choose **Try sample footage**, tick the exchange and the undercut, then click **Build video**. The fictional 96-second source and its timing are aligned for you. Use the coloured blocks under the result to check each cut.
+
+## Use your own footage
+
+1. **Match the race.** Open a local recording, choose a completed Grand Prix or import matching timing. You can also take a selection from race analysis into the video editor.
+2. **Check the start.** The editor can suggest a start from a recording timestamp or a sequence of red lights. A pre-show, an edited break or a late start can shift every clip. Match a known crossing or set the start manually.
+3. **Review the pictures.** Timing identifies candidate passes, battles and pit cycles. The broadcaster may be showing a different car or a replay. Check the source, adjust individual in and out points or skip a marker.
+4. **Build the edit.** Put the explanation before, inside or after the footage. New animations default to 0.8×. Original sound, footage and narration stay at 1×. Export up to three minutes of video, SRT and a JSON edit list. [Recording and timing guide](director/IMPORT.md#cut-a-local-recording).
+
+**Why did the earlier stop fail?** [Open the Japanese GP replay](https://yuanzhewang1123-git.github.io/gapframe/director/?lang=en&open=japan) and load the archived timing. Switch between PIA and NOR, jump to either stop and compare the same crossing before and after the pit cycle. The 25-second reconstruction needs no video. It loads measurements from OpenF1 when requested.
 
 [**Choose a real race**](https://yuanzhewang1123-git.github.io/gapframe/director/?lang=en&open=real) · [**选择年份和分站**](https://yuanzhewang1123-git.github.io/gapframe/director/?lang=zh&open=real)
 
@@ -57,7 +72,7 @@ The studio offers seven shot types, a 3D camera system and a tactical overhead v
 
 ## Data and artwork
 
-All bundled timing and sample races are **fictional**. **Real races** requests historical data directly from OpenF1 when you select a season, analyse a race or request telemetry. There is no live feed, account, proxy or analytics. The editor keeps the responses in tab memory and processes file imports on your device. A saved real-race project can contain selected timing and telemetry. Review the [OpenF1 usage terms](https://openf1.org/) before sharing or using results commercially.
+All bundled timing, practice footage and sample races are **fictional**. The race picker and the Japanese GP feature request historical data directly from OpenF1 when you select a season, load timing or request telemetry. There is no live feed, account, proxy or analytics. The editor keeps the responses in tab memory and processes file imports on your device. A saved real-race project can contain selected timing and telemetry. Review the [OpenF1 usage terms](https://openf1.org/) before sharing or using results commercially.
 
 Race paths, liveries, passing side and vehicle spacing are illustrative. The hosted films include separately synthesized Mandarin narration made with [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M). Editable projects exclude the voice track.
 
@@ -74,6 +89,8 @@ npm ci --ignore-scripts
 npm run build
 npm test
 ```
+
+From `director/`, `npm run test:cuts` exercises the local video editor and `npm run test:cuts:media` independently decodes that result with FFmpeg and NumPy. `npm run test:practice` runs the sample from the gallery. `npm run test:story` checks playback, seeking, focus changes and recovery with generated responses.
 
 The default browser tests use generated timing. To check the two reference races against the public archive, run `npm run test:archive` from `director/`. For the deployed release use `npm run test:archive -- --pages`. This opt-in check uses OpenF1's free request allowance.
 

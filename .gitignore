@@ -46,3 +46,6 @@ selected.csv
 !media/films/*.srt
 !media/Gapframe-Two-Races.zip
 !media/examples/*.srt
+
+# Original practice recording for the local video editor
+!media/examples/Gapframe-Sprint-simulated.mp4

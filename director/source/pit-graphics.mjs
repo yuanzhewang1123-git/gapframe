@@ -39,7 +39,7 @@ function tyres(g, stop, x, y) {
   stroke(g, [x - 69, y, x - 36, y, x - 44, y - 7], white, 3);
   stroke(g, [x - 44, y + 7, x - 36, y], white, 3);
 }
-function trackingLabels(g, view, s, W, H, stage, cn) {
+export function trackingLabels(g, view, s, W, H, stage, cn, focus = null) {
   if (!view || ![0, 4, 5].includes(stage)) return;
   const tall = H > W,
     points = [];
@@ -74,6 +74,7 @@ function trackingLabels(g, view, s, W, H, stage, cn) {
     stroke(g, [bx, by, xx, yy], white + 'cf', 1.7);
     dot(g, bx, by, 4.7, color);
     g.restore();
+    if (focus === i) rect(g, xx - width / 2 - 3, yy - 26, width + 6, 48, color);
     badge(g, xx, yy, width, nameOf(s, i, cn ? 'zh' : 'en'), color, tall ? 29 : 27);
   }
 }

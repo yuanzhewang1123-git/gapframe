@@ -2,13 +2,13 @@
 <html lang="zh-CN">
   <head>
     <meta charset="utf-8" />
-    <meta name="gapframe-version" content="v2.2.0" />
+    <meta name="gapframe-version" content="v2.3.0" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <meta name="color-scheme" content="dark" />
     <title>Gapframe Director · 从解说到动画</title>
-    <meta name="description" content="Turn race commentary and lap timing into animated race highlights. 从解说和计时表生成赛车动画，导出视频、字幕和分镜。" />
+    <meta name="description" content="Cut local race footage with lap timing and add animated explanations. 用比赛计时匹配录像，选出超车、缠斗和进站，插入动画。" />
     <meta property="og:title" content="Gapframe Director · From commentary to racing animation" />
-    <meta property="og:description" content="Three lines of commentary. Three animated shots. See the overtake and the 38 ms finish, then make your own." />
+    <meta property="og:description" content="Cut race footage from timing or try the interactive Japanese GP replay. Your video stays on your device." />
     <meta property="og:image" content="https://yuanzhewang1123-git.github.io/gapframe/media/stills/Overtake.png" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='8' fill='%230e1012'/%3E%3Cpath transform='translate(3 6)' fill='%23ff693d' d='M8 2H15L7 27H0ZM18.2 2H25L19.5 19H12.7Z M28.1 2H34L31 11H25.1Z'/%3E%3C/svg%3E" />
@@ -730,6 +730,60 @@
       @media(max-width:760px){#analysis{display:none}}
       @media(max-width:580px){.switch button,.switch a{font-size:12px}.switch button{padding:8px 5px}.switch a{padding:0 4px}}
       @media(max-width:370px){.switch button,.switch a{font-size:11px}}
+      .features {
+        display:grid;grid-template-columns:1.04fr 1fr;
+        gap:14px;padding-top:21px;
+      }
+      .feature {
+        position:relative;isolation:isolate;
+        display:flex;flex-direction:column;align-items:flex-start;justify-content:center;
+        gap:7px;border:1px solid #39404a;border-radius:12px;
+        padding:19px 22px;overflow:hidden;color:#f4f6f6;
+      }
+      .feature:hover,.feature:focus-visible {border-color:currentColor}
+      .feature .index {font:600 11px var(--mono);letter-spacing:.12em;color:#ff9972}
+      .feature strong{font-size:clamp(19px,1.75vw,26px);letter-spacing:-.035em;line-height:1.25;max-width:90%;text-wrap:balance}
+      .feature small{color:#ced4d9;font-size:13px;line-height:1.4;max-width:87%;text-wrap:pretty}
+      #cutLink{
+        background:linear-gradient(88deg,#191d23 1%,#191d23 36%,#191d2396 64%,#151a2261),
+        url('media/previews/Practice.webp') right 62% / auto 145% no-repeat,#191d23;
+      }
+      #japanLink{background:radial-gradient(ellipse at right,#28413f,transparent 67%),#161f23;border-color:#39504e}
+      #japanLink .index{color:#86eacc}
+      #japanLink svg{position:absolute;right:-4%;top:-9%;height:122%;width:48%;z-index:-1;mask-image:linear-gradient(90deg,transparent,#0009 55%,#000e)}
+      .feature i{position:absolute;right:16px;top:13px;font:500 21px var(--mono);color:#fff}
+      .feature:hover i{color:#ffc49e}
+      .features+.head{padding:25px 0 20px}
+      .tools #pace{
+        background:#21262b;border-radius:5px;color:#d2d7dc;justify-content:center;
+        width:48px;height:32px;font:600 12px var(--mono);flex:none;
+      }
+      .tools #pace[aria-pressed=true]{background:#3c2923;color:#ffb190}
+      @media(max-width:1080px){
+        .features{gap:10px}
+        .feature{padding:15px}
+        .feature small{max-width:92%;font-size:12px}
+        .feature i{right:12px;top:10px}
+        .feature strong{font-size:19px;max-width:99%}
+      }
+      @media(max-width:790px){
+        .features{grid-template-columns:1fr;gap:8px;padding-top:12px}
+        .feature{gap:4px;padding:13px 14px}
+        .feature .index{font-size:10px}
+        .feature strong{font-size:18px}
+        .features+.head{padding:20px 0 15px}
+        .tools{gap:8px}
+        .tools #pace{width:43px;height:32px;font-size:11px}
+      }
+      @media(max-width:440px){
+        .feature small{max-width:100%}
+        .feature strong{font-size:17px}
+        #cutLink{background-size:100% 100%,72% auto}
+        .feature strong,.feature small{text-shadow:0 1px 4px #101217,0 1px 10px #07080b}
+        .features+.head{padding-top:17px}
+        .tools {gap:6px}
+        .tools #total {display:none}
+      }
     </style>
   </head>
   <body>
@@ -741,7 +795,7 @@
               fill="#ff693d"
               d="M8 2H15L7 27H0ZM18.2 2H25L19.5 19H12.7Z M28.1 2H34L31 11H25.1Z"
             /></svg
-          >Gapframe<i>Director</i><small class="version">v2.2.0</small>
+          >Gapframe<i>Director</i><small class="version">v2.3.0</small>
         </div>
         <div class="buttons">
           <a id="real" href="director/index.html?open=real" data-words="真实比赛|Real races"></a>
@@ -756,6 +810,30 @@
         </div>
       </nav>
       <main>
+        <div class="features">
+          <a id="cutLink" class="feature" href="director/index.html?open=video">
+            <span class="index">VIDEO EDIT&nbsp; / &nbsp;LOCAL</span>
+            <strong data-words="剪比赛录像，插入动画|Cut race footage with animation"></strong>
+            <small data-words="按计时挑超车、缠斗和进站。可用模拟录像试剪。|Pick passes, duels and stops. Try the sample footage."></small>
+            <i aria-hidden="true">↗</i>
+          </a>
+          <a id="japanLink" class="feature" href="director/index.html?open=japan">
+            <svg viewBox="0 0 320 170" fill="none" aria-hidden="true">
+              <g transform="rotate(-30 190 86)">
+                <path d="M-30 53H423M-30 131H423" stroke="#83969e" opacity=".45"/>
+                <path d="M-30 89H422" stroke="#a6b9b9" stroke-dasharray="8 13"/>
+                <path d="M-30 70H423" stroke="#dde9ff" stroke-width="2.5"/>
+                <path d="M-30 108H59C105 108 102 153 142 153H204C253 153 240 108 292 108H427" stroke="#ff914b" stroke-width="3"/>
+                <path d="M217 70H250" stroke="#dde9ff" stroke-linecap="round" stroke-width="10"/>
+                <path d="M158 153H191" stroke="#ff914b" stroke-linecap="round" stroke-width="10"/>
+              </g>
+            </svg>
+            <span class="index" data-words="日本站 2025　/　25 秒互动|JAPAN 2025　/　25s INTERACTIVE"></span>
+            <strong data-words="早停一圈，为什么没反超？|Why didn’t the undercut work?"></strong>
+            <small data-words="切换 PIA 和 NOR，跟着真实计时看两次进站。|Switch between PIA and NOR using real timing."></small>
+            <i aria-hidden="true">↗</i>
+          </a>
+        </div>
         <div class="head">
           <div>
             <h1 id="title"></h1>
@@ -792,6 +870,7 @@
                 step="0.01"
                 aria-label="Seek"
               /><i id="total"></i>
+              <button id="pace" aria-pressed="true">0.8×</button>
               <button id="speaker"></button>
               <button id="zoom">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -867,7 +946,7 @@
         <span data-words="Gapframe Director · 独立项目。车辆路线、车距及涂装均为示意。内置赛事不对应真实比赛。|Gapframe Director · Independent project. Paths, vehicle spacing and liveries are illustrative. The sample is fictional."
         ></span>
         <div class="more-links">
-          <a href="https://github.com/yuanzhewang1123-git/gapframe/releases/tag/v2.2.0" target="_blank" rel="noopener noreferrer">v2.2.0</a>
+          <a href="https://github.com/yuanzhewang1123-git/gapframe/releases/tag/v2.3.0" target="_blank" rel="noopener noreferrer">v2.3.0</a>
           <a id="classic" href="studio.html" data-words="旧版图表工作台|Classic studio"></a>
           <a id="oneLap" href="docs/one-lap.html" data-words="短片《一圈之差》|Watch One Lap"></a>
           <a href="https://github.com/yuanzhewang1123-git/gapframe" target="_blank" rel="noopener">GitHub ↗</a>
@@ -1004,6 +1083,18 @@
       function resume() {
         v.play().catch(() => controls());
       }
+      let speed = 0.8;
+      function applySpeed() {
+        v.defaultPlaybackRate = speed;
+        v.playbackRate = speed;
+        $('pace').textContent = speed + '×';
+        $('pace').setAttribute('aria-pressed', String(speed < 1));
+        label('pace', speed < 1 ? t('恢复原速','Use original speed') : t('放慢至 0.8 倍','Slow to 0.8×'));
+      }
+      $('pace').onclick = () => {
+        speed = speed < 1 ? 1 : 0.8;
+        applySpeed();
+      };
       function draw(change = true) {
         const r = tracks[index],
           lang = cn ? 'zh' : 'en';
@@ -1014,6 +1105,8 @@
         document.title = t('Gapframe Director · 从解说到动画', 'Gapframe Director · From commentary to animation');
         $('pitLink').href='strategy.html?lang='+lang;
         $('analysis').href='director/index.html?lang='+lang+'&open=analysis';
+        $('cutLink').href='director/index.html?lang='+lang+'&open=video';
+        $('japanLink').href='director/index.html?lang='+lang+'&open=japan';
         $('archiveLink').href=$('real').href='director/index.html?lang='+lang+'&open=real';
         $('story').href=$('pitLink').href;
         $('findRace').href=$('analysis').href;
@@ -1106,6 +1199,7 @@
           v.src = 'media/films/' + r.name + '.mp4';
           if (!matchMedia('(prefers-reduced-motion: reduce)').matches) resume();
         }
+        applySpeed();
         controls();
         sync();
       }

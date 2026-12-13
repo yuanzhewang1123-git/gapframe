@@ -49,3 +49,9 @@ done
 ```
 
 Add `--save` to one command to save a Blender scene in the specified output directory. Review the renders before replacing any files in `src/`. Rebuild the HTML and run the [checks](evaluation.md) after an artwork change.
+
+## Video editing and the interactive replay
+
+The practice race is original synthetic footage rendered with the Director cameras, fictional drivers and [generated timing](../director/source/practice.mjs). The angle, race clock and timing tower are drawn by [cut-sample.mjs](../director/source/cut-sample.mjs). The gallery poster and animated edit preview use frames from that practice run. The Japanese GP illustration uses timing requested from OpenF1 and illustrative car colours. No broadcast recording is included.
+
+The editor bundles [Mediabunny 1.66.7](https://www.npmjs.com/package/mediabunny/v/1.66.7) for local media reading and decoding. Its unmodified [source archive](https://registry.npmjs.org/mediabunny/-/mediabunny-1.66.7.tgz) is available under the Mozilla Public License 2.0. Copyright and license notices ship inside the standalone HTML. WebCodecs provides the actual codecs on supported devices.

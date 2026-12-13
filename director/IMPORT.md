@@ -1,5 +1,24 @@
 # Import a historical Grand Prix
 
+## Cut a local recording
+
+[Open the video editor](https://yuanzhewang1123-git.github.io/gapframe/director/?lang=en&open=video) or choose **Cut with video** from race analysis to carry over selected events. A full race and an extract both work. The editor locates events using matching race timing. It cannot tell which car the broadcast director put on screen. Review the source before you share a cut.
+
+1. **Link the file.** Choose an unprotected recording you can edit. Desktop Chrome and H.264 MP4 are the reference combination. MOV, WebM and MKV support depends on the available codecs and browser preview. If the original soundtrack is unavailable, try a different track or mute it.
+2. **Choose a race or import timing.** The file is decoded from a local Blob. Neither the file, its path nor its soundtrack is sent to OpenF1. Only a selected online race requests timing. Local files work offline. **Try sample footage** uses a fictional 96-second recording. Pages retrieves that one example from this site on request. The standalone file generates it locally.
+3. **Align one clock.** The offset is the position of lights out in the recording. A recording with five minutes of pre-show uses `00:05:00`. For an extract starting 15 minutes into the race, enter `-00:15:00`. A compatible recording date may be a transcode date. Without one, the editor can scan the opening 45 seconds for red lights in a row, stepping up to five before going dark. Interacting with the controls stops the automatic search. **Find lights from here** checks the next two minutes at four samples per second. Confirm the start or match a known car and crossing instead.
+4. **Check each marker.** A pass uses the corresponding swap when available. A battle uses a close crossing. Related replies can share one continuous source range. Each pit comparison looks for two visits and the post-cycle crossing. The entry or pit-lap crossing is an estimate of where to look. With the car HUD enabled, a measured stationary window can refine an untouched marker on build. Manual trims take precedence. Marks outside the file are omitted and incomplete coverage is flagged.
+5. **Handle breaks.** Use **Sync from here on** at a known crossing after each discontinuity. It applies a new offset from that point. It cannot recover missing pictures or correct smooth clock drift. Check the in and out points on each side of a break. Setting the start again removes section markers.
+6. **Build and save.** The default takes six seconds before and five after the marker. A single action keeps a two-second reaction before the explanation and returns to the source when there is enough footage. Multi-part pit comparisons put the explanation before the result. Pick another placement to change this. Source audio stays at normal speed, mixed to mono at 48 kHz. Voiceover begins at the start of the assembled film. A narration longer than the edit blocks export.
+
+The limit is 24 selections or 180 seconds at 24 fps. The JSON edit list records source times in milliseconds and output frames from zero. It contains no media and is separate from a Director animation project. Save the film, subtitles and list before reloading the tab. A supported video encoder is required for output. When AAC is unavailable, the editor can write a PCM soundtrack in MOV.
+
+## Explore one stop cycle without a recording
+
+The [25-second Japanese GP story](https://yuanzhewang1123-git.github.io/gapframe/director/?lang=en&open=japan) loads session 10006 only on request. It looks up the two driver numbers, verifies the corresponding same-cycle stops and checks the order at comparable crossings. If the evidence is missing, it offers a retry. Missing stationary times stay blank. The lane total already includes service.
+
+The comparison follows the selected driver. The camera follows the actual stop order. Select the driver, then **Pit stops** to jump to that visit. The car positions and paths illustrate timing. A smaller gap at the next comparable line cannot by itself establish the effects of traffic or tyre performance.
+
 ## Choose a race on GitHub Pages
 
 [Open Real races](https://yuanzhewang1123-git.github.io/gapframe/director/?lang=en&open=real). Selecting a season asks [OpenF1](https://openf1.org/docs/) for its calendar. The picker excludes cancelled races, sprints, future sessions and races within 30 minutes of their scheduled end. The historical archive starts in 2023. Some meetings have incomplete timing.

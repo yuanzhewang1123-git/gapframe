@@ -1,5 +1,24 @@
 # Gapframe Director
 
+[**剪比赛录像**](https://yuanzhewang1123-git.github.io/gapframe/director/?lang=zh&open=video) · [**日本站 25 秒互动复盘**](https://yuanzhewang1123-git.github.io/gapframe/director/?lang=zh&open=japan)
+
+## 从录像剪出攻防，再插入动画
+
+没带录像也可以试剪。打开「剪比赛录像」，点「试剪模拟录像」，勾选来回超车和早停，再点「生成剪辑」。结果下方的色块可以直接跳回原片或动画。这个练习用的是自制的 96 秒模拟赛，单文件离线版会在本机绘制这条录像，第一次准备需要一些时间。
+
+[![模拟赛原画面切到超车和回击动画，再接回原片](../media/previews/Footage-Edit.webp)](https://yuanzhewang1123-git.github.io/gapframe/director/?lang=zh&open=video)
+
+1. 导入有权剪辑的录像，选择真实年份和分站，或导入对应计时文件。也可从「真实比赛」勾选后点「导入录像剪辑」。推荐桌面 Chrome 和 H.264 MP4。
+2. 先看发车时间。软件会尝试读取录像日期，或在开头 45 秒寻找五灯熄灭。日期可能是转码时间。手动查找从播放头开始检查两分钟。找不到时可把播放头停在起步点，点「当前帧是发车」。中途才开始的录像可用负时间或已知车手的过线时刻校准。遇到广告剪切，在下一个已知点选择「仅从这里向后校准」。
+3. 选择超车、来回、缠斗或早停。计时只能定位事件，导播当时可能在拍别的车。点击车手核对画面，调整入点和出点，或跳过单个标记。进站会分开找两辆车的停站和双方停完后的过线结果。打开车顶数据时，实测停车点还可以修正未手调的停站镜头。
+4. 在「剪辑设置」选择横竖屏、插入位置、原声或配音。新动画默认为舒缓的 0.8 倍速，也可改成 0.67 倍速慢讲或 1 倍原速。录像和人声始终按原速播放。最多 24 个事件、180 秒。可保存 MP4、SRT 和 JSON 剪辑清单。设备缺少 AAC 编码器时使用 MOV 和 PCM 音频。清单不包含录像，关闭或刷新标签页前请先导出。
+
+## 早进站、换胎也更快，为什么没反超？
+
+点「载入日本站计时」才向 OpenF1 匿名读取 2025 日本站。按播放，或直接点「进站前」「两次进站」「双方停完」。切换 PIA 和 NOR 会保留当前帧。再点「两次进站」可跳到所选车手的停站镜头。进站画面的大数字属于正在换胎的车，右侧或下方的对比数字跟随你选的车手。
+
+过站总计已经包含静止换胎。两车进站不同步时的暂时差距不能用来判断结果。比较双方停完后的同圈过线差，再看还差多少时间。画面为真实计时重建，配色和线路为示意。缺少可核对的记录时会提示重试。
+
 [**看 17 秒解说成片**](https://yuanzhewang1123-git.github.io/gapframe/?lang=zh) · [自己改写解说](https://yuanzhewang1123-git.github.io/gapframe/director/?lang=zh&open=script) · [一场比赛自动选片](https://yuanzhewang1123-git.github.io/gapframe/director/?lang=zh&open=scan) · [两场一起剪](https://yuanzhewang1123-git.github.io/gapframe/director/?lang=zh&open=batch)
 
 [![模拟赛中 FOX 先超车，SKY 下一圈反击，车顶速度和挡位随进攻方切换](../media/previews/Car-HUD.webp)](https://yuanzhewang1123-git.github.io/gapframe/director/?lang=zh&open=real)

@@ -343,6 +343,7 @@ export async function makePainter() {
         g.drawImage(v.canvas, 0, 0, W, H);
       } else v = drawStrategy(g, s, p, W, H, cn, false, opt.hud);
       if (label) pitGraphics(g, s, p, W, H, cn, v, opt.caption, opt.hud);
+      else opt.pitOverlay?.(g, v, W, H);
     } else {
       if (paper) v = diagram(g, s, p, W, H, animState(s, p), label && !opt.hud);
       else {

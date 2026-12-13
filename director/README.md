@@ -14,6 +14,8 @@ Open the hosted editor or save the self-contained index.html file and open it in
 
 | Start with | Action | Result |
 | --- | --- | --- |
+| A local recording | [Match a race](https://yuanzhewang1123-git.github.io/gapframe/director/?lang=en&open=video), check the start, select incidents and build the edit. | Footage and animated explanations with an SRT and a frame-based JSON edit list. |
+| A 25-second pit story | [Load the Japanese GP](https://yuanzhewang1123-git.github.io/gapframe/director/?lang=en&open=japan), switch drivers and seek to either stop. | Compare the earlier stop and the eventual gap from the same session. |
 | A completed Grand Prix | [Choose a year and race](https://yuanzhewang1123-git.github.io/gapframe/director/?lang=en&open=real), review the timing and tick moments from different tabs. | Build the selection with optional speed and gear readings from OpenF1. |
 | A single event | Choose **Undercut**. Set the initial deficit to 1.2 seconds. Change pace gain from 1.8 to 0.8. | A lead of 0.600 s becomes a deficit of 0.400 s. The other car leaves the pits ahead. |
 | Commentary | Open **Script to shots**, choose **Last lap**, then **Create sequence**. | The editor selects a corner, an overtake and a finish. Edit each shot or add your own voice track. |
@@ -85,6 +87,10 @@ npm run build
 npm test
 npm run test:browser
 npm run test:flat
+npm run test:story
+npm run test:cuts
+npm run test:cuts:media
+npm run test:practice
 ```
 
 The build writes the standalone editor to both `index.html` and `output/Gapframe-Director.html`. The committed example meshes and overhead car renders keep Blender out of the normal build.
@@ -105,7 +111,13 @@ node scripts/capture-preview.cjs
 
 The sample assembly expects Chrome's MP4/AAC path. As with any browser encoder, file bytes can vary by device. For the local gallery, open `output/index.html` after assembling the gallery. Keep all its adjacent folders together.
 
+The cut verification uses Chrome, Python, NumPy and FFmpeg. Set `FFMPEG` if it is outside PATH. The sample starts at the gallery and creates its own video offline. Run `npm run test:practice -- --tall --en --quick --pcm` for the portrait and PCM path. Run `npm run test:story -- --mobile --en --flat` for touch and the fallback view. The optional `--live` flag requests the actual archive only for `test:story`. Use `--playthrough` to measure the full runtime. Keep any `--save` output private.
+
 ## Code map
+
+- [cuts.mjs](source/cuts.mjs) maps signed race clocks into local video ranges and a 24 fps edit list. [cut-media.mjs](source/cut-media.mjs) decodes those ranges, mixes the audio and reuses the animation encoder.
+- [japan.mjs](source/japan.mjs) checks the evidence for the featured cycle. [japan-frame.mjs](source/japan-frame.mjs) draws the same view for preview and video export.
+- [Recording guide](IMPORT.md#cut-a-local-recording) explains offsets, missing frames, pit timing, clip limits and exports.
 
 | Module | Function |
 | --- | --- |

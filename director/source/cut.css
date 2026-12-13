@@ -1,0 +1,1036 @@
+/* The footage workspace keeps the source player mounted while the user filters,
+   checks and selects moments. The film on the right stays in race order. */
+#cutOpen,
+#fieldVideo,
+#realCut {
+  color: #ffad92;
+  border: 1px solid #754234;
+  background: #3a251f;
+}
+#cutOpen {
+  padding: 0 12px;
+  margin-right: 8px;
+}
+#fieldVideo:hover,
+#realCut:hover,
+#cutOpen:hover {
+  background: #54372a;
+}
+#fieldVideo {
+  order: -1;
+}
+#fieldPace {
+  max-width: 159px;
+}
+@media (min-width: 651px) and (max-width: 1175px) {
+  .barin .brand > span,
+  .barin .version {
+    display: none;
+  }
+  .barin nav {
+    gap: 3px;
+  }
+  .barin #realRace,
+  .barin #cutOpen,
+  .barin .navbtn {
+    padding: 0 7px;
+    margin-right: 0;
+    font-size: 13px;
+  }
+  .barin .navbtn i {
+    display: none;
+  }
+}
+@media (min-width: 651px) and (max-width: 840px) {
+  .barin .brand svg {
+    display: none;
+  }
+  .barin .brand strong {
+    font-size: 18px;
+  }
+  .barin {
+    gap: 5px;
+  }
+  .barin nav .navbtn,
+  .barin nav #cutOpen,
+  .barin nav #realRace {
+    font-size: 12px;
+    padding: 0 4px;
+  }
+  .barin .primary i {
+    display: none;
+  }
+  .barin nav .primary {
+    padding: 0 9px;
+  }
+}
+@media (max-width: 650px) {
+  .barin .navbtn,
+  .barin nav #cutOpen {
+    width: 24.35%;
+    font-size: 12px;
+    padding: 0 2px;
+    margin: 0;
+  }
+  .barin nav #scout {
+    left: 25.25%;
+    right: auto;
+  }
+  .barin nav #realRace {
+    left: 50.35%;
+    right: auto;
+  }
+  #cutOpen {
+    right: 0;
+  }
+  .barin nav .navbtn i {
+    display: none;
+  }
+}
+@media (max-width: 415px) {
+  .barin nav .navbtn,
+  .barin nav #cutOpen,
+  .barin nav #realRace {
+    font-size: 11px;
+    letter-spacing: -0.25px;
+  }
+}
+@media (max-width: 360px) {
+  .barin nav .navbtn,
+  .barin nav #cutOpen,
+  .barin nav #realRace {
+    font-size: 10px;
+  }
+}
+#pop:has(#cutDesk) {
+  width: min(1232px, 96vw);
+  max-width: calc(100vw - 12px);
+  max-height: 95dvh;
+  background: #16181c;
+  border-color: #383c42;
+  scrollbar-gutter: stable;
+}
+#pop:has(#cutDesk.isSetup),
+#pop:has(#cutBusy:not([hidden])) {
+  width: min(882px, 96vw);
+}
+#pop:has(#cutDesk) .modalhead {
+  background: #181b1f;
+  padding: 14px 20px;
+  min-height: 60px;
+}
+#pop:has(#cutDesk) .modalhead .eyebrow {
+  font-size: 10px;
+  letter-spacing: 0.18em;
+}
+#pop:has(#cutDesk) .modalhead h2 {
+  font-size: 21px;
+  margin: 4px 0 0;
+  line-height: 1.2;
+}
+#pop:has(#cutDesk) #body {
+  padding: 16px 20px;
+}
+#cutDesk {
+  --mint: #88ead1;
+  --weak: #adb5c1;
+  --edge: #343940;
+  --elev: #202328;
+  color: #f6f7f9;
+  font-variant-numeric: tabular-nums;
+}
+#cutDesk * {
+  min-width: 0;
+}
+#cutDesk button:not(.primary) {
+  font-size: 13px;
+  font-weight: 550;
+  color: #d6dce4;
+  background-color: #292d33;
+  border: 1px solid #3a414a;
+  min-height: 32px;
+  height: auto;
+  padding: 6px 11px;
+  max-width: 100%;
+  white-space: normal;
+  line-height: 1.38;
+}
+#cutDesk button.cutMint,
+#cutDesk #cutUseLights {
+  background: #193730;
+  color: #93f3d9;
+  border-color: #29544a;
+}
+#cutDesk button:not(.primary):enabled:hover {
+  color: #fff;
+  background: #3a4049;
+}
+#cutDesk button.primary {
+  font-size: 14px;
+  padding: 0 17px;
+  height: 39px;
+}
+#body #cutDesk p {
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--weak);
+  margin: 0;
+}
+#cutDesk details summary {
+  font-size: 13px;
+  padding: 7px 0;
+  font-weight: 570;
+  color: #c0c8d2;
+}
+#cutDesk select,
+#cutDesk input[type='text'] {
+  background: #15181c;
+  border: 1px solid #3c424b;
+  border-radius: 6px;
+  color: #eff2f6;
+  min-height: 34px;
+  padding: 6px 8px;
+  font-size: 13px;
+  max-width: 100%;
+}
+#cutDesk input[type='checkbox'] {
+  width: 17px;
+  height: 17px;
+  accent-color: #ff7148;
+  flex: none;
+  cursor: pointer;
+}
+#cutDesk button[disabled] {
+  opacity: 0.46;
+}
+#cutDesk .cutMono,
+#cutDesk .cutTime {
+  font-family: var(--mono);
+  font-size: 12px;
+}
+.cutPrivate {
+  margin-top: 14px !important;
+  font-size: 12px !important;
+}
+.cutSteps,
+.cutColumns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.17fr) minmax(0, 1fr);
+  gap: 16px;
+}
+.cutFlex,
+.cutBtns,
+.cutChecks,
+.cutTransport,
+.cutBottom,
+.cutFilters,
+.cutButtons,
+.cutLead,
+.cutWelcome,
+.cutTag {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.cutTag {
+  color: #c4ccd5;
+  font-size: 13px;
+  font-weight: 600;
+}
+.cutTag b {
+  font: 600 12px var(--mono);
+  color: #ff926f;
+}
+.cutTag i {
+  font: 600 15px var(--mono);
+  color: var(--mint);
+}
+.cutFlex,
+.cutWelcome,
+.cutFilters {
+  justify-content: space-between;
+}
+.cutStart {
+  background: var(--elev);
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+  padding: 17px;
+  gap: 10px;
+  display: flex;
+  flex-direction: column;
+}
+#cutDrop {
+  background: linear-gradient(132deg, #302420, #202328 75%);
+  border-color: #66463b;
+}
+#cutDrop.drag {
+  background: #47291b;
+  border-color: var(--accent);
+}
+.cutStart > .cutBtns {
+  margin-top: auto;
+}
+.cutLead {
+  min-height: 54px;
+  align-items: center;
+}
+.cutLead svg {
+  color: #ff996b;
+  width: 26px;
+  flex: none;
+}
+.cutStart:nth-child(2) .cutLead svg {
+  color: var(--mint);
+}
+#body #cutDesk h3 {
+  font-size: 18px;
+  line-height: 1.36;
+  letter-spacing: -0.03em;
+  margin: 0;
+}
+#body #cutDesk .cutLead h3 {
+  flex: 1;
+  font-size: 19px;
+}
+.cutWelcome {
+  position: relative;
+  isolation: isolate;
+  background: linear-gradient(110deg, #17272b 10%, #1d282e 55%, #0e171f);
+  border: 1px solid #344348;
+  overflow: hidden;
+  min-height: 152px;
+  gap: 18px;
+  padding: 20px;
+  margin-top: 16px;
+  border-radius: 11px;
+}
+.cutWelcome > div {
+  display: grid;
+  gap: 7px;
+  max-width: 530px;
+  flex: 1;
+}
+.cutWelcome .cutTag {
+  color: var(--mint);
+  font-size: 12px;
+  letter-spacing: 0.02em;
+}
+#cutDesk #cutDemo {
+  border-color: #64ae9c;
+  background: #1d4139;
+  color: #b2f5de;
+  font-weight: 650;
+  padding: 12px 16px;
+}
+#cutDesk #cutDemo:hover {
+  background: #315449;
+}
+.cutLoaded {
+  display: grid;
+  gap: 3px;
+  flex: 1;
+}
+.cutLoaded strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 15px;
+}
+.cutLoaded span {
+  font-size: 12px;
+  color: var(--weak);
+}
+.isReady .cutStart {
+  flex-direction: row;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 12px;
+}
+.isReady .cutStart > .cutTag {
+  font-size: 0;
+  gap: 0;
+}
+.isReady .cutStart > .cutTag i {
+  display: none;
+}
+.isReady .cutStart > .cutBtns {
+  margin: 0;
+  gap: 6px;
+}
+#cutDesk.isReady .cutStart button {
+  font-size: 12px;
+  padding: 4px 8px;
+}
+.cutColumns {
+  align-items: start;
+  margin-top: 15px;
+}
+.isSetup .cutColumns:has(.cutMonitor),
+.cutColumns:has(.cutLeft:empty) {
+  grid-template-columns: minmax(0, 1fr);
+}
+.cutColumns:not(:has(.cutMonitor)):not(:has(.cutRight)) {
+  display: none;
+}
+.cutColumns:not(:has(.cutMonitor)) {
+  grid-template-columns: minmax(0, 1fr);
+}
+.cutColumns:not(:has(.cutMonitor)) .cutLeft {
+  display: none;
+}
+.cutMonitor {
+  height: clamp(194px, 35vh, 380px);
+  background: #07090c;
+  border: 1px solid #30333a;
+  display: grid;
+  align-items: center;
+  justify-items: center;
+  overflow: hidden;
+  border-radius: 9px;
+  position: relative;
+}
+.cutMonitor video {
+  width: 100%;
+  height: 100%;
+  max-height: 100%;
+  min-height: 0;
+  object-fit: contain;
+  display: block;
+  position: absolute;
+  inset: 0;
+  scroll-margin-top: 80px;
+}
+.cutTransport {
+  padding: 8px 0 11px;
+}
+#cutDesk .cutTransport button {
+  padding: 4px 10px;
+}
+#cutNow {
+  margin-left: auto;
+  color: #cbd2dc;
+}
+.cutClock,
+#cutInspector,
+.cutRight,
+.cutOut {
+  border: 1px solid var(--edge);
+  border-radius: 9px;
+  background: var(--elev);
+  padding: 12px;
+}
+.cutClock > .cutFlex {
+  font-size: 13px;
+  font-weight: 610;
+}
+.cutClock #cutSyncLabel {
+  font-size: 12px;
+  font-weight: 500;
+  color: #efc787;
+}
+.cutClock .cutBtns {
+  margin: 9px 0 6px;
+}
+#cutDesk #cutOffset {
+  font-family: var(--mono);
+  flex: 1;
+  min-width: 130px;
+}
+#body #cutDesk #cutSyncHint,
+#body #cutDesk #trimHint,
+#body #cutDesk .cutNote,
+#cutDesk .cutClock details p {
+  font-size: 12px;
+  line-height: 1.47;
+}
+#cutMoreClock {
+  margin-top: 6px;
+  border-top: 1px solid #ffffff12;
+}
+#cutMoreClock summary {
+  padding-bottom: 1px !important;
+}
+#cutInspector {
+  border: 1px solid #33393c;
+  margin-top: 10px;
+  background: #1c2025;
+  display: grid;
+  gap: 7px;
+}
+#cutDesk #cutInspector .cutBtns {
+  gap: 6px;
+}
+#cutDesk #cutInspector .cutBtns button {
+  font-size: 12px;
+  min-height: 29px;
+  padding: 5px 9px;
+}
+#cutInspector .cutFlex strong {
+  font-size: 15px;
+  letter-spacing: 0.04em;
+}
+#cutDesk #cutInspector .cutMono {
+  color: var(--mint);
+}
+#cutDesk .cutButtons button {
+  flex: 1;
+  padding: 5px;
+  font-size: 12px;
+  border: 1px solid var(--edge);
+}
+#cutDesk .cutButtons button[aria-pressed='true'] {
+  background: #183a31;
+  color: #9dfbda;
+  border-color: #336754;
+}
+#cutDesk .cutButtons .skipped {
+  text-decoration: line-through;
+  opacity: 0.65;
+}
+#cutDesk #trimHint {
+  font-family: var(--mono);
+  font-size: 11px;
+}
+.cutRight {
+  display: grid;
+  gap: 12px;
+  align-self: stretch;
+  grid-template-rows: auto auto auto 1fr auto;
+}
+.cutFilters {
+  gap: 9px;
+}
+#cutCats {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+#cutDesk #cutCats button {
+  color: #c6cbd2;
+  font-size: 12px;
+  font-weight: 620;
+  padding: 6px 8px;
+  min-height: 31px;
+  background: #1a1d21;
+  border-color: var(--edge);
+}
+#cutDesk #cutCats button[aria-pressed='true'] {
+  color: #ffab8b;
+  border-color: #824738;
+  background: #442920;
+}
+#cutDesk #cutDriver {
+  padding: 4px 7px;
+  min-height: 31px;
+}
+#cutCoverage {
+  font-size: 12px;
+  color: #adb7c7;
+}
+#cutRows {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  overflow-y: auto;
+  max-height: clamp(290px, 54vh, 565px);
+  scrollbar-width: thin;
+  padding: 1px 5px 1px 1px;
+}
+.cutCase {
+  display: flex;
+  align-items: center;
+  border: 1px solid #353b43;
+  background: #191c21;
+  border-radius: 8px;
+  padding: 0 5px 0 9px;
+  gap: 5px;
+}
+.cutCase > input {
+  margin: 3px 6px 3px 2px;
+}
+#cutDesk .cutCase button {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 5px;
+  flex: 1;
+  text-align: left;
+  background: none;
+  border: none;
+  padding: 11px 6px 11px 1px;
+}
+.cutCase strong {
+  font-size: 15px;
+  font-weight: 650;
+  color: #f7f8fb;
+}
+.cutCase small {
+  font-size: 11px;
+  color: #a8b2bf;
+  margin-right: 5px;
+  font-family: var(--mono);
+}
+.cutCase .cutTime {
+  font: 500 12px var(--mono);
+  color: #99e4cd;
+  text-align: right;
+}
+.cutCase .cutDetail,
+.cutCase .cutType {
+  font-size: 12px;
+  color: #a9b5c6;
+  font-weight: 500;
+}
+.cutCase .cutDetail {
+  text-align: right;
+}
+.cutCase.checked {
+  background: #20312e;
+  border-color: #39665d;
+}
+.cutCase.picked {
+  border-color: #ec966f;
+}
+.cutCase.outside {
+  background: #1b1d22;
+}
+.cutCase.outside .cutTime {
+  color: #9fa6b1;
+}
+.cutCase.outside strong {
+  color: #bbc1c9;
+}
+.cutOut {
+  margin-top: 15px;
+}
+.cutOut > .cutFlex {
+  margin: 0 0 8px;
+}
+#cutTimeline,
+#cutChapters {
+  display: flex;
+  gap: 5px;
+  overflow: auto;
+  margin: 10px 0 13px;
+  padding: 2px 1px 5px;
+  scrollbar-width: thin;
+}
+#cutTimeline:empty {
+  display: none;
+}
+#cutDesk .cutChip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 12px;
+  color: #99f4d9;
+  background: #193b34;
+  border: 1px solid #2c554b;
+  border-radius: 5px;
+  padding: 7px;
+  min-width: 89px;
+  flex: var(--portion) 0 0;
+  white-space: nowrap;
+}
+#cutDesk .cutChip.motion {
+  color: #ffb29a;
+  background: #442c26;
+  border-color: #704839;
+}
+#cutDesk .cutChip b {
+  font: 500 11px var(--mono);
+}
+#cutDesk .cutChip[aria-current='true'] {
+  box-shadow: inset 0 -3px currentColor;
+}
+.cutSettings {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 12px 0 7px;
+}
+.cutSettings label {
+  display: grid;
+  gap: 5px;
+  font-size: 12px;
+  color: #bbc4d0;
+}
+.cutChecks {
+  gap: 10px 22px;
+  margin: 13px 0;
+}
+#cutDesk .cutChecks label {
+  margin: 0;
+  gap: 5px;
+  font-size: 13px;
+}
+#cutVoiceName {
+  overflow-wrap: anywhere;
+}
+#cutDesk #cutAdvice {
+  font-size: 12px;
+  margin: 6px 0 9px;
+}
+#cutDesk #cutAdvice.caution {
+  color: #ffcb85;
+}
+.cutBottom {
+  justify-content: flex-end;
+  gap: 10px;
+  border-top: 1px solid var(--edge);
+  padding-top: 12px;
+}
+.cutBottom button:first-child {
+  margin-right: auto;
+}
+#cutDesk #cutBuild {
+  min-width: 172px;
+}
+#cutDesk #cutError {
+  background: #3e2322;
+  color: #ffbfad;
+  padding: 12px 14px;
+  border: 1px solid #814940;
+  margin-bottom: 12px;
+  border-radius: 7px;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  scroll-margin-top: 80px;
+}
+#cutBusy {
+  max-width: 520px;
+  margin: 48px auto 58px;
+  text-align: center;
+}
+#cutBusy h3 {
+  margin: 16px 0 !important;
+  font-weight: 610;
+}
+#cutBusy .cutTag {
+  color: var(--mint);
+  justify-content: center;
+  font: 700 12px var(--mono);
+}
+#cutProgress {
+  width: 100%;
+  accent-color: #ff744c;
+  height: 9px;
+  margin: 12px 0;
+}
+#cutBusy button,
+#cutDone .cutBottom {
+  margin-top: 18px;
+}
+#cutDone .cutMonitor {
+  height: min(57dvh, 640px);
+  margin-top: 14px;
+}
+#cutDone .cutMonitor:has(#cutNoPreview:not([hidden])) video {
+  display: none;
+}
+#cutDesk .cutNote {
+  margin-top: 0;
+}
+@media (max-width: 1030px) {
+  .isReady .cutStart {
+    flex-wrap: wrap;
+  }
+  .isReady .cutLoaded {
+    min-width: min(160px, 100%) !important;
+  }
+  .isReady .cutStart > .cutBtns {
+    margin-left: auto;
+  }
+  #cutDesk .cutCase button {
+    grid-template-columns: 1fr auto;
+  }
+  .cutCase .cutTime {
+    grid-row: 3;
+    grid-column: 1/-1;
+    text-align: left;
+  }
+  .cutCase .cutType {
+    grid-column: 1;
+  }
+  .cutCase .cutDetail {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  #cutRows {
+    max-height: 55vh;
+  }
+}
+@media (max-width: 820px) {
+  #pop:has(#cutDesk) .modalhead {
+    padding: 12px 14px;
+    min-height: 53px;
+  }
+  #pop:has(#cutDesk) .modalhead .eyebrow {
+    display: none;
+  }
+  #pop:has(#cutDesk) #body {
+    padding: 12px;
+  }
+  #cutDesk .cutColumns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cutRight {
+    gap: 9px;
+  }
+  #cutDesk .cutCase button {
+    grid-template-columns: 1fr auto;
+  }
+  .cutCase .cutTime {
+    grid-row: 1;
+    grid-column: 2;
+    text-align: right;
+  }
+  .cutCase .cutDetail {
+    grid-row: 2;
+  }
+  #cutRows {
+    max-height: 320px;
+  }
+  #cutDesk .cutMonitor {
+    height: clamp(180px, 47vw, 370px);
+  }
+  #cutDone .cutMonitor {
+    height: min(53dvh, 560px);
+  }
+  .cutSettings {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  #cutDesk .cutSteps,
+  #cutDesk .cutColumns {
+    gap: 10px;
+  }
+}
+@media (max-width: 595px) {
+  #pop:has(#cutDesk) {
+    margin: auto;
+    scrollbar-gutter: auto;
+  }
+  #cutDesk .cutSteps {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cutStart {
+    padding: 12px;
+    gap: 8px;
+  }
+  .cutLead {
+    min-height: 30px;
+  }
+  .cutStart > .cutBtns {
+    margin-top: 3px;
+  }
+  .cutStart .cutLead h3,
+  #body #cutDesk h3 {
+    font-size: 16px;
+  }
+  .cutWelcome {
+    padding: 15px;
+    display: block;
+    margin-top: 11px;
+  }
+  #cutDesk #cutDemo {
+    margin-top: 12px;
+    padding: 8px 10px;
+  }
+  .cutClock,
+  #cutInspector,
+  .cutRight,
+  .cutOut {
+    padding: 10px;
+  }
+  #cutDesk button:not(.primary),
+  #cutDesk #cutCats button {
+    font-size: 12px;
+    padding: 6px 8px;
+  }
+  #cutDesk .cutTransport {
+    gap: 4px;
+  }
+  #cutDesk .cutTransport button {
+    padding: 5px 7px;
+  }
+  #cutDesk .cutMono,
+  #cutDesk .cutTime {
+    font-size: 11px;
+  }
+  #cutDesk .cutCase button {
+    padding: 10px 2px;
+  }
+  #cutDesk .cutCase strong {
+    font-size: 14px;
+  }
+  .cutCase .cutTime {
+    grid-row: 3;
+    grid-column: 1/-1;
+    text-align: left;
+  }
+  .cutCase .cutDetail {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  #cutDesk .cutCase .cutType {
+    grid-column: 1/-1;
+  }
+  #cutDesk #cutOffset {
+    max-width: 100%;
+    flex: 1 1 125px;
+    font-size: 12px;
+  }
+  #cutDesk .cutChecks {
+    gap: 6px 12px;
+  }
+  #cutDesk .cutBottom {
+    gap: 7px;
+  }
+  #cutDesk .cutBottom button.primary {
+    min-width: auto;
+    flex: 1 1 130px;
+  }
+  #cutDesk .cutBottom button:first-child {
+    margin: 0;
+  }
+  #cutDesk select,
+  #cutDesk input {
+    font-size: 12px;
+  }
+  .cutPrivate {
+    font-size: 11px !important;
+  }
+}
+@media (max-width: 384px) {
+  .cutSettings {
+    grid-template-columns: 1fr;
+  }
+  #cutDesk .cutButtons button {
+    flex: 1 1 110px;
+  }
+}
+
+.cutWelcome .cutPoster {
+  position: absolute;
+  z-index: -2;
+  inset: 0 0 0 auto;
+  height: 100%;
+  width: 64%;
+  object-position: center;
+  object-fit: cover;
+}
+.cutWelcome::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(90deg, #102422 18%, #162529f0 48%, #121c2092 89%);
+}
+#cutDesk .cutWelcome #cutDemo {
+  background: #a1f6de;
+  color: #0d2b21;
+  border-color: #a1f6de;
+}
+#cutDesk .cutWelcome #cutDemo:hover {
+  background: #d4fff2;
+}
+#cutDesk .cutWelcome p {
+  color: #d2dcdd;
+}
+#cutDesk .cutBar {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  background: #191c21fa;
+  box-shadow: 0 -7px 14px #11121540;
+  margin: 13px 0 0;
+  padding: 10px 8px;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  border-top: 1px solid var(--edge);
+}
+#pop:has(#cutDesk.isReady) {
+  scroll-padding-block: 76px 80px;
+}
+#cutDesk #cutTotals {
+  margin-right: auto;
+  font: 600 14px var(--mono);
+  color: var(--mint);
+  line-height: 1.3;
+}
+#cutDesk #cutTotals.invalid {
+  color: #ffbd85;
+}
+#cutDesk #cutOptions {
+  height: 40px;
+}
+#cutDesk #cutSource,
+#cutDesk #cutSettingsPanel {
+  scroll-margin: 4px;
+}
+@media (max-width: 820px) {
+  #cutDesk .cutBar {
+    margin: 12px 0 0;
+    padding: 9px 0;
+    gap: 7px;
+  }
+  #cutDesk #cutBuild {
+    min-width: 112px;
+  }
+}
+@media (max-width: 540px) {
+  #cutDesk .cutBar {
+    padding: 8px 0;
+    gap: 5px;
+  }
+  #cutDesk .cutWelcome .cutPoster {
+    width: 100%;
+    object-position: 76% 50%;
+  }
+  #cutDesk .cutWelcome:after {
+    background: linear-gradient(108deg, #132925f8 18%, #122626b3 88%);
+  }
+  #cutDesk #cutTotals {
+    font-size: 12px;
+  }
+  #cutDesk #cutBuild {
+    min-width: 102px;
+    padding: 0 9px;
+    font-size: 13px;
+  }
+  #cutDesk #cutOptions {
+    font-size: 12px;
+  }
+  #cutDesk .cutCase input {
+    width: 21px;
+    height: 21px;
+  }
+}
+@media (max-width: 359px) {
+  #cutDesk #cutTotals {
+    font-size: 11px;
+    max-width: 66px;
+  }
+}
+
+#cutDesk #cutTotals {
+  background: none;
+  border: none;
+  padding: 0 3px;
+  min-height: 40px;
+  white-space: normal;
+  text-align: left;
+}
+#cutDesk #cutTotals:hover {
+  color: white;
+  text-decoration: underline;
+}
+@media (max-width: 359px) {
+  #cutDesk #cutTotals {
+    max-width: 80px;
+  }
+}

@@ -67,7 +67,8 @@ def check_video(path, size, seconds, codec):
     a, b, num, den = map(int, config.groups())
     check(num == den * FPS and den > 0, "unexpected frame rate")
     rows = re.findall(r"n:\s*(\d+)\s+pts:\s*(-?\d+)[^\n]*?\bs:(\d+)x(\d+)\b", log)
-    count = seconds * FPS
+    count = int(seconds * FPS)
+    check(count == seconds * FPS, "non-integral video frame count")
     check(len(rows) == count and len(raw) == count * 96 * 54, "unexpected decoded frame count")
     for i, row in enumerate(rows):
         index, pts, w, h = map(int, row)
@@ -134,7 +135,8 @@ def check_audio(path, seconds, padding):
         index, pts, channels, rate, samples = map(int, row)
         check((index, pts, channels, rate) == (i, total, 1, HZ), "discontinuous or unexpected audio")
         total += samples
-    expected = seconds * HZ
+    expected = int(seconds * HZ)
+    check(expected == seconds * HZ, "non-integral audio sample count")
     # Depending on FFmpeg version, the final AAC packet may be trimmed by
     # the demuxer or delivered with its remaining sub-packet padding.
     check(total * 2 == len(pcm) and expected <= total <= expected + padding,

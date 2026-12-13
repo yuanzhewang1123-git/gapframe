@@ -15,8 +15,21 @@ export async function bundle(entry, prod = true) {
     logLevel: 'silent',
   });
   const code = js.outputFiles[0].text;
-  const css = prod ? readFileSync('source/style.css', 'utf8') : '';
-  const notice = readFileSync('node_modules/three/LICENSE', 'utf8');
+  const css = prod
+    ? ['style', 'cut', 'japan']
+        .map((name) => readFileSync('source/' + name + '.css', 'utf8'))
+        .join('\n')
+    : '';
+  const version = JSON.parse(readFileSync('node_modules/mediabunny/package.json', 'utf8')).version;
+  const notice =
+    readFileSync('node_modules/three/LICENSE', 'utf8') +
+    '\nMediabunny ' +
+    version +
+    ' · Copyright (c) 2026-present, Vanilagy and contributors\n' +
+    'Unmodified source and license available at https://registry.npmjs.org/mediabunny/-/mediabunny-' +
+    version +
+    '.tgz\n' +
+    readFileSync('node_modules/mediabunny/LICENSE', 'utf8');
   const html = (
     prod
       ? readFileSync('source/page.html', 'utf8')

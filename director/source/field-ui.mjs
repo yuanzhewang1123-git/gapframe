@@ -3,7 +3,8 @@ import { makeStintRace } from './stint-fixture.mjs';
 import { findingTitle, findingLine, findingReason, proofSamples } from './findings.mjs';
 import { clockComparison, clockSplit, clockText, stopsFor } from './service.mjs';
 import { framesAt, fps, sec, strategic, isPit } from './events.mjs';
-import { shortlist, makeReel } from './director.mjs';
+import { shortlist, makeReel, paceShot } from './director.mjs';
+import { paceChoices } from './cut-view.mjs';
 import { save } from './encode.mjs';
 import { anchorShot } from './telemetry.mjs';
 
@@ -277,6 +278,7 @@ export function openField({
   painter,
   reopen,
   browse,
+  video,
   context = null,
   hud = true,
 }) {
@@ -307,7 +309,8 @@ export function openField({
   const current = {
     topic: entries[0]?.[0] || 'pit',
     hero: '',
-    time: 30,
+    time: context ? 60 : 30,
+    pace: 'steady',
     selected: -1,
     hud: context ? true : hud,
     ...state,
@@ -353,6 +356,7 @@ export function openField({
     `<section id="fieldDesk" data-source="${context ? 'openf1' : local ? 'local' : 'sample'}">
    <div class="fieldBanner"><div><h3>${esc(name)}</h3><span>${field.laps} ${desc}</span></div>
     <div class="fieldTools">
+     <button id="fieldVideo">${t('导入录像剪辑', 'Cut with video')}</button>
      <button id="browseRace">${context ? t('更换分站', 'Change race') : t('真实比赛', 'Real races')}</button>
      ${stops.length ? `<button id="allStops">${t('停车表', 'Stops')} · ${stops.length}</button>` : ''}<button id="fieldLoad">${t('导入比赛', 'Import race')}</button><button id="getField">${t('下载计时', 'Save timing')}</button>
      <button id="eventCSV">${t('导出判定表', 'Export findings')}</button>
@@ -370,6 +374,7 @@ export function openField({
     <div class="fieldSelectors">
      <select id="fieldDriver" aria-label="${t('车手', 'Driver')}"><option value="">${t('所有车手', 'All drivers')}</option>${options}</select>
      <select id="fieldBudget" aria-label="${t('片长', 'Length')}">${[15, 30, 60, 180].map((k) => `<option value="${k}">${k} s</option>`).join('')}</select>
+     <select id="fieldPace" aria-label="${t('动画节奏', 'Animation pace')}">${paceChoices(t)}</select>
      <button id="compareStops">${t('对比早停成功与失败', 'Compare early stops')}</button>
      <button id="fieldReset">${t('自动选片', 'Auto-pick')}</button>
     </div>
@@ -398,6 +403,11 @@ export function openField({
   );
   const preview = makePreview(painter, lang, !context && current.hud);
   $('browseRace').onclick = browse;
+  $('fieldVideo').onclick = () => {
+    saveState();
+    video();
+  };
+  const paced = (s) => paceShot(s, current.pace);
   const generate = (shots, append = false) => setShots(shots, append, current.hud);
   if ($('allStops'))
     $('allStops').onclick = () =>
@@ -430,16 +440,16 @@ export function openField({
     $('fieldProof').innerHTML = s
       ? proofBlock(s, lang)
       : `<p>${t('没有符合筛选条件的事件。', 'No matching events.')}</p>`;
-    preview(s);
+    preview(s && paced(s));
     if (!s) return;
     $('fieldPlay').onclick = () => {
-      if (canUse(s)) generate([structuredClone(s)]);
+      if (canUse(s)) generate([structuredClone(paced(s))]);
     };
-    if ($('fieldAppend')) $('fieldAppend').onclick = () => generate([structuredClone(s)], true);
+    if ($('fieldAppend')) $('fieldAppend').onclick = () => generate([structuredClone(paced(s))], true);
   };
   const refreshCount = () => {
     try {
-      reel = makeReel([...chosen], current.time);
+      reel = makeReel([...chosen].map(paced), current.time);
     } catch {
       reel = [];
     }
@@ -485,7 +495,7 @@ export function openField({
     available = list.filter((s) => topic(s) === current.topic);
     const pair = contrast(list);
     $('compareStops').hidden = !pair.length;
-    $('compareStops').onclick = () => generate(pair.map((x) => structuredClone(x)));
+    $('compareStops').onclick = () => generate(pair.map((x) => structuredClone(paced(x))));
     if (current.topic === 'pit' && pair.length)
       available = [...pair, ...available.filter((v) => !pair.includes(v))];
     $('fieldRows').innerHTML = available
@@ -517,6 +527,11 @@ export function openField({
       $('fieldRows').scrollTop =
         focus.parentElement.offsetTop - ($('fieldRows').firstElementChild?.offsetTop || 0);
     refreshCount();
+  };
+  $('fieldPace').value = current.pace;
+  $('fieldPace').onchange = (ev) => {
+    current.pace = ev.target.value;
+    render(false);
   };
   $('fieldDriver').value = current.hero;
   $('fieldBudget').value = current.time;

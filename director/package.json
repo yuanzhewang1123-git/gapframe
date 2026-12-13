@@ -1,6 +1,6 @@
 {
   "name": "gapframe-director",
-  "version": "2.2.0",
+  "version": "2.3.0",
   "private": true,
   "type": "module",
   "description": "Offline motorsport script-to-animation studio using original Blender assets",
@@ -9,6 +9,11 @@
     "test": "node --test source/*.test.mjs scripts/*.test.mjs",
     "test:browser": "node source/browser-check.cjs && node source/workflow-check.cjs && node source/regression.cjs && node source/batch-browser.cjs && node scripts/check-field.cjs && node scripts/check-history.cjs",
     "test:flat": "FLAT=1 QUICK=1 PROOF=tmp/flat node source/browser-check.cjs",
+    "test:cuts": "node scripts/check-cuts.cjs",
+    "test:cuts:media": "python3 scripts/verify-cuts.py",
+    "test:story": "node scripts/check-story.cjs",
+    "test:practice": "node scripts/check-practice.cjs",
+    "render:recording": "node scripts/render-recording.cjs",
     "test:archive": "node scripts/check-openf1.cjs",
     "render:examples": "node scripts/render-examples.cjs",
     "render:hud": "node scripts/hud-preview.cjs",
@@ -20,6 +25,7 @@
   },
   "devDependencies": {
     "esbuild": "0.25.11",
+    "mediabunny": "1.66.7",
     "playwright": "1.62.1",
     "three": "0.180.0"
   },

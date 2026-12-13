@@ -32,6 +32,16 @@ const release = repository + '/releases/tag/v' + require('../package.json').vers
       await tab.setViewportSize({ width, height: width > 800 ? 940 : 843 });
       for (const lang of ['zh', 'en']) {
         if (!(await $('html').getAttribute('lang')).startsWith(lang)) await click('#lang');
+        for (const [id, mode] of [
+          ['cutLink', 'video'],
+          ['japanLink', 'japan'],
+        ]) {
+          const link = $('#' + id);
+          assert(await link.isVisible(), mode + ' entry');
+          const href = new URL(await link.evaluate((a) => a.href));
+          assert.equal(href.searchParams.get('lang'), lang);
+          assert.equal(href.searchParams.get('open'), mode);
+        }
         for (let i of [0, 1, 2]) {
           await click('[data-id="' + i + '"]');
           await tab.waitForFunction((d) => {
@@ -39,6 +49,12 @@ const release = repository + '/releases/tag/v' + require('../package.json').vers
             return v.readyState >= 1 && Math.abs(v.duration - d) < 0.06;
           }, [17, 34, 15][i]);
           assert.equal(await $('.cue').count(), [3, 4, 3][i]);
+          assert.equal(await $('video').evaluate((v) => v.playbackRate), 0.8);
+          if (!i) {
+            await click('#pace');
+            assert.equal(await $('video').evaluate((v) => v.playbackRate), 1);
+            await click('#pace');
+          }
           if (width === 1480 || width === 390) {
             const j = i === 1 ? 2 : 1;
             await $('.cue').nth(j).click();
@@ -84,8 +100,7 @@ const release = repository + '/releases/tag/v' + require('../package.json').vers
         await check.locator('#generate').click();
         await check.locator('.slot').nth(2).waitFor();
         assert.equal(await check.locator('.slot').count(), 3);
-      }
-      else assert.match(await check.locator('#totalReel').innerText(), i === 1 ? /34 s/ : /15 s/);
+      } else assert.match(await check.locator('#totalReel').innerText(), i === 1 ? /34 s/ : /15 s/);
     }
     await click('[data-id="1"]');
     await check.goto(await $('#use').evaluate((a) => a.href));

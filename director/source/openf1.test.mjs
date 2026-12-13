@@ -186,3 +186,15 @@ test('a missing optional stream does not discard valid laps. An access denial st
     code: 'empty',
   });
 });
+
+test('a deliberate retry refreshes incomplete data without bypassing the shared request budget', async () => {
+  let revision = 1;
+  const { archive, calls } = harness(() => json([{ ...entry, revision }]));
+  await archive.timing(event);
+  revision = 2;
+  assert.equal((await archive.timing(event)).pit[0].revision, 1);
+  assert.equal((await archive.timing(event, { refresh: true })).pit[0].revision, 2);
+  assert.equal((await archive.timing(event)).pit[0].revision, 2);
+  assert.equal(calls.length, 14);
+  for (let i = 1; i < calls.length; i++) assert(calls[i].time - calls[i - 1].time >= 350);
+});

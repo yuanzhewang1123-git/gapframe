@@ -19,6 +19,12 @@ import { findingLine, findingNotes } from './findings.mjs';
 const minimum = (s) =>
   s.kind === 'finish' ? Math.max(fps, Math.ceil((s.gap / 1000 + 0.4) * fps)) : fps;
 const natural = (s) => s.frames;
+// Apply the pace exactly once when creating an animation. Recorded sound,
+// race clocks, authored timelines and already-saved projects keep their time.
+export function paceShot(s, pace = 'steady') {
+  const stretch = pace === 'original' ? 1 : pace === 'explain' ? 1.5 : 1.25;
+  return { ...s, frames: clamp(Math.round(s.frames * stretch), minimum(s), 30 * fps) };
+}
 const short = (s) =>
   Math.max(
     minimum(s),
@@ -185,7 +191,12 @@ export function cues(s, lang = 'zh') {
           [0, a + ' trailed ' + b + ' by ' + sec(s.deficit) + 's.'],
           [
             0.2,
-            first + ' pitted first. ' + second + ' stayed out for ' + n + (n === 1 ? ' lap.' : ' laps.'),
+            first +
+              ' pitted first. ' +
+              second +
+              ' stayed out for ' +
+              n +
+              (n === 1 ? ' lap.' : ' laps.'),
           ],
           [0.45, second + ' is yet to complete the stop. The gap is temporary.'],
           [0.88, 'After both stops, ' + (r.after ? result : 'they are level.')],
@@ -337,7 +348,8 @@ export function sourceNotes(shots, lang = 'zh') {
   const cn = lang === 'zh';
   let pos = 0;
   const notes = shots.map((s, i) => {
-    const h = i + 1 + '    ' + stamp(pos) + ' – ' + stamp(pos + s.frames) + '    ' + s.names.join(' / ');
+    const h =
+      i + 1 + '    ' + stamp(pos) + ' – ' + stamp(pos + s.frames) + '    ' + s.names.join(' / ');
     pos += s.frames;
     const meta = [
       s.source,

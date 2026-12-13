@@ -22,6 +22,8 @@ import {
 } from './events.mjs';
 import { parseField, detectField, restoreTrace } from './field.mjs';
 import { openField } from './field-ui.mjs';
+import { makeCutDesk } from './cut-ui.mjs';
+import { openJapan } from './japan-ui.mjs';
 import { openArchive, loadHud } from './archive-ui.mjs';
 import { makeStintRace } from './stint-fixture.mjs';
 import { findingTitle, findingOutcome, findingLine } from './findings.mjs';
@@ -83,7 +85,21 @@ let cn = cnStart,
   lang = cn ? 'zh' : 'en';
 const firstKind = keys.includes(url.searchParams.get('shot')) ? url.searchParams.get('shot') : 'pass';
 const embed = $('gf-session');
-let fieldState = null;
+let fieldState = null,
+  cutters;
+function videoDialog(spec, file) {
+  cutters ??= makeCutDesk({
+    tr,
+    language: () => lang,
+    modal,
+    painter: tool,
+    sendAnimations(shots, hud, context) {
+      if (context) for (const shot of shots) liveShots.set(shot, context);
+      setShots(shots, false, hud);
+    },
+  });
+  cutters(spec, file);
+}
 // A local project may carry readings for offline replay. Only a shot made
 // through the picker in this tab has an archive context for later requests.
 const liveShots = new WeakMap();
@@ -561,7 +577,17 @@ function panels() {
     .join('');
   if (pit) {
     base =
-      f(tr('进站前落后', 'Initial deficit'), 'deficit', s.deficit / 1000, 0, 10, 0.05, 's', true, 1000) +
+      f(
+        tr('进站前落后', 'Initial deficit'),
+        'deficit',
+        s.deficit / 1000,
+        0,
+        10,
+        0.05,
+        's',
+        true,
+        1000
+      ) +
       f(
         s.lossKnown === false ? tr('总净收益', 'Net gain') : tr('窗口配速收益', 'Pace gain'),
         'gain',
@@ -831,7 +857,10 @@ function liveField(el, done) {
     const current = s[child.dataset.value] / Number(child.dataset.scale || 1);
     child.value = num(current);
     if (child.type === 'range')
-      child.style.setProperty('--r', 100 * clamp((current - child.min) / (child.max - child.min)) + '%');
+      child.style.setProperty(
+        '--r',
+        100 * clamp((current - child.min) / (child.max - child.min)) + '%'
+      );
   }
   if (done) {
     if (el.type === 'range') strip();
@@ -968,9 +997,12 @@ function bind() {
       const files = [...ev.dataTransfer.files],
         f = files[0];
       if (!f) return;
-      if (files.every((file) => /\.(?:csv|race\.json)$/i.test(file.name))) return await loadRaces(files);
+      if (files.every((file) => /\.(?:csv|race\.json)$/i.test(file.name)))
+        return await loadRaces(files);
       if (files.length !== 1)
         throw Error(tr('请一次拖入一份文件，或多份比赛 CSV。', 'Drop one file or several race CSVs.'));
+      if (f.type.startsWith('video/') || /\.(mp4|m4v|mov|webm|mkv)$/i.test(f.name))
+        return videoDialog(undefined, f);
       if (/\.(srt|txt)$/i.test(f.name)) {
         const input = await textFile(f);
         if (!input.trim() || input.length > 30000)
@@ -1231,6 +1263,7 @@ function bind() {
   $('script').onclick = scriptDialog;
   $('scout').onclick = () => (fieldState ? fieldDialog(fieldState) : scanDialog(customCSV));
   $('realRace').onclick = realDialog;
+  $('cutOpen').onclick = () => videoDialog();
   $('hudToggle').onclick = () => setHud(!options.hud);
   $('export').onclick = exportDialog;
   $('about').onclick = about;
@@ -1348,6 +1381,7 @@ function realDialog() {
     local: () => choose('.race.json,.json,.csv', (files) => loadRaces(files, true), true),
     sample: () => fieldDialog(),
     resume: fieldState ? () => fieldDialog(fieldState) : null,
+    video: () => videoDialog(),
     ready: (context, raw) => {
       raceLibrary = [];
       fieldDialog({ raw, context, local: true, complete: true });
@@ -1398,6 +1432,7 @@ function fieldDialog(spec = {}) {
     painter: tool,
     reopen: previous,
     browse: realDialog,
+    video: () => videoDialog(fieldState),
     hud: options.hud,
     choose,
     load: (files) => loadRaces(files, true),
@@ -2013,7 +2048,9 @@ function exportDialog() {
             illustrative(s),
             opt
           );
-          update(type === 'kit' ? 0.86 + (0.12 * (index + 1)) / list.length : (index + 1) / list.length);
+          update(
+            type === 'kit' ? 0.86 + (0.12 * (index + 1)) / list.length : (index + 1) / list.length
+          );
         }
         if (type === 'kit') {
           const pcm = mixSound(exportList, opt.sound, opt.voice);
@@ -2095,7 +2132,10 @@ async function boot() {
       state,
       report: /^[A-Za-z0-9-]+\.html$/.test(report) ? report : false,
     });
-  } else if (url.searchParams.get('open') === 'real') realDialog();
+  } else if (url.searchParams.get('open') === 'japan')
+    openJapan({ tr, lang, svg, modal, painter: tool });
+  else if (url.searchParams.get('open') === 'video') videoDialog();
+  else if (url.searchParams.get('open') === 'real') realDialog();
   else if (url.searchParams.get('open') === 'analysis') fieldDialog();
   else if (url.searchParams.get('open') === 'pit' && url.searchParams.get('clocks') === '1')
     $('editClocks').click();

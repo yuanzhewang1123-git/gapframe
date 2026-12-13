@@ -65,7 +65,7 @@ const match = (s) =>
   s.names.every((name, i) => s.archive.codes[i] === name) &&
   s.trace.race === 'OF1-' + s.archive.year + '-' + s.archive.session;
 
-function swapTime(s, part, exchanges) {
+export function swapTime(s, part, exchanges) {
   const t = s.trace;
   if (t.code === 'sector') return t.signals[part];
   const index = (t.turnLaps?.[part] ?? s.lap) - t.from;
@@ -149,7 +149,9 @@ function stationary(samples, at, lane) {
     current.end = t;
     if (speed === 0) current.zeros++;
   }
-  const options = runs.filter((r) => r.zeros >= 2 && r.end - r.start >= 500 && r.end - r.start <= 15000);
+  const options = runs.filter(
+    (r) => r.zeros >= 2 && r.end - r.start >= 500 && r.end - r.start <= 15000
+  );
   return options.length === 1 ? options[0] : null;
 }
 

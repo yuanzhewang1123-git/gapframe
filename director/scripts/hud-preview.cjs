@@ -21,6 +21,7 @@ const assert = require('node:assert/strict');
     });
     page.on('pageerror', (error) => errors.push(error.message));
     await page.goto(pathToFileURL(resolve('index.html')).href + '?lang=en&open=analysis');
+    await page.locator('#fieldPace').selectOption('original');
     await page.locator('[data-topic=exchange]').click();
     assert.equal(await page.locator('#fieldDesk').getAttribute('data-source'), 'sample');
     assert.match(await page.locator('#fieldProof').innerText(), /FOX/);

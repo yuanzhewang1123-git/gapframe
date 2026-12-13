@@ -319,7 +319,9 @@ export async function encodeClip(w, h, draw, progress, timeline = null) {
     for (let i = 0; i < count; i++) {
       if (err) throw err;
       if (timeline?.signal?.aborted) throw new DOMException('Cancelled', 'AbortError');
-      draw(ctx, i / fps);
+      const drawn = draw(ctx, i / fps);
+      if (drawn?.then) await drawn;
+      timeline?.signal?.throwIfAborted();
       const frame = new VideoFrame(canvas, {
         timestamp: Math.round((i * 1e6) / fps),
         duration: Math.round(1e6 / fps),

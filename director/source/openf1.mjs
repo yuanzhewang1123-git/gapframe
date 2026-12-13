@@ -102,11 +102,11 @@ export function makeArchive({
       cache.delete(old);
     }
   }
-  async function load(endpoint, params, { signal, progress } = {}) {
+  async function load(endpoint, params, { signal, progress, refresh = false } = {}) {
     signal?.throwIfAborted();
     const url = 'https://api.openf1.org/v1/' + endpoint + '?' + new URLSearchParams(params);
     const hit = cache.get(url);
-    if (hit && hit.until > now()) {
+    if (!refresh && hit && hit.until > now()) {
       keep(url, hit);
       return hit.list;
     }

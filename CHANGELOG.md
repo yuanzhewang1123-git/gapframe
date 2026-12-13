@@ -2,6 +2,10 @@
 
 [All builds and downloads](https://github.com/yuanzhewang1123-git/gapframe/releases) · [Live studio](https://yuanzhewang1123-git.github.io/gapframe/)
 
+## v2.3.0
+
+Cut local race footage from timing, insert slower animations and explore the Japanese GP in a 25-second interactive replay.
+
 ## v2.2.0
 
 **Build animations from a completed Grand Prix.** Choose a season and race in [Real races](https://yuanzhewang1123-git.github.io/gapframe/director/?lang=en&open=real), review the evidence and select passes, battles and pit strategies. An optional car HUD follows the focus driver with speed and gear from short OpenF1 windows. Missing readings stay blank. Projects retain selected samples for offline replay. Built-in examples and their exported subtitles carry simulation labels.
