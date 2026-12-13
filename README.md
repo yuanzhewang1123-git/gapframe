@@ -1,5 +1,7 @@
 # Gapframe Director
 
+[v2.1.2](https://github.com/yuanzhewang1123-git/gapframe/releases/tag/v2.1.2) · [What's changed](CHANGELOG.md) · [All releases](https://github.com/yuanzhewang1123-git/gapframe/releases)
+
 **Turn race commentary and timing sheets into editable racing animations.** Pick a battle, check the numbers, and export a clip with your own narration. The editor runs in your browser.
 
 [**Compare two pit stops**](https://yuanzhewang1123-git.github.io/gapframe/strategy.html?lang=en) · [**Analyse a race**](https://yuanzhewang1123-git.github.io/gapframe/director/?lang=en&open=analysis) · [**Script to video**](https://yuanzhewang1123-git.github.io/gapframe/?lang=en) · [中文演示](https://yuanzhewang1123-git.github.io/gapframe/strategy.html?lang=zh) · [中文说明](docs/zh.md)

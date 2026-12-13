@@ -119,9 +119,17 @@ const base = process.env.GF_EDITOR || pathToFileURL(resolve(__dirname, '../index
     await click('#project');
     const buffer = await save('#saveFile');
     const plan = JSON.parse(buffer);
+    const tag = await $('meta[name=gapframe-version]').getAttribute('content');
+    assert.equal(plan.editorVersion, tag);
+    assert.match(tag, /^v\d+\.\d+\.\d+$/);
     assert.equal(plan.list[1].stops[0].lane, 25300);
     await click('#project');
-    await load('#openFile', { name: 'compare.gfd.json', mimeType: 'application/json', buffer });
+    delete plan.editorVersion;
+    await load('#openFile', {
+      name: 'legacy.gfd.json',
+      mimeType: 'application/json',
+      buffer: Buffer.from(JSON.stringify(plan)),
+    });
     await p.waitForFunction(() => !document.querySelector('#pop').open);
     assert.equal(await $('.slot').count(), 2);
     await click('#scout');

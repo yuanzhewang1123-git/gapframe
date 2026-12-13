@@ -1,4 +1,5 @@
 import { build } from 'esbuild';
+import { editorVersion } from './project.mjs';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 export async function bundle(entry, prod = true) {
   mkdirSync(prod ? 'output' : 'tmp', { recursive: true });
@@ -22,6 +23,7 @@ export async function bundle(entry, prod = true) {
       : '<!doctype html><html><head><meta charset=utf-8><style>body{margin:0}</style></head><body><!--SCRIPT--></body></html>'
   )
     .replace('/*CSS*/', () => css)
+    .replaceAll('__GF_VERSION__', editorVersion)
     .replace('</head>', () => '<!-- Three.js\n' + notice + ' -->\n</head>')
     .replace(
       '<!--SCRIPT-->',

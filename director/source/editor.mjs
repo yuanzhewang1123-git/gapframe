@@ -27,6 +27,7 @@ import { findingTitle, findingOutcome, findingLine } from './findings.mjs';
 import { pairedExample, restoreStops, clockSplit, demoStopClocks } from './service.mjs';
 import { editClocks, pitPanel } from './pit-controls.mjs';
 import { shortlist, makeReel, retime, formatCaptions, sourceNotes } from './director.mjs';
+import { editorVersion, projectFile } from './project.mjs';
 import { stages, stepAt } from './motion.mjs';
 import { makePainter } from './paint.mjs';
 import { movie, save, still } from './encode.mjs';
@@ -1623,7 +1624,7 @@ function projectDialog() {
   const choice = (id, ico, heading, explain) =>
     `<button id="${id}">${svg(ico)}<span><strong>${heading}</strong><small>${explain}</small></span></button>`;
   modal(
-    tr('工程与帮助', 'Projects & help'),
+    tr('工程与帮助', 'Projects & help') + ' · ' + editorVersion,
     `<div class="choices">
  ${choice('saveFile', 'export', tr('保存分镜工程', 'Save sequence'), tr('导出 JSON，不包含配音', 'Local JSON, without voice'))}
  ${choice('openFile', 'folder', tr('打开工程', 'Open project'), tr('恢复镜头与设置', 'Restore shots and settings'))}
@@ -1632,7 +1633,7 @@ function projectDialog() {
   );
   $('saveFile').onclick = () => {
     save(
-      new Blob([JSON.stringify({ format: 'gapframe-director-1', list, options }, null, 2)], {
+      new Blob([projectFile(list, options)], {
         type: 'application/json',
       }),
       'race.gfd.json'
@@ -1917,22 +1918,14 @@ function exportDialog() {
           files['captions.srt'] = srt;
           files['shots.srt'] = formatSrt(exportList, lang);
           files['script.txt'] = exportList.map(copy).join('\n');
-          files['project.gfd.json'] = JSON.stringify(
-            {
-              format: 'gapframe-director-1',
-              list: exportList,
-              options: {
-                ...options,
-                tall: opt.tall,
-                sound: opt.sound,
-                labels: opt.labels,
-                caption: opt.caption,
-                quick: opt.quick,
-              },
-            },
-            null,
-            2
-          );
+          files['project.gfd.json'] = projectFile(exportList, {
+            ...options,
+            tall: opt.tall,
+            sound: opt.sound,
+            labels: opt.labels,
+            caption: opt.caption,
+            quick: opt.quick,
+          });
           files['source-notes.txt'] = sourceNotes(exportList, lang);
         }
         download = await zipFiles(files);

@@ -164,12 +164,13 @@ export function validateCopy(raw) {
   };
 }
 
-export function saveDraft(view) {
+export function saveDraft(view, editorVersion) {
   const { race: r, lang, copy, analysis, story, theme, portrait, look } = view;
   return (
     JSON.stringify(
       {
         format: 'gapframe-cut-v1',
+        editorVersion,
         language: lang,
         event: {
           a: r.a,

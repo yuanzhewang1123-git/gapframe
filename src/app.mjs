@@ -771,7 +771,7 @@ $('srt').onclick = () =>
   save(filename() + '.srt', subtitle(view.copy.cues), 'application/x-subrip;charset=utf-8');
 $('saveDraft').onclick = () => {
   try {
-    save(filename() + '.gapframe.json', saveDraft(view), 'application/json');
+    save(filename() + '.gapframe.json', saveDraft(view, '__GF_VERSION__'), 'application/json');
     toast(
       tr(
         '已保存当前选题、文稿和配色。重新打开时需再次选择标识图片。',

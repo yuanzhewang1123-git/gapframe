@@ -4,6 +4,7 @@ import { parseField, detectField } from './field.mjs';
 import { formatCaptions, makeReel, shortlist, sourceNotes } from './director.mjs';
 import { movie, save } from './encode.mjs';
 import { zipFiles } from './archive.mjs';
+import { projectFile } from './project.mjs';
 
 const secondsOf = (frames) => Number((frames / fps).toFixed(3));
 const maxFrames = 180 * fps;
@@ -133,11 +134,7 @@ export async function buildBatch({
       caption: !!options.caption,
     };
     files[stem + '.srt'] = formatCaptions(list, lang);
-    files[stem + '.gfd.json'] = JSON.stringify(
-      { format: 'gapframe-director-1', list, options: settings },
-      null,
-      2
-    );
+    files[stem + '.gfd.json'] = projectFile(list, settings);
     files[stem + '.notes.txt'] = [
       r.race,
       sourceLabel(r, tr),

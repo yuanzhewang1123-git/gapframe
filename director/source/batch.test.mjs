@@ -86,6 +86,7 @@ test('project ZIP keeps sources distinct, names from race codes, and only serial
   assert.match(files.get('LAKE.srt'), /00:00:28,000/);
   const project = JSON.parse(files.get('LAKE.gfd.json'));
   assert.equal(project.format, 'gapframe-director-1');
+  assert.match(project.editorVersion, /^v\d+\.\d+\.\d+$/);
   assert.deepEqual(project.options, options);
   assert.equal(project.list.length, 3);
   assert.equal(project.list[1].observed, 600);

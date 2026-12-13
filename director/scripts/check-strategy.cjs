@@ -2,6 +2,8 @@ const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
 const { mkdirSync, existsSync } = require('node:fs');
 const { pathToFileURL, fileURLToPath } = require('node:url');
+const repository = 'https://github.com/yuanzhewang1123-git/gapframe';
+const release = repository + '/releases/tag/v' + require('../package.json').version;
 const { resolve, join } = require('node:path');
 const destination = process.env.GF_PROOF || resolve(__dirname, '../tmp/strategy');
 const live = process.env.GAPFRAME_URL;
@@ -55,8 +57,9 @@ const base = live || pathToFileURL(resolve(__dirname, '../../index.html')).href;
         assert.equal(await $('video.selected').getAttribute('id'), 'vidLoss');
         assert.match(await $('#edit').getAttribute('href'), /outcome=loss/);
         const links = await $('a[href]').evaluateAll((es) => es.map((e) => e.href));
+        assert(links.includes(release), 'Missing current release link');
         for (const href of links) {
-          if (href === 'https://github.com/yuanzhewang1123-git/gapframe') continue;
+          if (href === repository || href === release) continue;
           if (live) assert.equal(new URL(href).origin, new URL(live).origin);
           else assert(existsSync(fileURLToPath(href)), href);
         }

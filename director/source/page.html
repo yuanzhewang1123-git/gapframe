@@ -2,6 +2,7 @@
 <html lang="zh-CN">
   <head>
     <meta charset="utf-8" />
+    <meta name="gapframe-version" content="__GF_VERSION__" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <meta name="color-scheme" content="dark" />
     <meta
@@ -26,7 +27,7 @@
               fill="#ff6039"
               d="M8 2H15L7 27H0ZM18.2 2H25L19.5 19H12.7ZM28.1 2H34L31 11H25.1Z"
             /></svg
-          ><strong>Gapframe</strong><span>Director</span>
+          ><strong>Gapframe</strong><span>Director</span><small class="version">__GF_VERSION__</small>
         </div>
         <nav>
           <button id="script" class="navbtn">
@@ -175,7 +176,9 @@
       </div>
       <footer>
         <span data-t="内置比赛均为虚构 · 车辆运动为示意|Fictional races · Illustrative motion"></span
-        ><span id="runtime">WebGL</span><button id="about" data-t="使用说明|How it works"></button>
+        >
+        <a href="https://github.com/yuanzhewang1123-git/gapframe/releases/tag/__GF_VERSION__" target="_blank" rel="noopener noreferrer">__GF_VERSION__</a>
+        <span id="runtime">WebGL</span><button id="about" data-t="使用说明|How it works"></button>
       </footer>
     </main>
     <dialog id="pop" aria-labelledby="dialogTitle">

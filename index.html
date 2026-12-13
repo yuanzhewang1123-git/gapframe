@@ -2,6 +2,7 @@
 <html lang="zh-CN">
   <head>
     <meta charset="utf-8" />
+    <meta name="gapframe-version" content="v2.1.2" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <meta name="color-scheme" content="dark" />
     <title>Gapframe Director · 从解说到动画</title>
@@ -104,6 +105,17 @@
         color: var(--sub);
         line-height: 1.03;
         margin-left: 3px;
+      }
+      .brand .version {
+        font: 500 11px var(--mono);
+        color: #abb2bc;
+        letter-spacing: 0;
+        margin-left: 3px;
+      }
+      @media (max-width: 900px) {
+        .brand .version {
+          display: none;
+        }
       }
       .brand svg {
         width: 32px;
@@ -721,7 +733,7 @@
               fill="#ff693d"
               d="M8 2H15L7 27H0ZM18.2 2H25L19.5 19H12.7Z M28.1 2H34L31 11H25.1Z"
             /></svg
-          >Gapframe<i>Director</i>
+          >Gapframe<i>Director</i><small class="version">v2.1.2</small>
         </div>
         <div class="buttons">
           <a id="analysis" href="director/index.html?open=analysis" data-words="赛况识别|Race analysis"></a>
@@ -837,6 +849,7 @@
         <span data-words="Gapframe Director · 独立项目。车辆路线、车距及涂装均为示意。内置赛事不对应真实比赛。|Gapframe Director · Independent project. Paths, vehicle spacing and liveries are illustrative. The sample is fictional."
         ></span>
         <div class="more-links">
+          <a href="https://github.com/yuanzhewang1123-git/gapframe/releases/tag/v2.1.2" target="_blank" rel="noopener noreferrer">v2.1.2</a>
           <a id="classic" href="studio.html" data-words="旧版图表工作台|Classic studio"></a>
           <a id="oneLap" href="docs/one-lap.html" data-words="短片《一圈之差》|Watch One Lap"></a>
           <a href="https://github.com/yuanzhewang1123-git/gapframe" target="_blank" rel="noopener">GitHub ↗</a>

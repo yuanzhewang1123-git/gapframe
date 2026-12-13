@@ -159,6 +159,17 @@ button > svg {
   gap: 8px;
   line-height: 1;
 }
+.brand .version {
+  font: 500 11px var(--mono);
+  color: #abb2bc;
+  letter-spacing: 0;
+  margin-left: 3px;
+}
+@media (max-width: 900px) {
+  .brand .version {
+    display: none;
+  }
+}
 .brand strong {
   font-size: 24px;
   font-weight: 730;
@@ -819,6 +830,14 @@ footer {
   color: #888e98;
   font-size: 12px;
   padding: 16px 0 28px;
+}
+footer a {
+  color: #adb3bb;
+  font: 11px var(--mono);
+  text-decoration: none;
+}
+footer a:hover {
+  text-decoration: underline;
 }
 footer button {
   color: #c6c8cb;

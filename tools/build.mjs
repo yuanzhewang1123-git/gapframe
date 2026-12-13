@@ -5,6 +5,8 @@ import { parseCSV } from '../src/model.mjs';
 import { studioRace, teams } from '../src/desk.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const release = 'v' + JSON.parse(readFileSync(resolve(root, 'package.json'), 'utf8')).version;
+const stamp = (text) => text.replaceAll('__GF_VERSION__', release);
 const read = (part) => readFileSync(resolve(root, part), 'utf8');
 const cases = [
   ['bay', '海湾夜赛', 'Bay Circuit', 'SOL', 'RIV', '2026.09.26'],
@@ -73,8 +75,8 @@ if (
   throw Error('Incomplete inline bundle.');
 // Check the final bundle after inlining the original artwork and timing fixtures.
 new Function(js);
-writeFileSync(resolve(root, 'studio.html'), html);
+writeFileSync(resolve(root, 'studio.html'), stamp(html));
 console.log('Built standalone studio.html with three pairs and one synthetic race.');
-writeFileSync(resolve(root, 'index.html'), read('src/director.html'));
-writeFileSync(resolve(root, 'strategy.html'), read('src/strategy.html'));
+writeFileSync(resolve(root, 'index.html'), stamp(read('src/director.html')));
+writeFileSync(resolve(root, 'strategy.html'), stamp(read('src/strategy.html')));
 console.log('Built index.html for the Director showcase.');

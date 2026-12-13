@@ -2,6 +2,7 @@
 <html lang="zh-CN">
   <head>
     <meta charset="utf-8" />
+    <meta name="gapframe-version" content="v2.1.2" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <meta name="color-scheme" content="dark" />
     <title>慢一秒，会丢掉一个位置吗？ · Gapframe Director</title>
@@ -128,6 +129,17 @@
         gap: 9px;
         letter-spacing: -1.1px;
         font-weight: 720;
+      }
+      .brand .version {
+        font: 500 11px var(--mono);
+        color: #abb2bc;
+        letter-spacing: 0;
+        margin-left: 3px;
+      }
+      @media (max-width: 900px) {
+        .brand .version {
+          display: none;
+        }
       }
       .brand svg {
         width: 32px;
@@ -778,7 +790,7 @@
           <svg viewBox="0 0 34 28" aria-hidden="true">
             <path fill="#ff693d" d="M8 2H15L7 27H0ZM18.2 2H25L19.5 19H12.7Z M28.1 2H34L31 11H25.1Z" />
           </svg>
-          Gapframe<em>Director</em>
+          Gapframe<em>Director</em><small class="version">v2.1.2</small>
         </a>
         <div>
           <a id="return" href="index.html" data-t="回到作品库|More films"></a>
@@ -946,6 +958,7 @@
         <a href="https://github.com/yuanzhewang1123-git/gapframe" target="_blank" rel="noopener"
           >GitHub ↗</a
         >
+        <a href="https://github.com/yuanzhewang1123-git/gapframe/releases/tag/v2.1.2" target="_blank" rel="noopener noreferrer">v2.1.2</a>
       </footer>
     </div>
     <script>

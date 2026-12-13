@@ -100,6 +100,9 @@ async function check(browser) {
   assert.ok(!audioKit.includes('clip.mov'));
   const musicalDraft = await getFile('#saveDraft', /\.gapframe\.json$/);
   assert.equal(JSON.parse(musicalDraft).style.sound, true);
+  const release = await $('meta[name=gapframe-version]').getAttribute('content');
+  assert.match(release, /^v\d+\.\d+\.\d+$/);
+  assert.equal(JSON.parse(musicalDraft).editorVersion, release);
   await click('#technical');
   assert.equal(await $('#mixToggle').isVisible(), false);
   assert.equal(await text('#clipType'), 'MP4');

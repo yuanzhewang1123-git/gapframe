@@ -3,6 +3,8 @@ const { chromium } = require('playwright'),
   fs = require('node:fs'),
   { resolve, join } = require('node:path'),
   { pathToFileURL, fileURLToPath } = require('node:url');
+const repository = 'https://github.com/yuanzhewang1123-git/gapframe';
+const release = repository + '/releases/tag/v' + require('../package.json').version;
 (async () => {
   const b = await chromium.launch({ channel: 'chrome', headless: true, args: ['--mute-audio'] });
   const dir = process.env.GF_GALLERY || 'output';
@@ -62,7 +64,7 @@ const { chromium } = require('playwright'),
             .locator('a[href],img[src]')
             .evaluateAll((els) => els.map((n) => n.href || n.src));
           for (const href of links) {
-            if (href === 'https://github.com/yuanzhewang1123-git/gapframe') continue;
+            if (href === repository || href === release) continue;
             if (live) assert.equal(new URL(href).origin, new URL(live).origin);
             else assert(fs.existsSync(fileURLToPath(href)), href);
           }
