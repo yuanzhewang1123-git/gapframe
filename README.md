@@ -1,10 +1,10 @@
 # Gapframe Director
 
-[v2.3.1](https://github.com/yuanzhewang1123-git/gapframe/releases/tag/v2.3.1) · [What's changed](CHANGELOG.md) · [All releases](https://github.com/yuanzhewang1123-git/gapframe/releases)
+[v2.4.0](https://github.com/yuanzhewang1123-git/gapframe/releases/tag/v2.4.0) · [What's changed](CHANGELOG.md) · [All releases](https://github.com/yuanzhewang1123-git/gapframe/releases)
 
 **Find the pass in a long recording and show how it happened.** Match race footage to lap timing, pick the moments worth telling and let Gapframe cut the video and insert an animated explanation. The recording stays on your device.
 
-[**Cut a recording**](https://yuanzhewang1123-git.github.io/gapframe/director/?lang=en&open=video) · [**试剪录像**](https://yuanzhewang1123-git.github.io/gapframe/director/?lang=zh&open=video) · [**Japan 2025 in 25 seconds**](https://yuanzhewang1123-git.github.io/gapframe/director/?lang=en&open=japan) · [**日本站互动复盘**](https://yuanzhewang1123-git.github.io/gapframe/director/?lang=zh&open=japan)
+[**Cut a recording**](https://yuanzhewang1123-git.github.io/gapframe/director/?lang=en&open=video) · [**试剪录像**](https://yuanzhewang1123-git.github.io/gapframe/director/?lang=zh&open=video) · [**Japan 2025 in 25 seconds**](https://yuanzhewang1123-git.github.io/gapframe/director/?lang=en&open=japan&case=watch) · [**日本站互动复盘**](https://yuanzhewang1123-git.github.io/gapframe/director/?lang=zh&open=japan&case=watch)
 
 [![A fictional race recording cuts to an animated analysis of a pass and reply, then back to the recording](media/previews/Footage-Edit.webp)](https://yuanzhewang1123-git.github.io/gapframe/director/?lang=en&open=video)
 
@@ -17,7 +17,7 @@
 3. **Review the pictures.** Timing identifies candidate passes, battles and pit cycles. The broadcaster may be showing a different car or a replay. Check the source, adjust individual in and out points or skip a marker.
 4. **Build the edit.** Put the explanation before, inside or after the footage. New animations default to 0.8×. Original sound, footage and narration stay at 1×. Export up to three minutes of video, SRT and a JSON edit list. [Recording and timing guide](director/IMPORT.md#cut-a-local-recording).
 
-**Why did the earlier stop fail?** [Open the Japanese GP replay](https://yuanzhewang1123-git.github.io/gapframe/director/?lang=en&open=japan) and load the archived timing. Switch between PIA and NOR, jump to either stop and compare the same crossing before and after the pit cycle. The 25-second reconstruction needs no video. It loads measurements from OpenF1 when requested.
+**Why did the earlier stop fail?** [Watch 25 seconds](https://yuanzhewang1123-git.github.io/gapframe/director/?lang=en&open=japan&case=watch) or [edit the story](https://yuanzhewang1123-git.github.io/gapframe/director/?lang=en&open=japan&case=edit) · [打开这段编辑工程](https://yuanzhewang1123-git.github.io/gapframe/director/?lang=zh&open=japan&case=edit). The offline reconstruction compares verified OpenF1 gaps on laps 19 and 22 with both pit visits. Paths are illustrative. Edit six captions, switch drivers and save a local story. [Check the online archive](https://yuanzhewang1123-git.github.io/gapframe/director/?lang=en&open=japan) · [Evidence and project format](director/SUZUKA.md).
 
 [**Choose a real race**](https://yuanzhewang1123-git.github.io/gapframe/director/?lang=en&open=real) · [**选择年份和分站**](https://yuanzhewang1123-git.github.io/gapframe/director/?lang=zh&open=real)
 

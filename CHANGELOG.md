@@ -2,6 +2,10 @@
 
 [All builds and downloads](https://github.com/yuanzhewang1123-git/gapframe/releases) · [Live studio](https://yuanzhewang1123-git.github.io/gapframe/)
 
+## v2.4.0
+
+Watch the 25-second Suzuka story offline, edit its six captions and reopen the saved story with the same driver, sound and playhead.
+
 ## v2.3.1
 
 Review every chapter without losing play or pause. Quick taps no longer trigger false playback errors. Portrait screens show clearer chapter labels and a correctly sized widescreen preview.
