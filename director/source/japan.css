@@ -499,3 +499,25 @@
     scroll-behavior: auto;
   }
 }
+
+#caseDesk { margin-top: 10px; }
+#caseForm {
+  background: #19212a;
+  border-radius: 9px;
+  padding: 12px;
+  color: #e2e9ee;
+  font-size: 13px;
+}
+#caseForm select { margin-left: 8px; }
+#caseForm input[type=text], #caseForm select {
+  background: #10161d;
+  color: #f7fbff;
+  padding: 8px;
+  border: 1px solid #566576;
+  border-radius: 6px;
+  font-size: 16px;
+}
+#caseForm input[type=text] { display: block; width: 100%; margin: 9px 0; }
+#caseForm small, #caseStatus { display: block; line-height: 1.5; margin-top: 6px; }
+#caseStatus { color: #86eacc; }
+#storyDesk .storyActions { flex-wrap: wrap; }

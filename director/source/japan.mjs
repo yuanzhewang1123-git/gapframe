@@ -1,7 +1,6 @@
-// A feature points to a race and a question. All clocks and the result come
-// from the same evidence as the archive, never from a saved response.
+// Online mode verifies the full archive. The offline case uses only verified comparisons.
 import { detectField, parseField } from './field.mjs';
-import { fps, strategic } from './events.mjs';
+import { fps, preset, strategic } from './events.mjs';
 import { anchorShot } from './telemetry.mjs';
 import { clockSplit, clockText, serviceWindow } from './service.mjs';
 import { pitBeat } from './broadcast.mjs';
@@ -15,6 +14,23 @@ export const japanRace = {
     ['NOR', 4],
   ],
 };
+// OpenF1 session 10006, v2.3.1 verification record. Only the two line gaps
+// and the two pit visits are known here. Never fabricate a lap trace or HUD.
+export function offlineJapan() {
+  const deficit = 2520, remaining = 1808;
+  const stops = [[2100, 23037], [2300, 23222]].map(([box, lane]) => ({
+    box, lane, source: 'OpenF1', before: '', after: '',
+  }));
+  const pitAdv = stops[1].lane - stops[0].lane;
+  return preset('under', {
+    frames: fps * 25, lap: japanRace.lap, names: japanRace.pair.map(([code]) => code),
+    skins: ['mcl40', 'w17'], neutral: [false, true],
+    colors: ['#ffa052', '#c9d8ff'], imported: true, source: 'scan',
+    stops, deficit, pitAdv, gain: deficit - remaining - pitAdv,
+    archive: { year: japanRace.year, session: japanRace.session, venue: 'SUZUKA', numbers: japanRace.pair.map(([, n]) => n) },
+  });
+}
+
 function requireEvidence(ok) {
   if (!ok) throw Object.assign(Error('Insufficient evidence for this story'), { code: 'story' });
 }
@@ -79,7 +95,7 @@ export function storyAt(s, frame, focus = 0) {
     ...stop,
     code: s.names[i],
     number: s.archive.numbers[i],
-    lap: i ? s.trace.lateLap : s.lap,
+    lap: i ? s.lap + s.stint : s.lap,
     transit: stop.box == null ? null : stop.lane - stop.box,
   }));
   return {
@@ -92,7 +108,7 @@ export function storyAt(s, frame, focus = 0) {
     other: drivers[1 - focus],
     drivers,
     active: phase === 1 ? 0 : phase === 3 ? 1 : null,
-    lap: phase === 4 ? s.trace.post : b.lap,
+    lap: phase === 0 ? s.lap - 1 : phase >= 4 ? (s.trace?.post ?? s.lap + s.stint + 1) : b.lap,
     temporary: phase === 2,
     gap: gap == null ? null : gap * sign,
     closing: result.total,
@@ -126,7 +142,7 @@ export function storyCues(s, lang) {
         `两车进站不同步，此刻的差距只是暂时的。`,
         service(b),
         `过站总计已含换胎。${x.laneEdge === 0 ? '两车用时相同' : a.code + (x.laneEdge > 0 ? '快' : '慢') + '了 ' + lane + ' 秒'}。`,
-        `第 ${s.trace.post} 圈，${a.code} 仍落后 ${final} 秒。${b.code} 守住位置。`,
+        `第 ${b.lap + 1} 圈，${a.code} 仍落后 ${final} 秒。${b.code} 守住位置。`,
       ]
     : [
         `${a.code} trails by ${gap} s. Can stopping a lap earlier close the gap?`,
@@ -134,8 +150,14 @@ export function storyCues(s, lang) {
         'The stops are out of sync. This gap is temporary.',
         service(b),
         `The lane total includes service. ${x.laneEdge === 0 ? 'Equal times' : a.code + ' is ' + lane + ' s ' + (x.laneEdge > 0 ? 'quicker' : 'slower')}.`,
-        `L${s.trace.post} · ${a.code} is still ${final} s behind. ${b.code} holds the position.`,
+        `L${b.lap + 1} · ${a.code} is still ${final} s behind. ${b.code} holds the position.`,
       ];
+  if (!s.trace) {
+    text[2] = zh ? '两车进站不同步，等双方停完再比。' : 'Wait until both stops count before comparing gaps.';
+    text[5] = zh
+      ? `第 22 圈，PIA 追回 ${seconds(x.closing)} 秒，仍落后 NOR ${final} 秒。`
+      : `L22 · PIA gained ${seconds(x.closing)} s but still trails NOR by ${final} s.`;
+  }
   const cues = [];
   for (let f = 0; f < s.frames; f++) {
     const i = pitBeat(s, f / (s.frames - 1)).stage;

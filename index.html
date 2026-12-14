@@ -748,9 +748,14 @@
         background:linear-gradient(88deg,#191d23 1%,#191d23 36%,#191d2396 64%,#151a2261),
         url('media/previews/Practice.webp') right 62% / auto 145% no-repeat,#191d23;
       }
-      #japanLink{background:radial-gradient(ellipse at right,#28413f,transparent 67%),#161f23;border-color:#39504e}
-      #japanLink .index{color:#86eacc}
-      #japanLink svg{position:absolute;right:-4%;top:-9%;height:122%;width:48%;z-index:-1;mask-image:linear-gradient(90deg,transparent,#0009 55%,#000e)}
+      .caseLinks{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}
+      .caseLinks a{display:inline-flex;align-items:center;padding:0 10px;min-height:40px;background:#202e33;border:1px solid #58716e;border-radius:7px;color:#edfffa;font-weight:600;font-size:13px}
+      #caseWatch{color:#0e2723;background:#86eacc}
+      #japanLink{background:#101a1c99;border-color:transparent;color:#bbd7d1;font-size:12px}
+      .caseLinks a:hover,.caseLinks a:focus-visible{outline:2px solid white}
+      .japanCard{background:radial-gradient(ellipse at right,#28413f,transparent 67%),#161f23;border-color:#39504e}
+      .japanCard .index{color:#86eacc}
+      .japanCard svg{position:absolute;right:-4%;top:-9%;height:122%;width:48%;z-index:-1;mask-image:linear-gradient(90deg,transparent,#0009 55%,#000e)}
       .feature i{position:absolute;right:16px;top:13px;font:500 21px var(--mono);color:#fff}
       .feature:hover i{color:#ffc49e}
       .features+.head{padding:25px 0 20px}
@@ -817,7 +822,7 @@
             <small data-words="按计时挑超车、缠斗和进站。可用模拟录像试剪。|Pick passes, duels and stops. Try the sample footage."></small>
             <i aria-hidden="true">↗</i>
           </a>
-          <a id="japanLink" class="feature" href="director/index.html?open=japan">
+          <div class="feature japanCard">
             <svg viewBox="0 0 320 170" fill="none" aria-hidden="true">
               <g transform="rotate(-30 190 86)">
                 <path d="M-30 53H423M-30 131H423" stroke="#83969e" opacity=".45"/>
@@ -830,9 +835,13 @@
             </svg>
             <span class="index" data-words="日本站 2025　/　25 秒互动|JAPAN 2025　/　25s INTERACTIVE"></span>
             <strong data-words="早停一圈，为什么没反超？|Why didn’t the undercut work?"></strong>
-            <small data-words="切换 PIA 和 NOR，跟着真实计时看两次进站。|Switch between PIA and NOR using real timing."></small>
-            <i aria-hidden="true">↗</i>
-          </a>
+            <small data-words="OpenF1 真实计时 · 示意轨迹 · 可离线观看|OpenF1 timing · Illustrative paths · Works offline"></small>
+            <div class="caseLinks">
+              <a id="caseWatch" href="director/index.html?open=japan&amp;case=watch" data-words="▶ 看 25 秒案例|▶ Watch 25 s story"></a>
+              <a id="caseEdit" href="director/index.html?open=japan&amp;case=edit" data-words="打开这段编辑工程|Edit this story"></a>
+              <a id="japanLink" href="director/index.html?open=japan" data-words="联网核对 ↗|Check online ↗"></a>
+            </div>
+          </div>
         </div>
         <div class="head">
           <div>
@@ -1106,6 +1115,8 @@
         $('pitLink').href='strategy.html?lang='+lang;
         $('analysis').href='director/index.html?lang='+lang+'&open=analysis';
         $('cutLink').href='director/index.html?lang='+lang+'&open=video';
+        $('caseWatch').href='director/index.html?lang='+lang+'&open=japan&case=watch';
+        $('caseEdit').href='director/index.html?lang='+lang+'&open=japan&case=edit';
         $('japanLink').href='director/index.html?lang='+lang+'&open=japan';
         $('archiveLink').href=$('real').href='director/index.html?lang='+lang+'&open=real';
         $('story').href=$('pitLink').href;

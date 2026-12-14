@@ -2133,7 +2133,7 @@ async function boot() {
       report: /^[A-Za-z0-9-]+\.html$/.test(report) ? report : false,
     });
   } else if (url.searchParams.get('open') === 'japan')
-    openJapan({ tr, lang, svg, modal, painter: tool });
+    openJapan({ tr, lang, svg, modal, painter: tool, mode: url.searchParams.get('case') });
   else if (url.searchParams.get('open') === 'video') videoDialog();
   else if (url.searchParams.get('open') === 'real') realDialog();
   else if (url.searchParams.get('open') === 'analysis') fieldDialog();

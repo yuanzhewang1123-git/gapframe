@@ -4,7 +4,7 @@ import { fps, stamp, sourceTag } from './events.mjs';
 import { mixSound, score, hz } from './sound.mjs';
 import { renderMovie, save } from './encode.mjs';
 import { storyFrame, headline } from './japan-frame.mjs';
-import { japanRace, storyFor, storyCues, storyJump, seconds, stopTime } from './japan.mjs';
+import { offlineJapan, japanRace, storyFor, storyCues, storyJump, seconds, stopTime } from './japan.mjs';
 
 const $ = (id) => document.getElementById(id);
 const all = (q) => [...$('storyDesk').querySelectorAll(q)];
@@ -38,6 +38,7 @@ function template(t, svg) {
    </div>
    <div class="storyConnect">
     <button class="primary" id="storyLoad">${t('载入日本站计时', 'Load Japanese GP timing')}  →</button>
+    <button id="storyOffline">${t('看 25 秒离线案例', 'Watch offline · 25 s')}</button>
     <button id="storyCancel" hidden>${t('取消', 'Cancel')}</button>
     <span role="status" id="storyMessage"></span>
     <small>${t('点击后匿名读取 OpenF1 历史正赛计时，无需录像。画面为计时重建，线路为示意。', 'Loads archived OpenF1 race timing on request. No recording needed. Reconstructed animation with illustrative paths.')}</small>
@@ -58,6 +59,22 @@ function template(t, svg) {
    ${nodes.map((label, i) => `<button data-chapter="${i}"><i>0${i + 1}</i>${label}</button>`).join('')}
    </nav>
    <p id="storyCaption"></p>
+   <div id="caseDesk" hidden>
+    <button class="primary" id="storyEdit">${t('打开这段编辑工程', 'Edit this story')}</button>
+    <div id="caseForm" hidden>
+     <label for="caseCue">${t('选择字幕段落', 'Caption segment')}</label>
+     <select id="caseCue"></select>
+     <input id="caseText" type="text" maxlength="90" aria-label="${t('字幕内容', 'Caption text')}"/>
+     <div class="storyActions">
+      <button id="caseReset">${t('还原本句', 'Reset line')}</button>
+      <button id="caseSave">${t('保存案例工程', 'Save story')}</button>
+      <button id="caseOpen">${t('重开工程', 'Load story')}</button>
+      <input id="caseFile" type="file" accept=".json" hidden/>
+     </div>
+     <small>${t('工程保留六段字幕、焦点车手和声音设置。计时锁定，影片和 SRT 使用当前字幕。', 'Saves six captions, focus and sound. Timing stays fixed. Film and SRT use these captions.')}</small>
+     <span id="caseStatus" role="status"></span>
+    </div>
+   </div>
   </div>
   <div class="storyRight">
    <div class="storyIssue">SUZUKA  <i></i>  2025  <span id="storyLap"></span></div>
@@ -77,7 +94,7 @@ function template(t, svg) {
  </div>
  <div class="storyBase">
    <div>
-    <b>OpenF1  ·  ${t('真实计时重建，线路示意', 'Timing reconstruction, illustrative paths')}</b>
+    <b>OpenF1  ·  10006  ·  <span id="caseSource"></span>  ${t('真实计时重建，线路示意', 'Timing reconstruction, illustrative paths')}</b>
     <p>${t('比较同圈过线时刻，配色用来区分两车。单凭计时无法断定交通或轮胎的影响。', 'Colours distinguish the drivers. Same-lap crossings cannot isolate traffic or tyre effects.')}</p>
    </div>
    <div class="storyActions">
@@ -90,7 +107,7 @@ function template(t, svg) {
  </div></section>`;
 }
 
-export function openJapan({ tr: t, lang, svg, modal, painter }) {
+export function openJapan({ tr: t, lang, svg, modal, painter, mode }) {
   modal(t('日本站 · 早停攻防', 'Japanese GP · The undercut'), template(t, svg));
   const view = scope('storyDesk'),
     load = $('storyLoad'),
@@ -109,6 +126,17 @@ export function openJapan({ tr: t, lang, svg, modal, painter }) {
     load.focus({ preventScroll: true });
   }
   cancel.onclick = reset;
+  function offline(edit) {
+    const signal = view.start();
+    intro.hidden = true;
+    player.hidden = false;
+    $('caseDesk').hidden = false;
+    $('caseSource').textContent = t('离线摘要 · L19 / L22 · ', 'Offline summary · L19 / L22 · ');
+    setup(offlineJapan(), { painter, view, t, lang, svg, signal, edit });
+    pop.scrollTop = 0;
+  }
+  $('storyOffline').onclick = () => offline(false);
+  if (mode === 'watch' || mode === 'edit') offline(mode === 'edit');
   load.onclick = async () => {
     const signal = view.start();
     const status = (s) => {
@@ -162,7 +190,7 @@ export function openJapan({ tr: t, lang, svg, modal, painter }) {
   };
 }
 
-function setup(s, { painter, view, t, lang, svg, signal }) {
+function setup(s, { painter, view, t, lang, svg, signal, edit }) {
   const cn = lang === 'zh',
     player = $('storyPlayer'),
     seek = $('storySeek'),
@@ -199,6 +227,10 @@ function setup(s, { painter, view, t, lang, svg, signal }) {
     const key = focus + ':' + x.phase;
     if (previous === key) return;
     previous = key;
+    if (edit !== undefined) {
+      $('caseCue').selectedIndex = x.phase;
+      $('caseText').value = cues[x.phase].text;
+    }
     player.dataset.phase = String(x.phase);
     player.style.setProperty('--focused', focus === 0 ? '#ffa052' : '#c9d8ff');
     drivers.forEach((button, i) => button.setAttribute('aria-pressed', String(focus === i)));
@@ -408,7 +440,7 @@ function setup(s, { painter, view, t, lang, svg, signal }) {
       selected = focus;
     controller = work;
     const lock = (b) => {
-      for (const el of all('button,input')) if (el.id !== 'storyAbort') el.disabled = b;
+      for (const el of all('button,input,select')) if (el.id !== 'storyAbort') el.disabled = b;
       $('storyAbort').hidden = !b;
       $('storySave').hidden = b;
     };
@@ -446,6 +478,81 @@ function setup(s, { painter, view, t, lang, svg, signal }) {
       if (view.active(signal)) lock(false);
     }
   };
+  if (edit !== undefined) {
+    const select = $('caseCue'), input = $('caseText'), file = $('caseFile');
+    const originals = cues.map((cue) => cue.text);
+    cues.forEach(({ from, to }, i) =>
+      select.add(new Option(`${i + 1}   ·   ${from / fps} – ${to / fps} s`, i))
+    );
+    const valid = (v) => typeof v === 'string' && v.trim() && v.length <= 90 && !/[\r\n]/.test(v) && !v.includes('-->');
+    const status = (msg) => { $('caseStatus').textContent = msg; };
+    const refresh = () => {
+      previous = '';
+      move(frame);
+      soundIcon();
+      status('');
+    };
+    $('storyEdit').onclick = () => {
+      pause();
+      $('storyEdit').hidden = true;
+      $('caseForm').hidden = false;
+      select.focus({ preventScroll: true });
+    };
+    select.onfocus = pause;
+    select.onchange = () => move(cues[select.selectedIndex].from);
+    input.onfocus = pause;
+    input.oninput = () => {
+      pause();
+      const cue = cues[select.selectedIndex];
+      if (!valid(input.value)) {
+        status(t('请输入非空单行字幕，不能含 -->。仍使用上一句。', 'Enter a nonempty line without -->. Previous text retained.'));
+        return;
+      }
+      status('');
+      cue.text = input.value;
+      $('storyCaption').textContent = cue.text;
+      update();
+    };
+    input.onblur = () => { input.value = cues[select.selectedIndex].text; };
+    $('caseReset').onclick = () => {
+      cues[select.selectedIndex].text = originals[select.selectedIndex];
+      refresh();
+    };
+    const format = 'gapframe-suzuka-10006-v1';
+    $('caseSave').onclick = () => {
+      const data = { format, lang, focus, muted, frame, captions: cues.map(c => c.text) };
+      save(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }), 'Suzuka-' + lang + '.story.json');
+    };
+    $('caseOpen').onclick = () => { pause(); file.click(); };
+    file.onchange = async () => {
+      const f = file.files[0];
+      file.value = '';
+      if (!f) return;
+      try {
+        if (f.size > 16384) throw Error();
+        const data = JSON.parse(await f.text());
+        if (!view.active(signal) || controller) return;
+        if (data?.format !== format || data.lang !== lang || ![0, 1].includes(data.focus) ||
+            typeof data.muted !== 'boolean' || !Number.isInteger(data.frame) ||
+            data.frame < 0 || data.frame >= s.frames || !Array.isArray(data.captions) ||
+            data.captions.length !== cues.length || !data.captions.every(valid)) throw Error();
+        focus = data.focus;
+        muted = data.muted;
+        frame = data.frame;
+        cues.forEach((cue, i) => { cue.text = data.captions[i]; });
+        refresh();
+        status(t('已恢复案例工程。', 'Story restored.'));
+      } catch {
+        if (view.active(signal)) status(t('请选择同语言的日本站案例工程。', 'Choose a Suzuka story in this language.'));
+      }
+    };
+  }
   update();
   icon();
+  if (edit) $('storyEdit').click();
+  if (edit === false) {
+    muted = true;
+    soundIcon();
+    start();
+  }
 }

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { archiveFixture } from '../scripts/archive-fixture.mjs';
 import { normalizeHistory } from './history.mjs';
-import { storyFor, storyAt, storyJump, storyCues, japanRace } from './japan.mjs';
+import { offlineJapan, storyFor, storyAt, storyJump, storyCues, japanRace } from './japan.mjs';
 import { fps } from './events.mjs';
 
 const target = {
@@ -122,5 +122,21 @@ test('Each story subtitle follows the image, covers the full 25 s and labels the
     assert.match(cues.at(-1).text, /1\.000/);
     assert.match(cues[2].text, lang === 'en' ? /temporary/i : /暂/);
     assert.match(cues[4].text, /0\.110/);
+  }
+});
+
+test('Suzuka summary preserves the two verified gaps without inventing intermediate readings', () => {
+  const s = offlineJapan();
+  const first = storyAt(s, 0), last = storyAt(s, 599);
+  assert.deepEqual([first.lap, first.gap, last.lap, last.gap], [19, -2520, 22, -1808]);
+  assert.deepEqual([last.closing, last.laneEdge, last.boxEdge], [712, 185, 200]);
+  assert.equal(storyAt(s, 288).gap, null);
+  assert.equal(storyAt(s, 599, 1).gap, 1808);
+  assert.equal(s.trace, undefined);
+  for (const lang of ['en', 'zh']) {
+    const cues = storyCues(s, lang);
+    assert.equal(cues.length, 6);
+    assert.equal(cues.at(-1).to, 600);
+    assert.match(cues.at(-1).text, /0\.712.*1\.808/);
   }
 });
